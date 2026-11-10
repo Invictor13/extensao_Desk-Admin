@@ -1,12 +1,12 @@
 # Roadmap de Produto e Governança — Desk-Admin
 
-- **Classe Epistêmica:** `APPROVED_DECISION` (Fases Concluídas PR00–PR04) / `HYPOTHESIS_OR_PROPOSAL` (Fases Futuras Sujeitas à Deliberação de Victor)
+- **Classe Epistêmica:** `APPROVED_DECISION` (Fases Concluídas PR00–PR05 e Fase 6 / PR06 em Homologação) / `HYPOTHESIS_OR_PROPOSAL` (Fases Futuras Sujeitas à Deliberação de Victor)
 - **Domínio:** `.antigravity/roadmap/`
 - **Fontes Primárias Vinculadas:** [pr-catalog.md](../knowledge/pr-catalog.md), [open-findings-and-drift.md](../memory/open-findings-and-drift.md), [orphan-candidates-registry.md](../knowledge/orphan-candidates-registry.md)
 
 ---
 
-## 1. Fases Concluídas e Homologadas (`APPROVED_DECISION`)
+## 1. Fases Concluídas e em Homologação (`APPROVED_DECISION`)
 
 | Fase / PR | Escopo Entregue | Evidência no Repositório | Status |
 | :--- | :--- | :--- | :---: |
@@ -15,6 +15,8 @@
 | **Fase 2 — Bancada de PDF e Modularização (`PR02`)** | Orquestrador modular [main.js](../../src/sidepanel/main.js) nos 4 modos (`pdf`, `converter`, `text`, `images`), motor `PDF.js` hardened + `pdf-lib`, compressão em 2 modos e gestão de memória de Canvas/Blobs. | Commit `c75b37e9` | **CONCLUÍDA** |
 | **Fase 3 — Constituição Multiagente e REX (`PR03`)** | Ponte [AGENTS.md](../../AGENTS.md), agente **REX** ([05-rex-knowledge.md](../agents/05-rex-knowledge.md)), [constitution.md](../orchestration/constitution.md), [workflow-protocol.md](../orchestration/workflow-protocol.md) e [evaluation-rubric.md](../evaluations/evaluation-rubric.md). | Commit `7707db16` | **CONCLUÍDA** |
 | **Fase 4 — Arquitetura de Governança em 10 Domínios (`PR04`)** | Organização completa de `.antigravity/` (`core/`, `rules/`, `agents/`, `orchestration/`, `knowledge/`, `memory/`, `rag/`, `roadmap/`, `evaluations/`, `templates/`) com migração *Zero-Breakage*. | Commit `8f8d758b` | **CONCLUÍDA** |
+| **Fase 5 — Documentação Operacional e Higiene Inicial (`PR05`)** | Reescrita de [README.md](../../README.md) alinhada aos 4 modos da `PR02` (`DRIFT-01` e `DRIFT-02` resolvidos), criação de [`.gitignore`](../../.gitignore) na raiz e sincronização documental pós-`PR04`. | Commit `bb233d45` | **CONCLUÍDA** |
+| **Fase 6 — Auditoria Empírica de Órfãos e Hardening DLP de `.gitignore` (`PR06`)** | Tripla validação empírica de `ORPHAN_CANDIDATE` (`src/sidepanel/sidepanel.js` e `src/popup/*` → `CONFIRMED_INACTIVE`; `generate-icons.js` → `DEV_OFFLINE_UTILITY`), correção DLP-first de [`.gitignore`](../../.gitignore) (`VETO-LEX-PR06-01`) e sincronização da memória operacional sem tocar em `src/**`. | Branch `audit/pr06-orphan-integrity` | **EM HOMOLOGAÇÃO** |
 
 ---
 
@@ -22,14 +24,10 @@
 
 > **Nota de Governança:** Nenhum item abaixo pode ser iniciado sem abertura formal da Etapa 1 do [workflow-protocol.md](../orchestration/workflow-protocol.md#L7) e autorização expressa de **Victor** na Etapa 9.
 
-### Candidata A — Correção de *Doc Drift* Externo e Higiene da Raiz (`PR05` sugerida)
-- **Objetivo:** Atualizar [README.md](../../README.md) para refletir fielmente a arquitetura modular da `PR02` (`main.js`, 4 modos, `services/pdf/`, `vendor/`) e avaliar a criação de `.gitignore` na raiz (conforme registrado em [open-findings-and-drift.md](../memory/open-findings-and-drift.md)).
-- **Critério de Aceite:** `0` divergências entre `README.md` e [architecture-map.md](../knowledge/architecture-map.md).
+### Candidata A — Remoção Física Opcional de `CONFIRMED_INACTIVE` e Limpeza de `checkPendingImports()` (`PR07` sugerida)
+- **Objetivo:** Executar a exclusão física controlada dos 4 arquivos classificados como `CONFIRMED_INACTIVE` (`src/sidepanel/sidepanel.js`, `src/popup/popup.html`, `src/popup/popup.css` e `src/popup/popup.js`) e remover conjuntamente o método consumidor órfão `TextLgpdController.checkPendingImports()` em [text-controller.js](../../src/sidepanel/modules/text-lgpd/text-controller.js#L141-L154) e sua chamada em [main.js](../../src/sidepanel/main.js#L57), quando expressamente autorizado por **Victor**.
+- **Critério de Aceite:** Exclusão limpa sem regressão nos 4 modos ativos do Side Panel e atualização correspondente em [orphan-candidates-registry.md](../knowledge/orphan-candidates-registry.md), [architecture-map.md](../knowledge/architecture-map.md) e [README.md](../../README.md).
 
-### Candidata B — Auditoria Empírica e Deliberação sobre `ORPHAN_CANDIDATE` (`PR06` sugerida)
-- **Objetivo:** Inspecionar empiricamente os 5 arquivos listados em [orphan-candidates-registry.md](../knowledge/orphan-candidates-registry.md) (`src/sidepanel/sidepanel.js`, `src/popup/*` e `src/assets/icons/generate-icons.js`), decidir sobre a portabilidade do botão de exemplo LGPD (`btn-load-sample`) e deliberar quais arquivos transitam para `CONFIRMED_INACTIVE`.
-- **Critério de Aceite:** Parecer conjunto `CODIUM` + `REX` + `LEX` homologado por `OKAMI` e **Victor**.
-
-### Candidata C — Evolução da Bancada Funcional e Catálogo de Testes Regressivos
-- **Objetivo:** Expandir os recursos produtivos client-side no Side Panel conforme priorização de negócio do **OKAMI** e estabelecer checklists de verificação regressiva para os 4 modos da bancada.
+### Candidata B — Evolução da Bancada Funcional e Catálogo de Testes Regressivos
+- **Objetivo:** Expandir os recursos produtivos client-side no Side Panel conforme priorização de negócio do **OKAMI** e estabelecer checklists de verificação regressiva para os 4 modos da bancada (`pdf`, `converter`, `text`, `images`).
 

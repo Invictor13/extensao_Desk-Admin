@@ -9,8 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Último Commit Registrado em `main` (`.git/logs/HEAD`):** `8f8d758b20f5338c0abbb6f72d593a434b55efa0` (`PR04-Relatório Consolidado de Implementação e Auditoria Multiagente`).
-- **Entrega Atual:** **PR05** (`docs/pr05-operational-documentation-and-repository-hygiene`) — Alinhamento da documentação (`README.md`) à arquitetura modular real, criação de `.gitignore` na raiz e correção das inconsistências documentais remanescentes da PR04, sem qualquer alteração em `src/**` ou `manifest.json`.
+- **Último Commit Registrado em `main` (`.git/logs/HEAD`):** `bb233d455f813e8ffc80919286b45bce09ecbfdf` (`Docs: alinhamento da documentação e higiene do repositório` — `PR05`).
+- **Entrega Atual:** **PR06** (`audit/pr06-orphan-integrity` — *EM EXECUÇÃO / EM HOMOLOGAÇÃO*) — Auditoria empírica multiagente e reclassificação de `src/sidepanel/sidepanel.js` e `src/popup/*` para `CONFIRMED_INACTIVE`, preservação de `src/assets/icons/generate-icons.js` como `DEV_OFFLINE_UTILITY`, correção determinística DLP-first do `.gitignore` (`VETO-LEX-PR06-01`) e sincronização documental pós-`PR05`, sem exclusão física de arquivos e sem qualquer alteração em `src/**` ou `manifest.json`.
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

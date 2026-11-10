@@ -1,16 +1,32 @@
 # =============================================================================
 # Desk-Admin — Regras de Higiene de Versionamento (.gitignore)
 # Extensão Google Chrome Manifest V3 (100% Client-Side, Vendorização Local)
+# Ordem Determinística DLP-First (Homologada na PR06 — VETO-LEX-PR06-01):
+#  - As garantias base de diretórios/arquivos vêm no topo (Seção 1), sem
+#    curingas recursivos universais (!src/** ou !.antigravity/**) que possam
+#    anular bloqueios em subpastas.
+#  - Todas as regras de bloqueio (SO, IDEs, Temporários, Transcripts e Segredos)
+#    são avaliadas DEPOIS, garantindo bloqueio absoluto em todo o repositório.
 # =============================================================================
 
-# 1. Dependências Node.js eventuais de ferramentas auxiliares offline (jamais usadas em runtime)
+# 1. Garantias Explícitas de Preservação Base (avaliadas primeiro; nunca sobrepõem DLP abaixo)
+!manifest.json
+!README.md
+!AGENTS.md
+!.gitignore
+!.antigravity/
+!src/
+!src/vendor/
+!src/assets/icons/*.png
+
+# 2. Dependências Node.js eventuais de ferramentas auxiliares offline (jamais usadas em runtime)
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# 2. Artefatos de Sistema Operacional (Windows, Google Drive Desktop, macOS, Linux)
+# 3. Artefatos de Sistema Operacional (Windows, Google Drive Desktop, macOS, Linux)
 .DS_Store
 .DS_Store?
 ._*
@@ -21,7 +37,7 @@ Thumbs.db
 desktop.ini
 Desktop.ini
 
-# 3. IDEs e Editores Locais (não compartilhados pela governança do projeto)
+# 4. IDEs e Editores Locais (não compartilhados pela governança do projeto)
 .vscode/
 .idea/
 *.suo
@@ -31,26 +47,7 @@ Desktop.ini
 *.sw?
 *~
 
-# 4. Variáveis de Ambiente, Segredos Locais, Certificados e Chaves de Empacotamento Chrome (DLP / LEX)
-.env
-.env.*
-*.pem
-*.key
-*.pfx
-*.p12
-*.crt
-*.crx
-secrets.*
-credentials.*
-
-# 5. Logs Brutos de Sessão/Transcripts de Agentes (Política Constitucional exclude_by_default: true)
-*transcript*.jsonl
-transcript.jsonl
-transcript_full.jsonl
-.system_generated/
-brain/
-
-# 6. Diretórios Temporários, Caches Locais, Logs e Documentos Temporários de Teste Manual
+# 5. Diretórios Temporários, Caches Locais, Logs e Documentos Temporários de Teste Manual
 tmp/
 temp/
 test-docs/
@@ -64,17 +61,24 @@ build/
 *.temp
 *.bak
 
-# 7. Garantias Explícitas de Preservação (Allowlist de Runtime MV3 e Governança)
-# Impede que qualquer regra acima ou configuração global do Git oculte arquivos necessários
-# à execução, distribuição ou governança do Desk-Admin:
-!manifest.json
-!README.md
-!AGENTS.md
-!.gitignore
-!.antigravity/
-!.antigravity/**
-!src/
-!src/**
-!src/vendor/**
-!src/assets/icons/*.png
+# 6. Logs Brutos de Sessão/Transcripts de Agentes (Política Constitucional exclude_by_default: true)
+# Posicionados após qualquer allowlist para bloquear em qualquer subpasta (incluindo .antigravity/ e src/)
+*transcript*.jsonl
+transcript.jsonl
+transcript_full.jsonl
+.system_generated/
+brain/
+
+# 7. Variáveis de Ambiente, Segredos Locais, Certificados e Chaves de Empacotamento Chrome (DLP / LEX)
+# Posicionados por último para garantir bloqueio absoluto e incondicional em todo o repositório
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.crx
+secrets.*
+credentials.*
 
