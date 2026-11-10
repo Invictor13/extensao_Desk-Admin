@@ -14,16 +14,17 @@ import { ConverterController } from './modules/converter/converter-controller.js
 import { TextLgpdController } from './modules/text-lgpd/text-controller.js';
 import { ImageToolsController } from './modules/images/image-controller.js';
 
-const MODES = ['pdf', 'converter', 'text', 'images'];
+const MODES = ['desk', 'pdf', 'converter', 'text', 'images'];
 
 class DeskAdminOrchestrator {
   constructor() {
-    this.activeMode = 'pdf';
+    this.activeMode = 'desk';
     this.toastTimer = null;
 
     this.el = {
-      modeTabs: document.querySelectorAll('[data-mode-tab]'),
       modePanels: document.querySelectorAll('[data-mode-panel]'),
+      deskCards: document.querySelectorAll('[data-desk-card]'),
+      backToDeskBtns: document.querySelectorAll('[data-action="back-to-desk"]'),
       toastBanner: document.getElementById('toast-banner'),
       toastMessage: document.getElementById('toast-message'),
       btnToastClose: document.getElementById('btn-toast-close')
@@ -52,17 +53,25 @@ class DeskAdminOrchestrator {
 
   async init() {
     this._bindNavigation();
-    // Inicia sempre no Modo PDF por padrão
-    this.switchMode('pdf');
+    // Inicia na Mesa de Trabalho por padrão (PR08)
+    this.switchMode('desk');
   }
 
   _bindNavigation() {
-    this.el.modeTabs.forEach((tabBtn) => {
-      tabBtn.addEventListener('click', () => {
-        const targetMode = tabBtn.getAttribute('data-mode-tab');
+    // Botões da Mesa de Trabalho
+    this.el.deskCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const targetMode = card.getAttribute('data-desk-card');
         if (targetMode && MODES.includes(targetMode)) {
           this.switchMode(targetMode);
         }
+      });
+    });
+
+    // Botões de retorno à Mesa
+    this.el.backToDeskBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.switchMode('desk');
       });
     });
 
@@ -70,18 +79,12 @@ class DeskAdminOrchestrator {
   }
 
   /**
-   * Alterna de forma imediata e previsível entre os 4 modos da bancada
-   * @param {'pdf'|'converter'|'text'|'images'} mode
+   * Alterna de forma imediata e previsível entre a Mesa e os modos da bancada
+   * @param {'desk'|'pdf'|'converter'|'text'|'images'} mode
    */
   switchMode(mode) {
     if (!MODES.includes(mode)) return;
     this.activeMode = mode;
-
-    this.el.modeTabs.forEach((btn) => {
-      const isMatch = btn.getAttribute('data-mode-tab') === mode;
-      btn.classList.toggle('active', isMatch);
-      btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-    });
 
     this.el.modePanels.forEach((panel) => {
       const isMatch = panel.getAttribute('data-mode-panel') === mode;
