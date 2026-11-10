@@ -45,26 +45,43 @@ export function readFileAsArrayBuffer(file) {
   });
 }
 
+// Conjunto para rastreamento de URLs de download ativas
+const activeDownloadUrls = new Set();
+
+// Liberação determinística no encerramento da página ou navegação
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    for (const url of activeDownloadUrls) {
+      try {
+        URL.revokeObjectURL(url);
+      } catch (_) {
+        // Ignora erros de URLs já invalidadas pelo navegador
+      }
+    }
+    activeDownloadUrls.clear();
+  });
+}
+
 /**
  * Dispara o download de um conteúdo no navegador sem tocar em servidores
  * @param {Blob|string} content Conteúdo (Blob ou string)
  * @param {string} filename Nome do arquivo para download
  * @param {string} mimeType Tipo MIME caso content seja string
+ * @returns {string} URL do objeto criada para o download
  */
 export function triggerFileDownload(content, filename, mimeType = 'text/plain;charset=utf-8') {
   const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
   const objectUrl = URL.createObjectURL(blob);
+  activeDownloadUrls.add(objectUrl);
 
   const a = document.createElement('a');
   a.href = objectUrl;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
 
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(objectUrl);
-  }, 150);
+  return objectUrl;
 }
 
 /**

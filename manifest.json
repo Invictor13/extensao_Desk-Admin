@@ -3,21 +3,32 @@
   "name": "Desk-Admin",
   "version": "0.1.0",
   "description": "Bancada de trabalho para processamento e manipulação local de documentos de escritório.",
+  "icons": {
+    "16": "src/assets/icons/icon16.png",
+    "48": "src/assets/icons/icon48.png",
+    "128": "src/assets/icons/icon128.png"
+  },
   "permissions": [
     "sidePanel",
     "storage"
   ],
   "action": {
-    "default_title": "Abrir Desk-Admin"
+    "default_title": "Desk-Admin",
+    "default_icon": {
+      "16": "src/assets/icons/icon16.png",
+      "48": "src/assets/icons/icon48.png",
+      "128": "src/assets/icons/icon128.png"
+    }
   },
   "background": {
     "service_worker": "src/background/background.js",
     "type": "module"
   },
   "side_panel": {
-    "default_path": "src/sidepanel/index.html"
+    "default_path": "src/sidepanel/sidepanel.html"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   }
 }
+
