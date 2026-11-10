@@ -52,9 +52,8 @@ class DeskAdminOrchestrator {
 
   async init() {
     this._bindNavigation();
-    // Inicia sempre no Modo PDF por padrão (exceto se o Popup acabou de enviar texto)
+    // Inicia sempre no Modo PDF por padrão
     this.switchMode('pdf');
-    await this.textController.checkPendingImports();
   }
 
   _bindNavigation() {

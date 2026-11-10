@@ -108,9 +108,7 @@ Controlado por [`ImageToolsController`](src/sidepanel/modules/images/image-contr
   - Object URLs de visualização são revogadas imediatamente ao fechar ou substituir um documento ([`revokeDocumentViewUrls`](src/utils/file-handlers.js#L119-L150)) e no encerramento do painel (`pagehide`).
   - Object URLs de download possuem tempo de vida controlado (`DOWNLOAD_URL_TTL_MS = 60000` ms) com revogação automática após a conclusão do disparo.
   - Elementos `<canvas>` temporários de miniaturas, rasterização e conversão têm suas dimensões zeradas (`width = 0; height = 0`) por [`releaseCanvasMemory`](src/utils/file-handlers.js#L252-L262), e sessões do `PDF.js` executam `cleanup()` e `destroy()`.
-- **Escopo Restrito de `chrome.storage.local`:** No fluxo ativo da extensão, o armazenamento local é utilizado exclusivamente para:
-  1. `deskadmin_session`: registro de versão (`0.1.0`) e timestamp de instalação em [background.js](src/background/background.js#L17-L26).
-  2. `sidepanel_pending_import`: chave transitória verificada e imediatamente removida via `storage.remove(['sidepanel_pending_import'])` em [`checkPendingImports`](src/sidepanel/modules/text-lgpd/text-controller.js#L141-L154).
+- **Escopo Restrito de `chrome.storage.local`:** No fluxo ativo da extensão, o armazenamento local é utilizado exclusivamente para registro de sessão e metadados de instalação (`deskadmin_session`: versão `0.1.0` e timestamp em [background.js](src/background/background.js#L17-L26)).
 
 ### 3.3. Limites das Garantias de Privacidade (Responsabilidade Compartilhada LGPD/GDPR)
 1. **Escopo da Garantia Técnica Local:** O Desk-Admin garante tecnicamente que nenhum byte dos arquivos abertos na extensão é transmitido para fora do navegador por ação do software.
@@ -121,7 +119,7 @@ Controlado por [`ImageToolsController`](src/sidepanel/modules/images/image-contr
 
 ## 4. Estrutura Real do Repositório
 
-A árvore abaixo reflete o estado real do repositório, distinguindo os módulos ativos de runtime Manifest V3, a estrutura de governança multiagente em `.antigravity/`, o utilitário offline de geração de ícones (`DEV_OFFLINE_UTILITY`) e os arquivos legados da `PR01` reclassificados como `CONFIRMED_INACTIVE` após a auditoria empírica da `PR06` (conforme documentado em [orphan-candidates-registry.md](.antigravity/knowledge/orphan-candidates-registry.md)):
+A árvore abaixo reflete o estado real do repositório após a limpeza controlada de arquivos legados na `PR07` (conforme documentado em [orphan-candidates-registry.md](.antigravity/knowledge/orphan-candidates-registry.md)), distinguindo os módulos ativos de runtime Manifest V3, a estrutura de governança multiagente em `.antigravity/` e o utilitário offline de geração de ícones (`DEV_OFFLINE_UTILITY`):
 
 ```text
 extensao_Desk-Admin/
@@ -153,18 +151,17 @@ extensao_Desk-Admin/
     │   ├── sidepanel.html                         # Estrutura DOM dos 4 modos operacionais do Side Panel
     │   ├── sidepanel.css                          # Folha de estilos utilitária e responsiva do Side Panel
     │   ├── main.js                                # Orquestrador central ES Module (DeskAdminOrchestrator)
-    │   ├── modules/
-    │   │   ├── pdf-workbench/
-    │   │   │   ├── pdf-controller.js              # Modo 1: Controlador da Bancada de PDF
-    │   │   │   ├── pdf-thumbnails.js              # Agendador assíncrono de miniaturas (pool = 2)
-    │   │   │   └── pdf-actions.js                 # Estado e ações do plano de páginas (seleção, giro, D&D)
-    │   │   ├── converter/
-    │   │   │   └── converter-controller.js        # Modo 2: Conversor local (Imagens -> PDF, Imagens, CSV <-> JSON)
-    │   │   ├── text-lgpd/
-    │   │   │   └── text-controller.js             # Modo 3: Texto, CSV tabular, JSON e anonimização LGPD
-    │   │   └── images/
-    │   │       └── image-controller.js            # Modo 4: Giro 90°, filtro P&B (Scan) e inversão em Canvas
-    │   └── sidepanel.js                           # [CONFIRMED_INACTIVE] Controlador monolítico legado da PR01
+    │   └── modules/
+    │       ├── pdf-workbench/
+    │       │   ├── pdf-controller.js              # Modo 1: Controlador da Bancada de PDF
+    │       │   ├── pdf-thumbnails.js              # Agendador assíncrono de miniaturas (pool = 2)
+    │       │   └── pdf-actions.js                 # Estado e ações do plano de páginas (seleção, giro, D&D)
+    │       ├── converter/
+    │       │   └── converter-controller.js        # Modo 2: Conversor local (Imagens -> PDF, Imagens, CSV <-> JSON)
+    │       ├── text-lgpd/
+    │       │   └── text-controller.js             # Modo 3: Texto, CSV tabular, JSON e anonimização LGPD
+    │       └── images/
+    │           └── image-controller.js            # Modo 4: Giro 90°, filtro P&B (Scan) e inversão em Canvas
     ├── services/
     │   └── pdf/
     │       ├── pdf-engine.js                      # Motor PDF local (PDF.js hardened + pdf-lib + gate de fidelidade)
@@ -174,19 +171,15 @@ extensao_Desk-Admin/
     │   ├── redactor.js                            # Motor Regex de anonimização LGPD e localizar/substituir
     │   ├── formatters.js                          # Formatação de bytes, datas pt-BR, estatísticas e categorias
     │   └── storage.js                             # Abstração para chrome.storage.local (fallback localStorage)
-    ├── vendor/
-    │   ├── pdfjs/
-    │   │   ├── pdf.min.mjs                        # Mozilla PDF.js v6.5.438 (ES Module principal)
-    │   │   ├── pdf.worker.min.mjs                 # Mozilla PDF.js v6.5.438 (Web Worker local)
-    │   │   └── LICENSE                            # Licença Apache-2.0
-    │   └── pdflib/
-    │       ├── pdf-lib.min.js                     # pdf-lib v1.17.1 (Bundle UMD carregado em sidepanel.html)
-    │       ├── pdf-lib.esm.min.js                 # pdf-lib v1.17.1 (Módulo ES local)
-    │       └── LICENSE.md                         # Licença MIT
-    └── popup/                                     # [CONFIRMED_INACTIVE] Interface de popup legado da PR01
-        ├── popup.html
-        ├── popup.css
-        └── popup.js
+    └── vendor/
+        ├── pdfjs/
+        │   ├── pdf.min.mjs                        # Mozilla PDF.js v6.5.438 (ES Module principal)
+        │   ├── pdf.worker.min.mjs                 # Mozilla PDF.js v6.5.438 (Web Worker local)
+        │   └── LICENSE                            # Licença Apache-2.0
+        └── pdflib/
+            ├── pdf-lib.min.js                     # pdf-lib v1.17.1 (Bundle UMD carregado em sidepanel.html)
+            ├── pdf-lib.esm.min.js                 # pdf-lib v1.17.1 (Módulo ES local)
+            └── LICENSE.md                         # Licença MIT
 ```
 
 ---

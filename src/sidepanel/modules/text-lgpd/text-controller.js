@@ -135,24 +135,6 @@ export class TextLgpdController {
     this.el.btnDownloadDoc?.addEventListener('click', () => this.handleDownloadDoc());
   }
 
-  /**
-   * Verifica se há conteúdo enviado pelo rascunho do Popup
-   */
-  async checkPendingImports() {
-    try {
-      const data = await storage.get(['sidepanel_pending_import']);
-      if (data.sidepanel_pending_import && data.sidepanel_pending_import.text) {
-        const pendingText = data.sidepanel_pending_import.text;
-        await storage.remove(['sidepanel_pending_import']);
-        this.setDocument('rascunho_importado.txt', pendingText, 'text');
-        if (typeof this.onRequestModeSwitch === 'function') {
-          this.onRequestModeSwitch('text');
-        }
-        this.showToast('Rascunho importado para a aba Texto & LGPD.');
-      }
-    } catch (_) {}
-  }
-
   async loadTextFile(file) {
     if (!file) return;
     try {

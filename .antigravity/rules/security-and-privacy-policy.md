@@ -22,7 +22,7 @@ Processamento local não equivale automaticamente a armazenamento seguro ([04-le
 
 1. **Chaves Utilizadas em `chrome.storage.local`:**
    - `deskadmin_session`: metadados básicos de inicialização (`initializedAt`, `version`) gravados em [src/background/background.js](../../src/background/background.js#L17-L26).
-   - `sidepanel_pending_import`: transferência transitória de rascunho de texto, consumida e imediatamente removida via `storage.remove(['sidepanel_pending_import'])` em [src/sidepanel/modules/text-lgpd/text-controller.js](../../src/sidepanel/modules/text-lgpd/text-controller.js#L112-L126).
+   - *(Histórico)*: A chave transitória `sidepanel_pending_import` foi definitivamente descontinuada na `PR07` com a remoção de `checkPendingImports()` e de `src/popup/`.
 2. **Proibição de Retenção Indevida:** Documentos PDF, imagens e arquivos carregados pelo usuário na bancada operam exclusivamente em memória volátil (`ArrayBuffer`, `Uint8Array`, `Blob`) e nunca são persistidos em `chrome.storage.local` ou `IndexedDB`.
 3. **Descarte Determinístico de Recursos Gráficos e Blobs:**
    - URLs de visualização (`createViewObjectUrl`) são revogadas ao fechar ou trocar o documento ([src/utils/file-handlers.js](../../src/utils/file-handlers.js#L70-L135)).

@@ -9,8 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Último Commit Registrado em `main` (`.git/logs/HEAD`):** `78d2737a36bf28c1f7cfafaf95f29f21096a5932` (`Merge pull request #2 from Invictor13/audit/pr06-orphan-integrity` — `PR06`).
-- **Entrega Atual:** **PR06** (`audit/pr06-orphan-integrity` — **CONCLUÍDA / INTEGRADA**) — Auditoria empírica multiagente e reclassificação de `src/sidepanel/sidepanel.js` e `src/popup/*` para `CONFIRMED_INACTIVE`, preservação de `src/assets/icons/generate-icons.js` como `DEV_OFFLINE_UTILITY`, correção determinística DLP-first do `.gitignore` (`VETO-LEX-PR06-01`) e sincronização documental pós-`PR05`, sem exclusão física de arquivos e sem qualquer alteração em `src/**` ou `manifest.json`. **PR07** em fase preliminar de especificação (*READ-ONLY* de `PEND-01`).
+- **Último Commit Registrado em `main` (`.git/logs/HEAD`):** `efd3f39` (`Docs: sincronizacao documental pos-merge da PR06` — `main`).
+- **Entrega Atual:** **PR07** (`chore/pr07-controlled-legacy-cleanup` — *EM EXECUÇÃO / EM HOMOLOGAÇÃO*) — Remoção física controlada dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/popup.html`, `src/popup/popup.css`, `src/popup/popup.js` e diretório `src/popup/`), limpeza cirúrgica de `checkPendingImports()` em [src/sidepanel/modules/text-lgpd/text-controller.js](../../src/sidepanel/modules/text-lgpd/text-controller.js) e de sua chamada em [src/sidepanel/main.js](../../src/sidepanel/main.js), preservação estrita do utilitário `src/assets/icons/generate-icons.js`, de `manifest.json` e dos dados de usuários.
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)
