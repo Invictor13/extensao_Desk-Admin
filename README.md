@@ -121,7 +121,7 @@ Controlado por [`ImageToolsController`](src/sidepanel/modules/images/image-contr
 
 ## 4. Estrutura Real do Repositório
 
-A árvore abaixo reflete o estado real do repositório, distinguindo os módulos ativos de runtime Manifest V3, a estrutura de governança multiagente em `.antigravity/` e os arquivos legados da `PR01` mantidos sob classificação cautelar `ORPHAN_CANDIDATE` (conforme documentado em [orphan-candidates-registry.md](.antigravity/knowledge/orphan-candidates-registry.md)):
+A árvore abaixo reflete o estado real do repositório, distinguindo os módulos ativos de runtime Manifest V3, a estrutura de governança multiagente em `.antigravity/`, o utilitário offline de geração de ícones (`DEV_OFFLINE_UTILITY`) e os arquivos legados da `PR01` reclassificados como `CONFIRMED_INACTIVE` após a auditoria empírica da `PR06` (conforme documentado em [orphan-candidates-registry.md](.antigravity/knowledge/orphan-candidates-registry.md)):
 
 ```text
 extensao_Desk-Admin/
@@ -146,7 +146,7 @@ extensao_Desk-Admin/
     │       ├── icon16.png                         # Ícone oficial 16x16 (ATIVO no manifest.json)
     │       ├── icon48.png                         # Ícone oficial 48x48 (ATIVO no manifest.json)
     │       ├── icon128.png                        # Ícone oficial 128x128 (ATIVO no manifest.json)
-    │       └── generate-icons.js                  # [ORPHAN_CANDIDATE] Utilitário offline Node.js da PR01
+    │       └── generate-icons.js                  # [DEV_OFFLINE_UTILITY] Gerador offline Node.js dos ícones PNG
     ├── background/
     │   └── background.js                          # Service Worker MV3 (openPanelOnActionClick + sessão local)
     ├── sidepanel/
@@ -164,7 +164,7 @@ extensao_Desk-Admin/
     │   │   │   └── text-controller.js             # Modo 3: Texto, CSV tabular, JSON e anonimização LGPD
     │   │   └── images/
     │   │       └── image-controller.js            # Modo 4: Giro 90°, filtro P&B (Scan) e inversão em Canvas
-    │   └── sidepanel.js                           # [ORPHAN_CANDIDATE] Controlador monolítico legado da PR01
+    │   └── sidepanel.js                           # [CONFIRMED_INACTIVE] Controlador monolítico legado da PR01
     ├── services/
     │   └── pdf/
     │       ├── pdf-engine.js                      # Motor PDF local (PDF.js hardened + pdf-lib + gate de fidelidade)
@@ -183,7 +183,7 @@ extensao_Desk-Admin/
     │       ├── pdf-lib.min.js                     # pdf-lib v1.17.1 (Bundle UMD carregado em sidepanel.html)
     │       ├── pdf-lib.esm.min.js                 # pdf-lib v1.17.1 (Módulo ES local)
     │       └── LICENSE.md                         # Licença MIT
-    └── popup/                                     # [ORPHAN_CANDIDATE] Interface de popup legado da PR01
+    └── popup/                                     # [CONFIRMED_INACTIVE] Interface de popup legado da PR01
         ├── popup.html
         ├── popup.css
         └── popup.js

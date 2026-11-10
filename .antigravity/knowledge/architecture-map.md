@@ -42,11 +42,13 @@ O arquivo [src/sidepanel/main.js](../../src/sidepanel/main.js#L19-L111) define a
 
 ---
 
-## 4. Bibliotecas Vendorizadas (`src/vendor/`) e Candidatos a Órfãos
+## 4. Bibliotecas Vendorizadas (`src/vendor/`), Arquivos Inativos (`CONFIRMED_INACTIVE`) e Utilitários Offline (`DEV_OFFLINE_UTILITY`)
 
 - **Bibliotecas Locais Ativas:**
   - `src/vendor/pdfjs/`: `pdf.min.mjs` e `pdf.worker.min.mjs` (PDF.js v6.5.438, Apache-2.0).
   - `src/vendor/pdflib/`: `pdf-lib.min.js` e `pdf-lib.esm.min.js` (pdf-lib v1.17.1, MIT).
-- **Arquivos Não Alcançáveis pelos Entrypoints de `manifest.json` (`ORPHAN_CANDIDATE`):**
-  - Documentados detalhadamente em [orphan-candidates-registry.md](orphan-candidates-registry.md) (`src/sidepanel/sidepanel.js`, `src/popup/*` e `src/assets/icons/generate-icons.js`).
+- **Arquivos Não Alcançáveis pelos Entrypoints de `manifest.json` (Auditados na `PR06` — ver [orphan-candidates-registry.md](orphan-candidates-registry.md)):**
+  - **Código Legado Inativo (`CONFIRMED_INACTIVE`):** `src/sidepanel/sidepanel.js`, `src/popup/popup.html`, `src/popup/popup.css` e `src/popup/popup.js` (mantidos fisicamente no disco sem exclusão nesta PR; exclusão física sujeita a autorização futura de **Victor**).
+  - **Utilitário Offline de Desenvolvimento (`DEV_OFFLINE_UTILITY`):** `src/assets/icons/generate-icons.js` (script Node.js offline gerador dos binários oficiais `icon16.png`, `icon48.png` e `icon128.png`).
+
 
