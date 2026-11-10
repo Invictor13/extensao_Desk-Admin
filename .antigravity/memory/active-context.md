@@ -9,8 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Último Commit Registrado em `main` (`.git/logs/HEAD`):** `7707db1668ea9e3e1ef398264a21f24615fb988d` (`PR03 — Especificação Consolidada e Revisão Multiagente`).
-- **Entrega Atual:** **PR04** (`feat/pr04-governance-knowledge-architecture`) — Reestruturação aditiva de `.antigravity/` em 10 domínios canônicos sem qualquer alteração em `src/**` ou `manifest.json`.
+- **Último Commit Registrado em `main` (`.git/logs/HEAD`):** `8f8d758b20f5338c0abbb6f72d593a434b55efa0` (`PR04-Relatório Consolidado de Implementação e Auditoria Multiagente`).
+- **Entrega Atual:** **PR05** (`docs/pr05-operational-documentation-and-repository-hygiene`) — Alinhamento da documentação (`README.md`) à arquitetura modular real, criação de `.gitignore` na raiz e correção das inconsistências documentais remanescentes da PR04, sem qualquer alteração em `src/**` ou `manifest.json`.
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)
