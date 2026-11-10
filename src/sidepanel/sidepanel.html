@@ -3,239 +3,344 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Desk-Admin | Painel Lateral</title>
+  <title>Desk-Admin | Bancada Documental</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-  <div class="app-layout">
-    <!-- Cabeçalho Principal -->
-    <header class="app-header">
-      <div class="header-brand">
-        <div class="logo-icon">📋</div>
-        <div>
-          <h2>Desk-Admin</h2>
-          <span class="sub-brand">Gestor de Documentos</span>
-        </div>
+  <div class="workbench-shell">
+    <!-- Cabeçalho Compacto de Identidade e Isolamento Local -->
+    <header class="workbench-header">
+      <div class="brand-identity">
+        <span class="brand-title">Desk-Admin</span>
+        <span class="brand-sub">Bancada</span>
       </div>
-      <div class="header-badges">
-        <span class="badge-privacy" title="Processamento 100% no seu navegador. Nenhum arquivo trafega para servidores externos.">
-          <span class="dot"></span> 100% Local (LGPD)
-        </span>
-      </div>
+      <span class="local-badge" title="Processamento 100% local na memória do navegador. Zero upload.">
+        <span class="status-dot"></span>100% Local
+      </span>
     </header>
 
-    <!-- Zona de Importação / Dropzone -->
-    <section class="dropzone-section" id="dropzone">
-      <input type="file" id="file-input" multiple accept=".txt,.pdf,.csv,.json,.md,.png,.jpg,.jpeg,.webp" class="visually-hidden">
-      <div class="dropzone-content">
-        <div class="dropzone-icon">📥</div>
-        <div class="dropzone-text">
-          <p class="dropzone-title">Arraste documentos aqui ou <button type="button" id="btn-browse" class="btn-link">selecione arquivos</button></p>
-          <p class="dropzone-subtitle">Suporta PDF, TXT, CSV, JSON, MD e Imagens (PNG/JPG)</p>
-        </div>
-      </div>
-      <div class="dropzone-quick-actions">
-        <button type="button" id="btn-load-sample" class="btn-chip" title="Carregar um documento de teste de RH com dados simulados">
-          🧪 Carregar Exemplo (RH/LGPD)
-        </button>
-        <button type="button" id="btn-new-scratch" class="btn-chip" title="Criar documento de texto em branco">
-          📝 Novo Texto
-        </button>
-      </div>
-    </section>
-
-    <!-- Aba de Documentos Abertos -->
-    <nav class="doc-tabs-bar" id="doc-tabs-bar" style="display: none;">
-      <div class="tabs-scroll-container" id="tabs-container">
-        <!-- Abas inseridas dinamicamente via JS -->
-      </div>
+    <!-- Barra de Navegação Superior Fixa em 4 Modos (PDF Prioritário) -->
+    <nav class="mode-nav" role="tablist" aria-label="Modos da Bancada">
+      <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode-tab="pdf">
+        PDF
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="converter">
+        Conversor
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="text">
+        Texto &amp; LGPD
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="images">
+        Imagens
+      </button>
     </nav>
 
-    <!-- Área de Notificações / Feedback -->
-    <div id="toast-banner" class="toast-banner" style="display: none;">
+    <!-- Notificação Operacional Compacta (Toast) -->
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden>
       <span id="toast-message"></span>
-      <button type="button" id="btn-toast-close" class="btn-icon">×</button>
+      <button type="button" id="btn-toast-close" class="btn-toast-close" aria-label="Fechar aviso">✕</button>
     </div>
 
-    <!-- Área Principal de Visualização e Manipulação -->
-    <main class="workspace" id="workspace">
-      <!-- Estado Vazio (quando não há documento selecionado) -->
-      <div class="empty-state" id="empty-state">
-        <div class="empty-icon">🗂️</div>
-        <h3>Nenhum documento carregado</h3>
-        <p>Arraste um documento para a caixa acima ou clique no botão de exemplo para testar as ferramentas de manipulação e anonimização de dados.</p>
-        <div class="empty-features">
-          <div class="feature-item">
-            <strong>🛡️ Conformidade LGPD:</strong> Oculte CPFs, CNPJs, e-mails e telefones de documentos com 1 clique.
-          </div>
-          <div class="feature-item">
-            <strong>📊 Visualizador de CSV:</strong> Alterne entre texto e visualização em tabela formatada.
-          </div>
-          <div class="feature-item">
-            <strong>🖼️ Imagens & Scans:</strong> Gire, inverta cores e aplique filtro de digitalização em preto e branco.
-          </div>
-          <div class="feature-item">
-            <strong>📄 PDF Integrado:</strong> Visualize documentos PDF sem sair do painel lateral.
-          </div>
-        </div>
-      </div>
+    <!-- Área Principal de Trabalho -->
+    <main class="workbench-main">
 
-      <!-- Container do Documento Ativo -->
-      <div class="active-doc-container" id="active-doc-container" style="display: none;">
-        <!-- Barra de Informações do Documento -->
-        <div class="doc-meta-bar">
-          <div class="doc-title-group">
-            <span id="doc-type-badge" class="badge-type">TXT</span>
-            <input type="text" id="doc-name-input" class="doc-name-input" title="Clique para renomear">
-          </div>
-          <div class="doc-stats" id="doc-stats">
-            <span id="stat-size">0 KB</span>
-            <span class="stat-separator">•</span>
-            <span id="stat-details">0 palavras</span>
+      <!-- ================================================================== -->
+      <!-- MODO 1 (PADRÃO E PRIORITÁRIO): BANCADA DE PDF                      -->
+      <!-- ================================================================== -->
+      <section class="mode-panel active" data-mode-panel="pdf" aria-label="Bancada de PDF">
+
+        <!-- ESTADO 1: VAZIO (Dropzone Compacto) -->
+        <div id="pdf-empty-state" class="state-container">
+          <div id="pdf-dropzone" class="dropzone-box" tabindex="0" role="button" aria-label="Selecionar ou soltar arquivo PDF">
+            <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" class="visually-hidden">
+            <svg class="dropzone-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 12 15 15"></polyline>
+            </svg>
+            <p class="dropzone-primary">
+              Arraste um PDF aqui ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">selecione no computador</button>
+            </p>
+            <p class="dropzone-hint">Compactar, excluir, girar e reordenar páginas localmente</p>
           </div>
         </div>
 
-        <!-- Barra de Ações Rápidas do Documento -->
-        <div class="doc-actions-bar">
-          <div class="action-group">
-            <button type="button" id="btn-copy-content" class="btn-action" title="Copiar conteúdo para a área de transferência">
-              📋 Copiar
-            </button>
-            <button type="button" id="btn-download-doc" class="btn-action btn-primary-action" title="Baixar arquivo modificado">
-              💾 Baixar
-            </button>
-            <button type="button" id="btn-close-doc" class="btn-action btn-danger-action" title="Fechar documento atual">
-              ✕ Fechar
+        <!-- ESTADO 2: PROCESSANDO / CARREGANDO (Com Barra de Progresso e Cancelar) -->
+        <div id="pdf-processing-state" class="state-container" hidden>
+          <div class="processing-card">
+            <h2 id="pdf-processing-title" class="processing-title">Processando documento...</h2>
+            <p id="pdf-processing-detail" class="processing-detail">Aguarde a leitura local das páginas.</p>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <div id="pdf-progress-fill" class="progress-fill" style="width: 20%;"></div>
+            </div>
+            <button type="button" id="btn-pdf-cancel-op" class="btn-secondary btn-sm">
+              Cancelar Operação
             </button>
           </div>
         </div>
 
-        <!-- Barra de Ferramentas: Texto / Dados -->
-        <div class="toolbar-box" id="toolbar-text">
-          <div class="toolbar-section-title">
-            <span>Ferramentas de Texto & LGPD</span>
-          </div>
-          
-          <!-- Ferramenta de Anonimização LGPD -->
-          <div class="tool-row lgpd-row">
-            <button type="button" id="btn-anonymize-lgpd" class="btn-tool btn-lgpd" title="Anonimizar dados pessoais sensíveis conforme a LGPD">
-              🛡️ Anonimizar LGPD
+        <!-- ESTADO 3: ERRO / BLOQUEIO DE FIDELIDADE OU CRIPTOGRAFIA -->
+        <div id="pdf-error-state" class="state-container" hidden>
+          <div class="error-card" role="alert">
+            <h2 id="pdf-error-title" class="error-title">Não foi possível processar o PDF</h2>
+            <p id="pdf-error-message" class="error-message"></p>
+            <p class="error-preservation-note">O arquivo original permaneceu intacto no seu computador.</p>
+            <button type="button" id="btn-pdf-error-retry" class="btn-primary btn-sm">
+              Selecionar Outro Arquivo
             </button>
-            <div class="lgpd-options">
-              <label><input type="checkbox" id="chk-cpf" checked> CPF</label>
-              <label><input type="checkbox" id="chk-cnpj" checked> CNPJ</label>
-              <label><input type="checkbox" id="chk-email" checked> E-mail</label>
-              <label><input type="checkbox" id="chk-phone" checked> Tel</label>
+          </div>
+        </div>
+
+        <!-- ESTADO 4: MESA DE PÁGINAS ATIVA (READY) -->
+        <div id="pdf-ready-state" class="pdf-workbench-ready" hidden>
+          <!-- Barra de Metadados do Documento Ativo -->
+          <div class="doc-header-bar">
+            <div class="doc-meta-info">
+              <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
+              <div class="doc-submeta">
+                <span id="pdf-doc-meta">0 KB • 0 pág.</span>
+                <span class="meta-sep">•</span>
+                <span id="pdf-thumb-status" class="thumb-status-badge">Miniaturas</span>
+              </div>
+            </div>
+            <div class="doc-header-actions">
+              <button type="button" id="btn-pdf-reset" class="btn-ghost-sm" title="Desfazer alterações de páginas" disabled>
+                Restaurar
+              </button>
+              <button type="button" id="btn-pdf-close" class="btn-danger-sm" title="Fechar documento e liberar memória">
+                Fechar
+              </button>
             </div>
           </div>
 
-          <!-- Transformações de Caixa e Espaços -->
-          <div class="tool-row">
-            <button type="button" id="btn-case-upper" class="btn-tool">MAIÚSCULAS</button>
-            <button type="button" id="btn-case-lower" class="btn-tool">minúsculas</button>
-            <button type="button" id="btn-case-title" class="btn-tool">Título</button>
-            <button type="button" id="btn-clean-spaces" class="btn-tool" title="Remove linhas vazias redundantes e espaços duplos">Limpar Espaços</button>
-          </div>
+          <!-- Avisos de Assinatura Digital e Fidelidade Documental -->
+          <div id="pdf-warnings-container" class="warnings-stack"></div>
 
-          <!-- Busca e Substituição -->
-          <div class="search-replace-row">
-            <input type="text" id="find-input" placeholder="Localizar..." class="input-tool">
-            <input type="text" id="replace-input" placeholder="Substituir por..." class="input-tool">
-            <button type="button" id="btn-replace-all" class="btn-tool">Substituir</button>
-            <label class="checkbox-label" title="Expressão Regular">
-              <input type="checkbox" id="chk-regex"> Regex
-            </label>
-          </div>
-
-          <!-- Controles Específicos para CSV -->
-          <div class="tool-row" id="csv-controls" style="display: none;">
-            <span class="tool-label">Modo CSV:</span>
-            <button type="button" id="btn-toggle-csv-view" class="btn-tool">Alternar para Visualização em Tabela</button>
-          </div>
-
-          <!-- Controles Específicos para JSON -->
-          <div class="tool-row" id="json-controls" style="display: none;">
-            <button type="button" id="btn-format-json" class="btn-tool">Formatar JSON</button>
-            <button type="button" id="btn-minify-json" class="btn-tool">Minificar</button>
-          </div>
-        </div>
-
-        <!-- Barra de Ferramentas: Imagem -->
-        <div class="toolbar-box" id="toolbar-image" style="display: none;">
-          <div class="toolbar-section-title">
-            <span>Manipulação de Imagem</span>
-          </div>
-          <div class="tool-row">
-            <button type="button" id="btn-rotate-left" class="btn-tool">↺ Girar 90° Esq</button>
-            <button type="button" id="btn-rotate-right" class="btn-tool">↻ Girar 90° Dir</button>
-            <button type="button" id="btn-filter-grayscale" class="btn-tool">Preto & Branco</button>
-            <button type="button" id="btn-filter-invert" class="btn-tool">Inverter</button>
-            <button type="button" id="btn-reset-image" class="btn-tool">Resetar</button>
-          </div>
-        </div>
-
-        <!-- Barra de Ferramentas: PDF -->
-        <div class="toolbar-box" id="toolbar-pdf" style="display: none;">
-          <div class="toolbar-section-title">
-            <span>Visualização de PDF</span>
-          </div>
-          <p class="pdf-info-text">
-            O documento está aberto com segurança no visualizador nativo seguro do navegador.
-          </p>
-        </div>
-
-        <!-- Área de Conteúdo Visual / Editor -->
-        <div class="viewer-viewport">
-          <!-- Visualizador de Texto / Editor -->
-          <div id="viewer-text-container" class="viewer-pane">
-            <textarea id="text-editor" class="text-editor" spellcheck="false" placeholder="Conteúdo do documento..."></textarea>
-          </div>
-
-          <!-- Visualizador de CSV em Tabela -->
-          <div id="viewer-csv-container" class="viewer-pane" style="display: none;">
-            <div class="csv-table-wrapper" id="csv-table-target"></div>
-          </div>
-
-          <!-- Visualizador de Imagem / Canvas -->
-          <div id="viewer-image-container" class="viewer-pane" style="display: none;">
-            <div class="image-stage">
-              <img id="image-preview" alt="Pré-visualização do documento">
+          <!-- Barra de Seleção Múltipla e Ações em Lote -->
+          <div class="batch-toolbar">
+            <div class="batch-row">
+              <span id="pdf-selection-count" class="selection-label">Nenhuma selecionada</span>
+              <div class="batch-btn-group">
+                <button type="button" id="btn-pdf-select-all" class="btn-tool-xs" title="Selecionar todas as páginas">Todas</button>
+                <button type="button" id="btn-pdf-invert-sel" class="btn-tool-xs" title="Inverter seleção">Inverter</button>
+                <button type="button" id="btn-pdf-deselect-all" class="btn-tool-xs" title="Desmarcar todas" disabled>Limpar</button>
+              </div>
+            </div>
+            <div class="batch-row">
+              <span class="batch-hint">Ações nas selecionadas:</span>
+              <div class="batch-btn-group">
+                <button type="button" id="btn-pdf-batch-rot-left" class="btn-tool-xs" title="Girar selecionadas 90° à esquerda" disabled>↺ Girar Esq</button>
+                <button type="button" id="btn-pdf-batch-rot-right" class="btn-tool-xs" title="Girar selecionadas 90° à direita" disabled>↻ Girar Dir</button>
+                <button type="button" id="btn-pdf-batch-delete" class="btn-tool-xs btn-tool-danger" title="Excluir páginas selecionadas" disabled>✕ Excluir</button>
+              </div>
             </div>
           </div>
 
-          <!-- Visualizador de PDF -->
-          <div id="viewer-pdf-container" class="viewer-pane" style="display: none;">
-            <iframe id="pdf-frame" class="pdf-frame" title="Visualizador de PDF"></iframe>
+          <!-- Grade de Miniaturas (2 Colunas Responsivas em 320px, Drag & Drop) -->
+          <div id="pdf-pages-grid" class="pdf-pages-grid" aria-label="Grade de páginas do PDF"></div>
+
+          <!-- Painel Fixo de Compactação e Exportação -->
+          <div class="pdf-export-dock">
+            <div class="compression-row">
+              <label for="pdf-compression-mode" class="dock-label">Modo de saída:</label>
+              <select id="pdf-compression-mode" class="select-compact">
+                <option value="standard" selected>Padrão (Otimização Estrutural)</option>
+                <option value="high">Alta Compactação (Rasterização 144 DPI)</option>
+                <option value="none">Apenas Reestruturar (Sem Compactar)</option>
+              </select>
+            </div>
+
+            <!-- Aviso Explícito de Alta Compactação -->
+            <div id="pdf-high-compression-notice" class="dock-warning-box" hidden>
+              <strong>Aviso de Alta Compactação:</strong> As páginas serão reconstruídas como imagens JPEG otimizadas. O texto deixará de ser selecionável/pesquisável e detalhes finos podem sofrer perda de nitidez. Não há garantia de redução percentual fixa.
+            </div>
+
+            <!-- Gate Bloqueante de Fidelidade Documental -->
+            <div id="pdf-fidelity-gate-box" class="fidelity-gate-box" hidden>
+              <p class="gate-title">Limitações de fidelidade detectadas para esta operação:</p>
+              <ul id="pdf-fidelity-gate-reasons" class="gate-reasons-list"></ul>
+              <label class="gate-confirm-label">
+                <input type="checkbox" id="chk-pdf-confirm-fidelity">
+                <span>Estou ciente das limitações acima e desejo exportar um novo arquivo (o original será preservado).</span>
+              </label>
+            </div>
+
+            <!-- Resultado Pós-Exportação -->
+            <div id="pdf-export-result-banner" class="export-result-banner" hidden></div>
+
+            <button type="button" id="btn-pdf-export" class="btn-primary btn-block">
+              Exportar Novo PDF
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- MODO 2: CONVERSOR LOCAL                                            -->
+      <!-- ================================================================== -->
+      <section class="mode-panel" data-mode-panel="converter" aria-label="Conversor de Arquivos" hidden>
+        <div class="panel-pad">
+          <div id="conv-dropzone" class="dropzone-box dropzone-compact" tabindex="0" role="button">
+            <input type="file" id="conv-file-input" multiple accept=".png,.jpg,.jpeg,.webp,.csv,.json" class="visually-hidden">
+            <p class="dropzone-primary">
+              Arraste arquivos ou <button type="button" id="btn-conv-browse" class="btn-inline-link">selecione no computador</button>
+            </p>
+            <p class="dropzone-hint">Imagens (PNG, JPG, WebP) ou Dados (CSV, JSON)</p>
+          </div>
+
+          <div id="conv-files-panel" class="compact-card" hidden>
+            <div class="compact-card-header">
+              <span>Arquivos selecionados (<span id="conv-files-count">0</span>)</span>
+              <button type="button" id="btn-conv-clear" class="btn-ghost-sm">Limpar</button>
+            </div>
+            <ul id="conv-files-list" class="compact-files-list"></ul>
+
+            <div class="form-row">
+              <label for="conv-target-format" class="dock-label">Converter para:</label>
+              <select id="conv-target-format" class="select-compact">
+                <option value="pdf">Documento PDF (Consolidar Imagens)</option>
+                <option value="png">Imagem PNG</option>
+                <option value="jpeg">Imagem JPG</option>
+                <option value="webp">Imagem WebP</option>
+                <option value="json">Dados JSON (a partir de CSV)</option>
+                <option value="csv">Planilha CSV (a partir de JSON)</option>
+              </select>
+            </div>
+
+            <button type="button" id="btn-conv-execute" class="btn-primary btn-block" disabled>
+              Converter e Baixar Localmente
+            </button>
+          </div>
+
+          <div id="conv-status-box" class="status-notice" hidden></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- MODO 3: TEXTO, CSV, JSON & ANONIMIZAÇÃO LGPD                       -->
+      <!-- ================================================================== -->
+      <section class="mode-panel" data-mode-panel="text" aria-label="Ferramentas de Texto e LGPD" hidden>
+        <div class="text-workbench">
+          <div class="doc-header-bar">
+            <div class="doc-meta-info">
+              <input type="text" id="text-doc-name" class="input-filename" value="documento.txt" title="Nome do arquivo para download">
+              <span id="text-stat-summary" class="doc-submeta">0 Bytes • 0 lin • 0 pal</span>
+            </div>
+            <div class="doc-header-actions">
+              <input type="file" id="text-file-input" accept=".txt,.csv,.json,.md,.log,.xml" class="visually-hidden">
+              <button type="button" id="btn-text-import" class="btn-ghost-sm">Abrir</button>
+              <button type="button" id="btn-text-clear" class="btn-ghost-sm">Limpar</button>
+            </div>
+          </div>
+
+          <!-- Controles de Anonimização LGPD -->
+          <div class="tool-section">
+            <div class="lgpd-bar">
+              <button type="button" id="btn-anonymize-lgpd" class="btn-lgpd-action">
+                Anonimizar LGPD
+              </button>
+              <div class="lgpd-checks">
+                <label><input type="checkbox" id="chk-cpf" checked> CPF</label>
+                <label><input type="checkbox" id="chk-cnpj" checked> CNPJ</label>
+                <label><input type="checkbox" id="chk-email" checked> E-mail</label>
+                <label><input type="checkbox" id="chk-phone" checked> Tel</label>
+                <label><input type="checkbox" id="chk-rg" checked> RG</label>
+              </div>
+            </div>
+
+            <!-- Caixa e Limpeza -->
+            <div class="tool-btn-row">
+              <button type="button" id="btn-case-upper" class="btn-tool-xs">MAIÚSCULAS</button>
+              <button type="button" id="btn-case-lower" class="btn-tool-xs">minúsculas</button>
+              <button type="button" id="btn-case-title" class="btn-tool-xs">Título</button>
+              <button type="button" id="btn-clean-spaces" class="btn-tool-xs">Limpar Espaços</button>
+            </div>
+
+            <!-- Busca e Substituição -->
+            <div class="find-replace-bar">
+              <input type="text" id="find-input" placeholder="Localizar..." class="input-compact">
+              <input type="text" id="replace-input" placeholder="Substituir..." class="input-compact">
+              <label class="regex-chk" title="Expressão Regular"><input type="checkbox" id="chk-regex"> Regex</label>
+              <button type="button" id="btn-replace-all" class="btn-tool-xs">Substituir</button>
+            </div>
+
+            <!-- Controles Específicos CSV e JSON -->
+            <div id="csv-controls" class="tool-btn-row" hidden>
+              <button type="button" id="btn-toggle-csv-view" class="btn-tool-xs">Visualizar Tabela CSV</button>
+            </div>
+            <div id="json-controls" class="tool-btn-row" hidden>
+              <button type="button" id="btn-format-json" class="btn-tool-xs">Formatar JSON</button>
+              <button type="button" id="btn-minify-json" class="btn-tool-xs">Minificar JSON</button>
+            </div>
+          </div>
+
+          <!-- Editor / Visualizador -->
+          <div id="viewer-text-container" class="text-editor-pane">
+            <textarea id="text-editor" class="text-editor" spellcheck="false" placeholder="Cole ou abra um arquivo TXT, CSV ou JSON para higienizar ou formatar localmente..."></textarea>
+          </div>
+          <div id="viewer-csv-container" class="csv-viewer-pane" hidden>
+            <div id="csv-table-target" class="csv-table-wrap"></div>
+          </div>
+
+          <div class="text-footer-actions">
+            <button type="button" id="btn-text-copy" class="btn-secondary btn-sm">Copiar Texto</button>
+            <button type="button" id="btn-text-download" class="btn-primary btn-sm">Baixar Arquivo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- MODO 4: IMAGENS                                                    -->
+      <!-- ================================================================== -->
+      <section class="mode-panel" data-mode-panel="images" aria-label="Manipulação de Imagens" hidden>
+        <div id="img-empty-state" class="state-container">
+          <div id="img-dropzone" class="dropzone-box" tabindex="0" role="button">
+            <input type="file" id="img-file-input" accept=".png,.jpg,.jpeg,.webp" class="visually-hidden">
+            <p class="dropzone-primary">
+              Arraste uma imagem ou <button type="button" id="btn-img-browse" class="btn-inline-link">selecione no computador</button>
+            </p>
+            <p class="dropzone-hint">Girar, aplicar filtro de digitalização P&amp;B e exportar</p>
           </div>
         </div>
 
-        <!-- Gaveta de Notas de Apoio Administrativo -->
-        <div class="doc-notes-section">
-          <details class="notes-details">
-            <summary class="notes-summary">
-              <span>📝 Anotações & Parecer do Documento</span>
-              <span class="notes-hint">(Salvo localmente)</span>
-            </summary>
-            <div class="notes-body">
-              <textarea id="doc-notes-input" placeholder="Registre aqui notas administrativas, despachos ou pendências referentes a este documento..."></textarea>
+        <div id="img-active-container" class="image-workbench" hidden>
+          <div class="doc-header-bar">
+            <div class="doc-meta-info">
+              <span id="img-doc-name" class="doc-filename">imagem.png</span>
+              <span id="img-doc-stats" class="doc-submeta">0 KB • Rot: 0°</span>
             </div>
-          </details>
+            <button type="button" id="btn-img-close" class="btn-danger-sm">Fechar</button>
+          </div>
+
+          <div class="tool-section">
+            <div class="tool-btn-row">
+              <button type="button" id="btn-rotate-left" class="btn-tool-xs">↺ 90° Esq</button>
+              <button type="button" id="btn-rotate-right" class="btn-tool-xs">↻ 90° Dir</button>
+              <button type="button" id="btn-filter-grayscale" class="btn-tool-xs">P&amp;B (Scan)</button>
+              <button type="button" id="btn-filter-invert" class="btn-tool-xs">Inverter</button>
+              <button type="button" id="btn-reset-image" class="btn-tool-xs">Original</button>
+            </div>
+          </div>
+
+          <div class="image-stage-box">
+            <img id="image-preview" alt="Pré-visualização da imagem">
+          </div>
+
+          <div class="text-footer-actions">
+            <button type="button" id="btn-img-download" class="btn-primary btn-block">
+              Baixar Imagem Modificada
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
+
     </main>
-
-    <!-- Rodapé -->
-    <footer class="app-footer">
-      <div class="footer-status">
-        <span id="footer-doc-count">0 documentos</span>
-      </div>
-      <div class="footer-compliance">
-        LGPD Compliance • Desk-Admin
-      </div>
-    </footer>
   </div>
 
-  <script type="module" src="sidepanel.js"></script>
+  <!-- Dependência Local Fixada: pdf-lib v1.17.1 (MIT) -->
+  <script src="../vendor/pdflib/pdf-lib.min.js"></script>
+  <!-- Orquestrador Modular ES6 -->
+  <script type="module" src="main.js"></script>
 </body>
 </html>
-
