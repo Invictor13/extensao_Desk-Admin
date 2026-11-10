@@ -17,21 +17,21 @@
 | **Fase 4 — Arquitetura de Governança em 10 Domínios (`PR04`)** | Organização completa de `.antigravity/` (`core/`, `rules/`, `agents/`, `orchestration/`, `knowledge/`, `memory/`, `rag/`, `roadmap/`, `evaluations/`, `templates/`) com migração *Zero-Breakage*. | Commit `8f8d758b` | **CONCLUÍDA** |
 | **Fase 5 — Documentação Operacional e Higiene Inicial (`PR05`)** | Reescrita de [README.md](../../README.md) alinhada aos 4 modos da `PR02` (`DRIFT-01` e `DRIFT-02` resolvidos), criação de [`.gitignore`](../../.gitignore) na raiz e sincronização documental pós-`PR04`. | Commit `bb233d45` (Merge `31f649e`) | **CONCLUÍDA** |
 | **Fase 6 — Auditoria Empírica de Órfãos e Hardening DLP de `.gitignore` (`PR06`)** | Tripla validação empírica de `ORPHAN_CANDIDATE` (`src/sidepanel/sidepanel.js` e `src/popup/*` → `CONFIRMED_INACTIVE`; `generate-icons.js` → `DEV_OFFLINE_UTILITY`), correção DLP-first de [`.gitignore`](../../.gitignore) (`VETO-LEX-PR06-01`) e sincronização da memória operacional sem tocar em `src/**`. | Commit `e699834f` (Merge `78d2737a`) | **CONCLUÍDA** |
-| **Fase 7 — Limpeza Controlada de Código Legado e Remoção de Órfãos (`PR07`)** | Exclusão física dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/*`), remoção cirúrgica de `checkPendingImports()` em `text-controller.js` e `main.js`, preservação estrita de `generate-icons.js` e alinhamento documental (`PEND-01` resolvido). | Branch `chore/pr07-controlled-legacy-cleanup` | **EM HOMOLOGAÇÃO** |
+| **Fase 7 — Limpeza Controlada de Código Legado e Remoção de Órfãos (`PR07`)** | Exclusão física dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/*`), remoção cirúrgica de `checkPendingImports()` em `text-controller.js` e `main.js`, preservação estrita de `generate-icons.js` e alinhamento documental (`PEND-01` resolvido). | Merge em `main` | **CONCLUÍDA** |
 
 ---
 
-## 2. Próximas Etapas no Backlog Reformulado (`HYPOTHESIS_OR_PROPOSAL` — Deliberação de Victor e OKAMI)
+## 2. Próximas Etapas no Backlog Reformulado (`APPROVED_DECISION` para PR08 / `HYPOTHESIS_OR_PROPOSAL` para Fases Futuras)
 
-> **Nota de Governança:** Nenhum item abaixo pode ter execução de código iniciada sem abertura formal da Etapa 1 do [workflow-protocol.md](../orchestration/workflow-protocol.md#L7) e autorização expressa de **Victor** na Etapa 9.
+> **Nota de Governança:** Conforme autorização expressa de **Victor** na Etapa 9 do [workflow-protocol.md](../orchestration/workflow-protocol.md#L16), a **PR08** encontra-se em execução ativa sob coordenação do **OKAMI**.
 
 ### Diagnóstico de Mercado e Diretriz Estratégica (Mesa de Trabalho Sóbria)
 O usuário corporativo (RH, compras, faturamento, administrativo) necessita de uma **mesa de trabalho digital** tátil, ágil e visualmente limpa no Chrome Side Panel. Veto total a excesso de texto, adornos teatrais e clichês de IA. Cada módulo opera 100% client-side, eliminando riscos de vazamento de dados (LGPD) e superando as limitações e custos de plataformas online de terceiros.
 
 ---
 
-### PR08 (Em Definição): A Nova "Mesa de Trabalho" & Redesenho de Navegação
-- **Objetivo:** Reformulação completa da camada visual de entrada do Side Panel com a metáfora de uma mesa de trabalho clean, fluida e acolhedora.
+### PR08 (Em Execução): A Nova "Mesa de Trabalho" & Redesenho de Navegação
+- **Objetivo:** Reformulação completa da camada visual de entrada do Side Panel com a metáfora de uma mesa de trabalho clean, fluida e acolhedora, com relevo 3D, dot-grid de estúdio técnico e padronização do Design System em todos os módulos.
 - **Entregáveis:**
   - 4 cartões táteis de acesso direto aos modos: **Módulo PDF**, **Módulo LGPD / Privacidade**, **Módulo Imagens** e **Módulo Conversor**.
   - Microcopy minimalista, sem prolixidade e com zero clichês de IA.
