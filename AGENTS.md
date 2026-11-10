@@ -17,8 +17,13 @@ Este repositório utiliza governança multiagente coordenada em `.antigravity/`.
   - **LEX** ([04-lex-compliance.md](.antigravity/agents/04-lex-compliance.md)) — Segurança, licenças, privacidade local e descarte de dados (**PODER DE VETO INEGOCIÁVEL**).
   - **REX** ([05-rex-knowledge.md](.antigravity/agents/05-rex-knowledge.md)) — Professor, Bibliotecário, Avaliador baseado em evidências, Orientador de Victor e Consultor do OKAMI. Opera em **Modo Auditor (`READ-ONLY`)** por padrão; em **Modo Bibliotecário** (somente com autorização expressa de Victor/OKAMI), escreve apenas nas subpastas documentais autorizadas de `.antigravity/` e **jamais** toca em `src/` ou `manifest.json` nem aprova suas próprias entregas.
 
-## 3. Documentos Normativos de Governança
-- **Constituição Multiagente:** [constitution.md](.antigravity/orchestration/constitution.md)
-- **Protocolo de Orquestração (10 Etapas):** [workflow-protocol.md](.antigravity/orchestration/workflow-protocol.md)
-- **Rubrica de Avaliação Baseada em Evidências:** [evaluation-rubric.md](.antigravity/evaluations/evaluation-rubric.md)
+## 3. Documentos Normativos e Arquitetura de 10 Domínios (`.antigravity/`)
+- **Core & Identidade:** [project-identity.md](.antigravity/core/project-identity.md) | [epistemic-taxonomy.md](.antigravity/core/epistemic-taxonomy.md)
+- **Regras Complementares:** [security-and-privacy-policy.md](.antigravity/rules/security-and-privacy-policy.md) | [code-and-orphan-governance.md](.antigravity/rules/code-and-orphan-governance.md)
+- **Orquestração:** [constitution.md](.antigravity/orchestration/constitution.md) | [workflow-protocol.md](.antigravity/orchestration/workflow-protocol.md) | [delegation-and-conflict-matrix.md](.antigravity/orchestration/delegation-and-conflict-matrix.md)
+- **Conhecimento Canônico (`knowledge/`):** [architecture-map.md](.antigravity/knowledge/architecture-map.md) | [pr-catalog.md](.antigravity/knowledge/pr-catalog.md) | [adr-index.md](.antigravity/knowledge/adr-index.md) | [orphan-candidates-registry.md](.antigravity/knowledge/orphan-candidates-registry.md) | [third-party-licenses.md](.antigravity/knowledge/third-party-licenses.md) | [glossary-mv3-client-side.md](.antigravity/knowledge/learning-guides/glossary-mv3-client-side.md)
+- **Memória Operacional (`memory/`):** [active-context.md](.antigravity/memory/active-context.md) | [open-findings-and-drift.md](.antigravity/memory/open-findings-and-drift.md)
+- **RAG (`HYPOTHESIS_OR_PROPOSAL`):** [rag-architecture-spec.md](.antigravity/rag/rag-architecture-spec.md) | [indexing-and-dlp-policy.md](.antigravity/rag/indexing-and-dlp-policy.md)
+- **Roadmap & Avaliações:** [product-and-governance-roadmap.md](.antigravity/roadmap/product-and-governance-roadmap.md) | [evaluation-rubric.md](.antigravity/evaluations/evaluation-rubric.md) | [pr03-governance-audit.md](.antigravity/evaluations/pr-audits/pr03-governance-audit.md)
+- **Templates:** [template-okami-spec.md](.antigravity/templates/template-okami-spec.md) | [template-agent-handoff.md](.antigravity/templates/template-agent-handoff.md) | [template-adr.md](.antigravity/templates/template-adr.md) | [template-rex-pr-explanation.md](.antigravity/templates/template-rex-pr-explanation.md) | [template-rex-evaluation.md](.antigravity/templates/template-rex-evaluation.md)
 

@@ -47,7 +47,7 @@ Toda entrega de especialista ao OKAMI deve ser concisa, densa e conter os seguin
    - Subagentes operam com `Workspace: "inherit"` para evitar criação de clones/worktrees conflitantes sobre o diretório sincronizado do Google Drive (`G:\`).
    - É proibido que dois agentes editem arquivos simultaneamente.
    - `src/` e `manifest.json` são de escrita exclusiva do **CODIUM** (quando autorizado).
-   - `.antigravity/knowledge/`, `.antigravity/evaluations/`, `.antigravity/rag/` e `.antigravity/roadmap/` são de escrita do **REX em Modo Bibliotecário** (quando autorizado).
+   - `.antigravity/knowledge/`, `.antigravity/memory/`, `.antigravity/evaluations/`, `.antigravity/rag/`, `.antigravity/roadmap/` e `.antigravity/templates/` são de escrita do **REX em Modo Bibliotecário** (quando autorizado).
 3. **Orçamento de Contexto:**
    - Regras sempre ativas (`AGENTS.md` na raiz) devem permanecer enxutas (< 4 KB), bem abaixo do limite de `24.000 bytes` por arquivo e do orçamento global de `20.000 tokens` (`defaultRulesBudget`) do Antigravity.
    - Documentos extensos em `.antigravity/` devem ser lidos sob demanda (`read_file`) apenas quando relevantes à tarefa ativa.

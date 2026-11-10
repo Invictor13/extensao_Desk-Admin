@@ -1,0 +1,38 @@
+# Catálogo Histórico de Pull Requests — Desk-Admin
+
+- **Classe Epistêmica:** `APPROVED_DECISION` / `DERIVED_DOC` (extraído empiricamente de `.git/logs/HEAD` e dos arquivos do repositório)
+- **Domínio:** `.antigravity/knowledge/`
+- **Fonte Primária de Commits:** `.git/logs/HEAD`
+
+---
+
+## 1. Registro Cronológico Verificado no Repositório Git
+
+Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HEAD`):
+
+| ID da PR | Commit Hash (`HEAD`) | Mensagem Registrada no Git | Escopo Verificado no Código | Status |
+| :--- | :---: | :--- | :--- | :--- |
+| **Clone Base** | `10d28d086313d56b8cd91bf580870f2a28ea0569` | `clone: from https://github.com/Invictor13/extensao_Desk-Admin.git` | Inicialização do repositório local a partir do remoto `origin/main`. | Homologado |
+| **PR00** | `7566f47f3d9c83fae22f0e7a07cd0b0fe4b4207e` | `[PR0] ESTRUTURA DO PROJETO` | Estrutura fundadora da extensão e diretrizes iniciais de agentes (`.antigravity/rules/manifest.md` e `.antigravity/agents/01..04`). | Homologado |
+| **PR01** | `bcd09bf2723ae1725fbeb283a3642c75d23f6f77` | `PR01 Ativação da Bancada Funcional do Desk-Admin` | Protótipo funcional inicial com `manifest.json`, `src/background/background.js`, `src/sidepanel/sidepanel.js`, `src/popup/*`, `src/utils/*`, ícones e `README.md`. | Homologado |
+| **PR02** | `c75b37e917c93bb56c0ac5a0fdb9b96865d31003` | `PR 2BANCADA DE PDF E NAVEGAÇÃO MODULAR` | Refatoração modular do Side Panel ([src/sidepanel/main.js](../../src/sidepanel/main.js)) nos 4 modos (`pdf`, `converter`, `text`, `images`), criação de `src/services/pdf/` (`pdf-engine.js`, `pdf-compressor.js`), vendorização local de `PDF.js` v6.5.438 e `pdf-lib` v1.17.1, e gerenciador de ciclo de vida de Blob URLs e Canvas. | Homologado |
+| **PR03** | `7707db1668ea9e3e1ef398264a21f24615fb988d` | `PR03 — Especificação Consolidada e Revisão Multiagente` | Instituição da Ponte Constitucional ([AGENTS.md](../../AGENTS.md)), criação do 5º agente especialista **REX** ([05-rex-knowledge.md](../agents/05-rex-knowledge.md)), Constituição Multiagente ([constitution.md](../orchestration/constitution.md)), Protocolo de 10 Etapas ([workflow-protocol.md](../orchestration/workflow-protocol.md)) e Rubrica de Avaliação ([evaluation-rubric.md](../evaluations/evaluation-rubric.md)). | Homologado |
+| **PR04** | *(Em execução na branch atual)* | `PR04 — Reestruturação da Governança e Arquitetura de Conhecimento` | Expansão aditiva de `.antigravity/` para os 10 domínios canônicos (`core/`, `rules/`, `agents/`, `orchestration/`, `knowledge/`, `memory/`, `rag/`, `roadmap/`, `evaluations/`, `templates/`) sem tocar em `src/` ou `manifest.json`. | Em Homologação |
+
+---
+
+## 2. Síntese Técnica por Entrega (Padrão Didático REX)
+
+### PR02 — Bancada de PDF e Navegação Modular (`c75b37e9`)
+- **Motivação:** Transformar o protótipo monolítico da PR01 em uma bancada modular centrada em manipulação local de PDF com proteção de fidelidade documental e memória.
+- **Implementação:** Substituição do controlador único `sidepanel.js` pelo orquestrador ES Module [src/sidepanel/main.js](../../src/sidepanel/main.js#L1-L112) e 4 módulos dedicados em `src/sidepanel/modules/`. Adição de `src/services/pdf/pdf-engine.js` e `src/services/pdf/pdf-compressor.js`.
+- **Arquivos Envolvidos:** `manifest.json`, `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/main.js`, `src/sidepanel/modules/**`, `src/services/pdf/**`, `src/utils/file-handlers.js`, `src/vendor/**`.
+- **Resultados Verificados:** Hardening de PDF.js ativo, renderização progressiva limitada a 2 renders simultâneos (`MAX_CONCURRENT_RENDERS = 2`) e limpeza determinística de Canvas/Blob URLs.
+- **Limitações Conhecidas:** Os arquivos antigos `src/sidepanel/sidepanel.js` e `src/popup/*` permaneceram no disco sem referência em `manifest.json` (classificados como `ORPHAN_CANDIDATE`), e o `README.md` na raiz ainda descreve a árvore da PR01 (*Doc Drift*).
+
+### PR03 — Governança Constitucional e Agente REX (`7707db16`)
+- **Motivação:** Formalizar a coordenação multiagente sob autoridade de Victor, criar o agente auditor/bibliotecário **REX** e instituir travas de segurança e honestidade epistêmica.
+- **Implementação:** Criação de `AGENTS.md`, `.antigravity/agents/05-rex-knowledge.md`, `.antigravity/orchestration/constitution.md`, `.antigravity/orchestration/workflow-protocol.md` e `.antigravity/evaluations/evaluation-rubric.md`.
+- **Resultados Verificados:** Preservação integral dos 5 arquivos fundadores e de todo o diretório `src/`.
+- **Limitações Conhecidas (Resolvidas na PR04):** As subpastas `knowledge/`, `rag/` e `roadmap/` haviam sido previstas normativamente, mas ainda não existiam fisicamente no disco.
+

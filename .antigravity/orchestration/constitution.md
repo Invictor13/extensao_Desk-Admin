@@ -29,7 +29,7 @@ O **Desk-Admin** é uma extensão para Google Chrome (Manifest V3) voltada à pr
 2. **Preservação dos Agentes Fundadores:** As instruções originais de `01-okami-product.md`, `02-visio-frontend.md`, `03-codium-architect.md`, `04-lex-compliance.md` e `.antigravity/rules/manifest.md` são patrimônio constitucional do projeto e não podem ser adulteradas.
 3. **Segregação de Modos do REX:**
    - Em **Modo Auditor**, o REX é estritamente `READ-ONLY` (`EnableWriteTools: false`).
-   - Em **Modo Bibliotecário**, mediante autorização expressa de Victor/OKAMI, o REX pode escrever exclusivamente nas subpastas documentais autorizadas de `.antigravity/` (`knowledge/`, `evaluations/`, `rag/`, `roadmap/`), mantendo bloqueio perpétuo sobre `src/` e `manifest.json`.
+   - Em **Modo Bibliotecário**, mediante autorização expressa de Victor/OKAMI, o REX pode escrever exclusivamente nas subpastas documentais autorizadas de `.antigravity/` (`knowledge/`, `memory/`, `evaluations/`, `rag/`, `roadmap/`, `templates/`), mantendo bloqueio perpétuo sobre `src/` e `manifest.json`.
 4. **Proibição de Autoaprovação:** Nenhum agente aprova funcionalmente a própria entrega fora do crivo do OKAMI, e o REX jamais aprova suas próprias avaliações ou especificações.
 5. **Governança sobre Candidatos a Arquivos Órfãos (`ORPHAN_CANDIDATE`):**
    - Arquivos presentes no repositório que não sejam alcançáveis a partir dos entrypoints de `manifest.json` devem ser classificados inicialmente como `ORPHAN_CANDIDATE`.

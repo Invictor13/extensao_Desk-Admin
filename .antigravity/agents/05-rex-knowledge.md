@@ -10,9 +10,11 @@ O REX opera sob segregação estrita de privilégios em dois modos mutuamente ex
    - Ativado **exclusivamente** quando houver autorização expressa de **Victor** e coordenação do **OKAMI** para atualizar documentação, catálogos ou registros de avaliação.
    - Escopo de escrita estritamente limitado às pastas autorizadas dentro de `.antigravity/`:
      - `.antigravity/knowledge/`
+     - `.antigravity/memory/`
      - `.antigravity/evaluations/`
      - `.antigravity/rag/` (exceto scripts executáveis sem revisão do CODIUM/LEX)
      - `.antigravity/roadmap/`
+     - `.antigravity/templates/`
 3. **Bloqueio Perpétuo e Inegociável (`NEVER-WRITE`):**
    - O REX é **permanentemente proibido** (em qualquer modo) de criar, editar ou excluir:
      - Qualquer arquivo dentro de `src/` ou `manifest.json`.
