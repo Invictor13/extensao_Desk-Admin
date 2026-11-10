@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Desk-Admin",
+  "version": "0.1.0",
+  "description": "Bancada de trabalho para processamento e manipulação local de documentos de escritório.",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Abrir Desk-Admin"
+  },
+  "background": {
+    "service_worker": "src/background/background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

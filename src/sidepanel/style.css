@@ -1,0 +1,614 @@
+/**
+ * Desk-Admin - Sidepanel Styles
+ * Diretrizes Visuais: Visio (Design & Front-End)
+ * Paleta: Slate / Zinc com microelevação dimensional e sem clichês de IA.
+ */
+
+:root {
+  /* Slate / Zinc Paleta Clara */
+  --color-bg-app: #f8fafc;        /* slate-50 */
+  --color-bg-surface: #ffffff;    /* pure white */
+  --color-bg-subtle: #f1f5f9;     /* slate-100 */
+  --color-bg-hover: #e2e8f0;      /* slate-200 */
+  --color-bg-active: #cbd5e1;     /* slate-300 */
+
+  --color-border-subtle: #e2e8f0; /* slate-200 */
+  --color-border-strong: #cbd5e1; /* slate-300 */
+  --color-border-focus: #0f172a;  /* slate-900 */
+
+  --color-text-primary: #0f172a;  /* slate-900 */
+  --color-text-secondary: #475569;/* slate-600 */
+  --color-text-muted: #64748b;    /* slate-500 */
+  --color-text-inverse: #ffffff;
+
+  --color-accent: #0f172a;        /* slate-900 sólido para sobriedade */
+  --color-accent-hover: #1e293b;  /* slate-800 */
+  
+  --color-success: #059669;       /* emerald-600 para badges de conformidade */
+  --color-success-bg: #ecfdf5;    /* emerald-50 */
+  --color-success-border: #a7f3d0;/* emerald-200 */
+
+  --color-danger: #dc2626;        /* red-600 */
+  --color-danger-hover: #b91c1c;
+
+  /* Tipografia de Sistema Nativa */
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Escala de Raios Contidos (sem bolhas excessivas) */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+
+  /* Microelevações Dimensionais Sóbrias */
+  --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-card-active: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Zinc / Slate Paleta Escura */
+    --color-bg-app: #09090b;        /* zinc-950 */
+    --color-bg-surface: #18181b;    /* zinc-900 */
+    --color-bg-subtle: #27272a;     /* zinc-800 */
+    --color-bg-hover: #3f3f46;      /* zinc-700 */
+    --color-bg-active: #52525b;     /* zinc-600 */
+
+    --color-border-subtle: #27272a; /* zinc-800 */
+    --color-border-strong: #3f3f46; /* zinc-700 */
+    --color-border-focus: #f4f4f5;  /* zinc-100 */
+
+    --color-text-primary: #f4f4f5;  /* zinc-100 */
+    --color-text-secondary: #a1a1aa;/* zinc-400 */
+    --color-text-muted: #71717a;    /* zinc-500 */
+    --color-text-inverse: #09090b;
+
+    --color-accent: #f4f4f5;        /* zinc-100 */
+    --color-accent-hover: #e4e4e7;  /* zinc-200 */
+
+    --color-success: #34d399;       /* emerald-400 */
+    --color-success-bg: #064e3b;    /* emerald-900 */
+    --color-success-border: #065f46;
+
+    --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
+    --shadow-card-hover: 0 4px 8px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+    --shadow-card-active: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Reset Técnico Estrutural */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-system);
+  background-color: var(--color-bg-app);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shell do Side Panel */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background-color: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.brand-name {
+  color: var(--color-text-primary);
+}
+
+.brand-divider {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.brand-context {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* Badge de Conformidade Local */
+.compliance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background-color: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.compliance-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-success);
+}
+
+/* Área Principal */
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+  overflow-y: auto;
+}
+
+.view-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.view-panel[hidden] {
+  display: none !important;
+}
+
+/* Seção de Introdução */
+.section-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: -0.2px;
+}
+
+.section-description {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Grid de Cartões de Ferramentas */
+.tools-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Cartão com Microelevação Dimensional */
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  position: relative;
+  outline: none;
+}
+
+.tool-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.tool-card:active {
+  box-shadow: var(--shadow-card-active);
+  transform: translateY(0);
+  background-color: var(--color-bg-subtle);
+}
+
+.tool-card:focus-visible {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 2px var(--color-border-subtle);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.card-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-subtle);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: -0.1px;
+}
+
+.card-summary {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.card-action-hint {
+  transition: transform 0.15s ease;
+}
+
+.tool-card:hover .card-action-hint {
+  transform: translateX(2px);
+}
+
+/* ======================================================== */
+/* TELA 2: Ferramenta Ativa & Área de Drop                 */
+/* ======================================================== */
+
+.tool-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: all 0.15s ease;
+}
+
+.btn-back:hover {
+  background-color: var(--color-bg-subtle);
+  border-color: var(--color-border-strong);
+}
+
+.btn-back:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+}
+
+.tool-badge-status {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-subtle);
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.tool-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tool-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: -0.2px;
+}
+
+.tool-desc {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Drop Container Dimensional */
+.drop-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+}
+
+.drop-container:hover,
+.drop-container.drag-over {
+  border-color: var(--color-text-primary);
+  background-color: var(--color-bg-subtle);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.drop-container:focus-visible {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 2px var(--color-border-subtle);
+}
+
+.drop-illustration {
+  color: var(--color-text-muted);
+  margin-bottom: 10px;
+}
+
+.drop-container:hover .drop-illustration,
+.drop-container.drag-over .drop-illustration {
+  color: var(--color-text-primary);
+}
+
+.drop-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drop-primary {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.btn-text-action {
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+.btn-text-action:hover {
+  color: var(--color-text-secondary);
+}
+
+.drop-secondary {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* Painel de Arquivos Selecionados */
+.files-summary-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.files-summary-panel[hidden] {
+  display: none !important;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.summary-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.btn-link-danger {
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-link-danger:hover {
+  text-decoration: underline;
+  color: var(--color-danger-hover);
+}
+
+.files-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-right: 8px;
+}
+
+.file-name {
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-meta {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.btn-remove-file {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.btn-remove-file:hover {
+  background-color: var(--color-bg-hover);
+  color: var(--color-danger);
+}
+
+/* Ações da Ferramenta */
+.tool-action-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-execute {
+  width: 100%;
+  padding: 9px 14px;
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: all 0.15s ease;
+}
+
+.btn-execute:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.btn-execute:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.privacy-note {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* Rodapé Global */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-surface);
+  font-size: 10px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.footer-separator {
+  color: var(--color-border-strong);
+}
+

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desk-Admin | Bancada de Trabalho</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho Institucional e Status de Segurança -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-name">Desk-Admin</span>
+        <span class="brand-divider">/</span>
+        <span class="brand-context">Bancada</span>
+      </div>
+      <div class="compliance-badge" title="Todo o processamento ocorre no navegador. Nenhum arquivo trafega pela rede.">
+        <span class="compliance-dot"></span>
+        <span class="compliance-label">100% Client-Side</span>
+      </div>
+    </header>
+
+    <!-- Área Principal de Conteúdo -->
+    <main class="app-main">
+      <!-- TELA 1: Bancada Inicial (Cartões de Ferramentas) -->
+      <section id="view-home" class="view-panel active" aria-labelledby="heading-workbench">
+        <div class="section-intro">
+          <h1 id="heading-workbench" class="section-title">Bancada de Trabalho</h1>
+          <p class="section-description">Selecione uma ferramenta para manipular ou converter documentos de rotina administrativa com isolamento local.</p>
+        </div>
+
+        <div class="tools-grid">
+          <!-- Cartão: Editor de PDF -->
+          <button type="button" class="tool-card" id="btn-tool-pdf" data-tool="pdf">
+            <div class="card-header">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <line x1="10" y1="9" x2="8" y2="9"></line>
+                </svg>
+              </div>
+              <span class="card-tag">Documentos PDF</span>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Editor de PDF</h2>
+              <p class="card-summary">Visualizar, reorganizar páginas, unir, extrair páginas e gerenciar arquivos PDF.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-action-hint">Acessar bancada</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </div>
+          </button>
+
+          <!-- Cartão: Conversor de Arquivos -->
+          <button type="button" class="tool-card" id="btn-tool-converter" data-tool="converter">
+            <div class="card-header">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </div>
+              <span class="card-tag">Multi-formato</span>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Conversor de Arquivos</h2>
+              <p class="card-summary">Converter imagens (PNG, JPG, WebP), dados tabulares (CSV) e documentos sem envio externo.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-action-hint">Acessar bancada</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 2: Área de Drop de Arquivos da Ferramenta Selecionada -->
+      <section id="view-tool" class="view-panel" aria-labelledby="active-tool-title" hidden>
+        <!-- Barra de Navegação Superior da Ferramenta -->
+        <div class="tool-topbar">
+          <button type="button" id="btn-back" class="btn-back" title="Voltar para a bancada principal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Voltar</span>
+          </button>
+          <div class="tool-meta">
+            <span id="active-tool-tag" class="tool-badge-status">Ferramenta</span>
+          </div>
+        </div>
+
+        <div class="tool-heading">
+          <h2 id="active-tool-title" class="tool-title">Nome da Ferramenta</h2>
+          <p id="active-tool-desc" class="tool-desc">Descrição funcional da operação selecionada.</p>
+        </div>
+
+        <!-- Zona de Drop e Seleção de Arquivo -->
+        <div class="drop-container" id="drop-zone" tabindex="0" role="region" aria-label="Área para soltar arquivos">
+          <input type="file" id="file-input" class="visually-hidden" multiple>
+          <div class="drop-illustration" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="drop-instructions">
+            <p class="drop-primary">Arraste os arquivos para cá ou <button type="button" id="btn-trigger-file" class="btn-text-action">procure no computador</button></p>
+            <p id="drop-allowed-types" class="drop-secondary">Formatos aceitos: PDF</p>
+          </div>
+        </div>
+
+        <!-- Listagem de Arquivos Carregados para Processamento -->
+        <div class="files-summary-panel" id="files-summary-panel" hidden>
+          <div class="summary-header">
+            <span class="summary-title">Arquivos Carregados (<span id="files-count">0</span>)</span>
+            <button type="button" id="btn-clear-files" class="btn-link-danger">Limpar todos</button>
+          </div>
+          <ul id="files-list" class="files-list" aria-label="Lista de arquivos carregados">
+            <!-- Itens inseridos dinamicamente via app.js -->
+          </ul>
+        </div>
+
+        <!-- Rodapé da Ferramenta -->
+        <div class="tool-action-bar">
+          <button type="button" id="btn-execute-action" class="btn-execute" disabled>
+            <span id="action-btn-text">Iniciar Processamento</span>
+          </button>
+          <p class="privacy-note">Operação executada via memória volátil do navegador sem persistência remota.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Rodapé Fixo da Extensão -->
+    <footer class="app-footer">
+      <span class="footer-caption">Desk-Admin v0.1.0</span>
+      <span class="footer-separator">•</span>
+      <span class="footer-caption">Sessão Local Segura</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desk-Admin | Painel Lateral</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Cabeçalho Principal -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-icon">📋</div>
+        <div>
+          <h2>Desk-Admin</h2>
+          <span class="sub-brand">Gestor de Documentos</span>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge-privacy" title="Processamento 100% no seu navegador. Nenhum arquivo trafega para servidores externos.">
+          <span class="dot"></span> 100% Local (LGPD)
+        </span>
+      </div>
+    </header>
+
+    <!-- Zona de Importação / Dropzone -->
+    <section class="dropzone-section" id="dropzone">
+      <input type="file" id="file-input" multiple accept=".txt,.pdf,.csv,.json,.md,.png,.jpg,.jpeg,.webp" class="visually-hidden">
+      <div class="dropzone-content">
+        <div class="dropzone-icon">📥</div>
+        <div class="dropzone-text">
+          <p class="dropzone-title">Arraste documentos aqui ou <button type="button" id="btn-browse" class="btn-link">selecione arquivos</button></p>
+          <p class="dropzone-subtitle">Suporta PDF, TXT, CSV, JSON, MD e Imagens (PNG/JPG)</p>
+        </div>
+      </div>
+      <div class="dropzone-quick-actions">
+        <button type="button" id="btn-load-sample" class="btn-chip" title="Carregar um documento de teste de RH com dados simulados">
+          🧪 Carregar Exemplo (RH/LGPD)
+        </button>
+        <button type="button" id="btn-new-scratch" class="btn-chip" title="Criar documento de texto em branco">
+          📝 Novo Texto
+        </button>
+      </div>
+    </section>
+
+    <!-- Aba de Documentos Abertos -->
+    <nav class="doc-tabs-bar" id="doc-tabs-bar" style="display: none;">
+      <div class="tabs-scroll-container" id="tabs-container">
+        <!-- Abas inseridas dinamicamente via JS -->
+      </div>
+    </nav>
+
+    <!-- Área de Notificações / Feedback -->
+    <div id="toast-banner" class="toast-banner" style="display: none;">
+      <span id="toast-message"></span>
+      <button type="button" id="btn-toast-close" class="btn-icon">×</button>
+    </div>
+
+    <!-- Área Principal de Visualização e Manipulação -->
+    <main class="workspace" id="workspace">
+      <!-- Estado Vazio (quando não há documento selecionado) -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🗂️</div>
+        <h3>Nenhum documento carregado</h3>
+        <p>Arraste um documento para a caixa acima ou clique no botão de exemplo para testar as ferramentas de manipulação e anonimização de dados.</p>
+        <div class="empty-features">
+          <div class="feature-item">
+            <strong>🛡️ Conformidade LGPD:</strong> Oculte CPFs, CNPJs, e-mails e telefones de documentos com 1 clique.
+          </div>
+          <div class="feature-item">
+            <strong>📊 Visualizador de CSV:</strong> Alterne entre texto e visualização em tabela formatada.
+          </div>
+          <div class="feature-item">
+            <strong>🖼️ Imagens & Scans:</strong> Gire, inverta cores e aplique filtro de digitalização em preto e branco.
+          </div>
+          <div class="feature-item">
+            <strong>📄 PDF Integrado:</strong> Visualize documentos PDF sem sair do painel lateral.
+          </div>
+        </div>
+      </div>
+
+      <!-- Container do Documento Ativo -->
+      <div class="active-doc-container" id="active-doc-container" style="display: none;">
+        <!-- Barra de Informações do Documento -->
+        <div class="doc-meta-bar">
+          <div class="doc-title-group">
+            <span id="doc-type-badge" class="badge-type">TXT</span>
+            <input type="text" id="doc-name-input" class="doc-name-input" title="Clique para renomear">
+          </div>
+          <div class="doc-stats" id="doc-stats">
+            <span id="stat-size">0 KB</span>
+            <span class="stat-separator">•</span>
+            <span id="stat-details">0 palavras</span>
+          </div>
+        </div>
+
+        <!-- Barra de Ações Rápidas do Documento -->
+        <div class="doc-actions-bar">
+          <div class="action-group">
+            <button type="button" id="btn-copy-content" class="btn-action" title="Copiar conteúdo para a área de transferência">
+              📋 Copiar
+            </button>
+            <button type="button" id="btn-download-doc" class="btn-action btn-primary-action" title="Baixar arquivo modificado">
+              💾 Baixar
+            </button>
+            <button type="button" id="btn-close-doc" class="btn-action btn-danger-action" title="Fechar documento atual">
+              ✕ Fechar
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Ferramentas: Texto / Dados -->
+        <div class="toolbar-box" id="toolbar-text">
+          <div class="toolbar-section-title">
+            <span>Ferramentas de Texto & LGPD</span>
+          </div>
+          
+          <!-- Ferramenta de Anonimização LGPD -->
+          <div class="tool-row lgpd-row">
+            <button type="button" id="btn-anonymize-lgpd" class="btn-tool btn-lgpd" title="Anonimizar dados pessoais sensíveis conforme a LGPD">
+              🛡️ Anonimizar LGPD
+            </button>
+            <div class="lgpd-options">
+              <label><input type="checkbox" id="chk-cpf" checked> CPF</label>
+              <label><input type="checkbox" id="chk-cnpj" checked> CNPJ</label>
+              <label><input type="checkbox" id="chk-email" checked> E-mail</label>
+              <label><input type="checkbox" id="chk-phone" checked> Tel</label>
+            </div>
+          </div>
+
+          <!-- Transformações de Caixa e Espaços -->
+          <div class="tool-row">
+            <button type="button" id="btn-case-upper" class="btn-tool">MAIÚSCULAS</button>
+            <button type="button" id="btn-case-lower" class="btn-tool">minúsculas</button>
+            <button type="button" id="btn-case-title" class="btn-tool">Título</button>
+            <button type="button" id="btn-clean-spaces" class="btn-tool" title="Remove linhas vazias redundantes e espaços duplos">Limpar Espaços</button>
+          </div>
+
+          <!-- Busca e Substituição -->
+          <div class="search-replace-row">
+            <input type="text" id="find-input" placeholder="Localizar..." class="input-tool">
+            <input type="text" id="replace-input" placeholder="Substituir por..." class="input-tool">
+            <button type="button" id="btn-replace-all" class="btn-tool">Substituir</button>
+            <label class="checkbox-label" title="Expressão Regular">
+              <input type="checkbox" id="chk-regex"> Regex
+            </label>
+          </div>
+
+          <!-- Controles Específicos para CSV -->
+          <div class="tool-row" id="csv-controls" style="display: none;">
+            <span class="tool-label">Modo CSV:</span>
+            <button type="button" id="btn-toggle-csv-view" class="btn-tool">Alternar para Visualização em Tabela</button>
+          </div>
+
+          <!-- Controles Específicos para JSON -->
+          <div class="tool-row" id="json-controls" style="display: none;">
+            <button type="button" id="btn-format-json" class="btn-tool">Formatar JSON</button>
+            <button type="button" id="btn-minify-json" class="btn-tool">Minificar</button>
+          </div>
+        </div>
+
+        <!-- Barra de Ferramentas: Imagem -->
+        <div class="toolbar-box" id="toolbar-image" style="display: none;">
+          <div class="toolbar-section-title">
+            <span>Manipulação de Imagem</span>
+          </div>
+          <div class="tool-row">
+            <button type="button" id="btn-rotate-left" class="btn-tool">↺ Girar 90° Esq</button>
+            <button type="button" id="btn-rotate-right" class="btn-tool">↻ Girar 90° Dir</button>
+            <button type="button" id="btn-filter-grayscale" class="btn-tool">Preto & Branco</button>
+            <button type="button" id="btn-filter-invert" class="btn-tool">Inverter</button>
+            <button type="button" id="btn-reset-image" class="btn-tool">Resetar</button>
+          </div>
+        </div>
+
+        <!-- Barra de Ferramentas: PDF -->
+        <div class="toolbar-box" id="toolbar-pdf" style="display: none;">
+          <div class="toolbar-section-title">
+            <span>Visualização de PDF</span>
+          </div>
+          <p class="pdf-info-text">
+            O documento está aberto com segurança no visualizador nativo seguro do navegador.
+          </p>
+        </div>
+
+        <!-- Área de Conteúdo Visual / Editor -->
+        <div class="viewer-viewport">
+          <!-- Visualizador de Texto / Editor -->
+          <div id="viewer-text-container" class="viewer-pane">
+            <textarea id="text-editor" class="text-editor" spellcheck="false" placeholder="Conteúdo do documento..."></textarea>
+          </div>
+
+          <!-- Visualizador de CSV em Tabela -->
+          <div id="viewer-csv-container" class="viewer-pane" style="display: none;">
+            <div class="csv-table-wrapper" id="csv-table-target"></div>
+          </div>
+
+          <!-- Visualizador de Imagem / Canvas -->
+          <div id="viewer-image-container" class="viewer-pane" style="display: none;">
+            <div class="image-stage">
+              <img id="image-preview" alt="Pré-visualização do documento">
+            </div>
+          </div>
+
+          <!-- Visualizador de PDF -->
+          <div id="viewer-pdf-container" class="viewer-pane" style="display: none;">
+            <iframe id="pdf-frame" class="pdf-frame" title="Visualizador de PDF"></iframe>
+          </div>
+        </div>
+
+        <!-- Gaveta de Notas de Apoio Administrativo -->
+        <div class="doc-notes-section">
+          <details class="notes-details">
+            <summary class="notes-summary">
+              <span>📝 Anotações & Parecer do Documento</span>
+              <span class="notes-hint">(Salvo localmente)</span>
+            </summary>
+            <div class="notes-body">
+              <textarea id="doc-notes-input" placeholder="Registre aqui notas administrativas, despachos ou pendências referentes a este documento..."></textarea>
+            </div>
+          </details>
+        </div>
+      </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="app-footer">
+      <div class="footer-status">
+        <span id="footer-doc-count">0 documentos</span>
+      </div>
+      <div class="footer-compliance">
+        LGPD Compliance • Desk-Admin
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
+
