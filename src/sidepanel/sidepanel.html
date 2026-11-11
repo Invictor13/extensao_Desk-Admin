@@ -306,10 +306,10 @@
       </section>
 
       <!-- ================================================================== -->
-      <!-- MODO 2: CONVERSOR MULTIFORMATO LOCAL (PR 11)                         -->
+      <!-- MODO 2: CONVERSOR MULTIFORMATO PRO WORKBENCH (PR 11.1)               -->
       <!-- ================================================================== -->
       <section class="mode-panel conv-panel" data-mode-panel="converter" aria-label="Conversor Multiformato" hidden>
-        <!-- Cabeçalho Unificado da Bancada (Design System PR 10.2 / PR 11) -->
+        <!-- Cabeçalho Unificado da Bancada -->
         <div class="doc-header-bar unified-header-grid conv-header-bar">
           <div class="header-grid-col-left">
             <button type="button" class="btn-return-desk" data-action="back-to-desk">
@@ -318,108 +318,242 @@
           </div>
           <div class="header-grid-col-center">
             <div class="doc-title-row">
-              <span class="doc-filename">Conversor Multiformato</span>
+              <span class="doc-filename">Conversor Multiformato Pro</span>
               <span id="conv-category-badge" class="conv-category-badge">Universal</span>
             </div>
             <div class="doc-submeta">
-              <span id="conv-summary-text">0 arquivos selecionados</span>
+              <span id="conv-summary-text">0 arquivos na esteira</span>
             </div>
           </div>
           <div class="header-grid-col-right">
             <button type="button" id="btn-conv-clear-all" class="btn-ghost-sm" title="Limpar esteira e começar de novo">
-              Limpar
+              Limpar Tudo
+            </button>
+          </div>
+        </div>
+
+        <!-- Seletor Rápido de Abas de Categoria no Topo -->
+        <div class="conv-category-nav-bar">
+          <div class="conv-category-nav-inner">
+            <button type="button" class="conv-nav-tab is-active" data-conv-tab="all" title="Ver todos os tipos">
+              <span class="conv-tab-icon">⚡</span>
+              <span class="conv-tab-label">Todos</span>
+            </button>
+            <button type="button" class="conv-nav-tab" data-conv-tab="video" title="Vídeos (.mp4, .webm, .mov)">
+              <span class="conv-tab-icon">🎬</span>
+              <span class="conv-tab-label">Vídeos</span>
+              <span class="conv-tab-tag">Extrair Áudio • Frames</span>
+            </button>
+            <button type="button" class="conv-nav-tab" data-conv-tab="audio" title="Áudios de WhatsApp e gravações">
+              <span class="conv-tab-icon">🎵</span>
+              <span class="conv-tab-label">Áudios WhatsApp</span>
+              <span class="conv-tab-tag">.OGG/.OPUS ➔ WAV</span>
+            </button>
+            <button type="button" class="conv-nav-tab" data-conv-tab="images" title="Imagens e fotos">
+              <span class="conv-tab-icon">🖼️</span>
+              <span class="conv-tab-label">Imagens &amp; WebP</span>
+              <span class="conv-tab-tag">Juntar PDF • PNG/JPG</span>
+            </button>
+            <button type="button" class="conv-nav-tab" data-conv-tab="data" title="Planilhas e dados tabulares">
+              <span class="conv-tab-icon">📊</span>
+              <span class="conv-tab-label">Planilhas CSV/JSON</span>
+              <span class="conv-tab-tag">Excel Brasil (;)</span>
             </button>
           </div>
         </div>
 
         <div class="conv-workbench-body">
-          <!-- ESTADO VAZIO: Dropzone Ampla e Informativa -->
+          <!-- ESTADO VAZIO: Hub de Boas-Vindas Imersivo (Elimina o Deserto Visual) -->
           <div id="conv-empty-state" class="conv-empty-state">
+            <div class="conv-welcome-hero">
+              <h2 class="conv-hero-title">Bancada de Conversão Multiformato</h2>
+              <p class="conv-hero-desc">
+                Processe vídeos, mensagens de áudio do WhatsApp, imagens e relatórios tabulares com segurança corporativa.
+                Processamento 100% no seu dispositivo, sem envio para a internet.
+              </p>
+            </div>
+
+            <!-- Grade de 4 Cartões de Entrada Rápidos -->
+            <div class="conv-hub-grid">
+              <!-- Card 1: Vídeo -->
+              <div class="conv-hub-card" data-conv-quick="video" tabindex="0" role="button">
+                <div class="conv-hub-card-icon conv-icon-video">🎬</div>
+                <div class="conv-hub-card-body">
+                  <h3 class="conv-hub-card-title">Vídeos Corporativos</h3>
+                  <p class="conv-hub-card-desc">Extraia áudio MP3/WAV, capture fotos em alta definição do momento exato ou transcodifique WebM.</p>
+                  <div class="conv-hub-card-footer">
+                    <span class="conv-card-action-btn">+ Selecionar Vídeo</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: Áudio -->
+              <div class="conv-hub-card" data-conv-quick="audio" tabindex="0" role="button">
+                <div class="conv-hub-card-icon conv-icon-audio">🎵</div>
+                <div class="conv-hub-card-body">
+                  <h3 class="conv-hub-card-title">Áudios de WhatsApp</h3>
+                  <p class="conv-hub-card-desc">Ouça mensagens de voz diretamente na extensão e converta para WAV universal sem ruído.</p>
+                  <div class="conv-hub-card-footer">
+                    <span class="conv-card-action-btn">+ Selecionar Áudio</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Imagens -->
+              <div class="conv-hub-card" data-conv-quick="images" tabindex="0" role="button">
+                <div class="conv-hub-card-icon conv-icon-images">🖼️</div>
+                <div class="conv-hub-card-body">
+                  <h3 class="conv-hub-card-title">Imagens &amp; Documentos</h3>
+                  <p class="conv-hub-card-desc">Consolide várias fotos em 1 único PDF e converta entre WebP, PNG, JPG com fundo branco e AVIF.</p>
+                  <div class="conv-hub-card-footer">
+                    <span class="conv-card-action-btn">+ Selecionar Imagens</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Dados -->
+              <div class="conv-hub-card" data-conv-quick="data" tabindex="0" role="button">
+                <div class="conv-hub-card-icon conv-icon-data">📊</div>
+                <div class="conv-hub-card-body">
+                  <h3 class="conv-hub-card-title">Planilhas CSV &amp; JSON</h3>
+                  <p class="conv-hub-card-desc">Auto-detecção de ponto-e-vírgula brasileiro (;), prévia em tabela e botão para colar no Excel.</p>
+                  <div class="conv-hub-card-footer">
+                    <span class="conv-card-action-btn">+ Selecionar Planilha</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dropzone Central Amplo de Arraste Livre -->
             <div id="conv-dropzone" class="dropzone-box conv-dropzone-box" tabindex="0" role="button"
               aria-label="Arrastar ou selecionar arquivos para conversão">
               <input type="file" id="conv-file-input" multiple
-                accept=".png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.webm,.csv,.tsv,.json"
+                accept=".mp4,.webm,.mov,.avi,.mkv,.m4v,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.csv,.tsv,.json"
                 class="visually-hidden">
-              <svg class="dropzone-svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="17 1 21 5 17 9"></polyline>
-                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-                <polyline points="7 23 3 19 7 15"></polyline>
-                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-              </svg>
+              <div class="conv-dropzone-icon-circle">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
               <p class="dropzone-primary">
-                Arraste arquivos aqui ou <button type="button" id="btn-conv-browse" class="btn-inline-link">selecione no
-                  computador</button>
+                Arraste qualquer arquivo aqui ou <button type="button" id="btn-conv-dropzone-browse"
+                  class="btn-inline-link">clique para selecionar</button>
               </p>
               <p class="dropzone-hint">
-                Áudios de WhatsApp (.ogg, .opus, .m4a), Imagens (.webp, .png, .jpg) ou Planilhas (.csv, .json)
+                Formatos aceitos: MP4, WebM, MOV, OGG, OPUS, M4A, WAV, PNG, JPG, WebP, AVIF, CSV e JSON
               </p>
-              <div class="conv-badge-preview-row">
-                <span class="conv-mini-badge">🎵 Áudio WhatsApp ➔ WAV</span>
-                <span class="conv-mini-badge">🖼️ Imagens ➔ PDF Consolidado</span>
-                <span class="conv-mini-badge">📊 CSV ⇄ JSON Tabular</span>
+              <div class="conv-security-badge-row">
+                <span class="conv-sec-pill">🔒 100% Client-Side</span>
+                <span class="conv-sec-pill">⚡ Aceleração por Hardware</span>
+                <span class="conv-sec-pill">🛡️ Zero Envio Externo</span>
               </div>
             </div>
           </div>
 
-          <!-- ESTADO ATIVO: Arquivos Carregados, Configurações e Ação -->
+          <!-- ESTADO ATIVO: WORKBENCH EM 2 COLUNAS DE ALTA DENSIDADE -->
           <div id="conv-active-state" class="conv-active-state" hidden>
-            <!-- Lista de Arquivos Selecionados -->
-            <div class="conv-section-block">
-              <span class="conv-section-title">Arquivos Carregados na Esteira:</span>
-              <ul id="conv-files-list" class="conv-files-list"></ul>
-            </div>
-
-            <!-- Prévia Tabular (Aparece apenas quando arquivo CSV/JSON for carregado) -->
-            <div id="conv-data-preview-box" class="conv-data-preview-box" hidden>
-              <div class="conv-data-preview-header">
-                <span class="conv-section-title">Visualização Tabular (Primeiras Linhas):</span>
-                <button type="button" id="btn-conv-copy-excel" class="btn-secondary btn-sm"
-                  title="Copiar dados formatados para colar no Excel ou Google Sheets">
-                  📋 Copiar p/ Excel / Sheets
-                </button>
-              </div>
-              <div class="conv-table-scroll-wrap">
-                <table id="conv-data-preview-table" class="conv-preview-table"></table>
-              </div>
-            </div>
-
-            <!-- Barra de Progresso Animada -->
-            <div id="conv-progress-box" class="conv-progress-box" hidden>
-              <div class="conv-progress-header">
-                <span id="conv-progress-msg" class="conv-progress-msg">Processando arquivos...</span>
-                <span id="conv-progress-percent" class="conv-progress-percent">0%</span>
-              </div>
-              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-                <div id="conv-progress-fill" class="progress-fill" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <!-- Card de Resultado / Sucesso -->
-            <div id="conv-result-card" class="conv-result-card" hidden>
-              <div class="conv-result-content">
-                <span id="conv-result-title" class="conv-result-title">Conversão Concluída!</span>
-                <p id="conv-result-stats" class="conv-result-stats">Arquivos prontos para uso.</p>
-              </div>
-              <button type="button" id="btn-conv-result-dismiss" class="btn-ghost-sm" title="Fechar aviso">✕</button>
-            </div>
-
-            <!-- Dock Inferior de Ação e Configurações (Padrão 2 Colunas Limpo) -->
-            <div class="conv-dock-box">
-              <div class="conv-dock-grid">
-                <div class="conv-dock-left">
-                  <div class="conv-field-row">
-                    <label for="conv-target-format" class="dock-label">Converter para:</label>
-                    <select id="conv-target-format" class="select-clean conv-select-format"></select>
+            <div class="conv-active-grid">
+              <!-- ========================================================== -->
+              <!-- COLUNA 1 (ESQUERDA): Palco de Arquivos & Visualizadores   -->
+              <!-- ========================================================== -->
+              <div class="conv-stage-col">
+                <div class="conv-stage-header">
+                  <div class="conv-stage-title-wrap">
+                    <span id="conv-files-count-header" class="conv-stage-title">Arquivos na Esteira:</span>
                   </div>
-                  <button type="button" id="btn-conv-execute" class="btn-primary btn-dock-export">
-                    ⚡ Converter e Baixar
+                  <button type="button" id="btn-conv-add-more" class="btn-secondary btn-sm"
+                    title="Adicionar mais arquivos à esteira">
+                    + Anexar Mais
                   </button>
                 </div>
-                <div class="conv-dock-right">
-                  <p id="conv-format-hint" class="conv-format-hint">
-                    Conversão processada 100% no seu computador com descarte imediato de memória.
-                  </p>
+
+                <!-- Lista de Cards Ricos (Vídeo com Player, Áudio, Thumbnails) -->
+                <ul id="conv-files-list" class="conv-files-list"></ul>
+
+                <!-- Prévia Tabular Interativa (CSV / JSON) -->
+                <div id="conv-data-preview-box" class="conv-data-preview-box" hidden>
+                  <div class="conv-data-preview-header">
+                    <div class="conv-data-title-group">
+                      <span class="conv-section-title">Visualização Tabular da Planilha:</span>
+                      <span id="conv-data-delimiter-badge" class="conv-delim-badge">Separador: ;</span>
+                    </div>
+                    <button type="button" id="btn-conv-copy-excel" class="btn-primary btn-sm"
+                      title="Copiar dados tabulados para colar direto no Excel ou Google Sheets">
+                      📋 Copiar p/ Excel / Sheets
+                    </button>
+                  </div>
+                  <div class="conv-table-scroll-wrap">
+                    <table id="conv-data-preview-table" class="conv-preview-table"></table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ========================================================== -->
+              <!-- COLUNA 2 (DIREITA): Estação de Controle & Ação 3D         -->
+              <!-- ========================================================== -->
+              <div class="conv-station-col">
+                <div class="conv-control-station">
+                  <div class="conv-station-header">
+                    <span class="conv-station-title">⚙️ Parâmetros de Conversão</span>
+                    <span class="conv-station-tag">Local</span>
+                  </div>
+
+                  <!-- Seletor em Grade de Cartões Táteis (Preset Pills) -->
+                  <div class="conv-station-body">
+                    <label class="conv-label-bold">Selecione o Formato ou Ação Desejada:</label>
+                    <div id="conv-preset-pills" class="conv-preset-pills-grid"></div>
+
+                    <!-- Select nativo oculto para sincronização acessível -->
+                    <select id="conv-target-format" class="visually-hidden"></select>
+
+                    <!-- Card de Diagnóstico Técnico -->
+                    <div class="conv-diagnostic-card">
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Arquivo de Entrada:</span>
+                        <span id="conv-diag-input-info" class="conv-diag-val">Nenhum</span>
+                      </div>
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Formato Alvo:</span>
+                        <span id="conv-diag-target-info" class="conv-diag-val">Padrão</span>
+                      </div>
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Processamento:</span>
+                        <span class="conv-diag-val text-success">100% Offline (Chromium Nativo)</span>
+                      </div>
+                    </div>
+
+                    <p id="conv-format-hint" class="conv-format-hint-box">
+                      Conversão processada no dispositivo sem envio de dados para servidores externos.
+                    </p>
+
+                    <!-- Barra de Progresso Animada -->
+                    <div id="conv-progress-box" class="conv-progress-box" hidden>
+                      <div class="conv-progress-header">
+                        <span id="conv-progress-msg" class="conv-progress-msg">Processando...</span>
+                        <span id="conv-progress-percent" class="conv-progress-percent">0%</span>
+                      </div>
+                      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                        <div id="conv-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                      </div>
+                    </div>
+
+                    <!-- Card de Resultado / Sucesso Integrado -->
+                    <div id="conv-result-card" class="conv-result-card" hidden>
+                      <div class="conv-result-content">
+                        <span id="conv-result-title" class="conv-result-title">Conversão Concluída!</span>
+                        <p id="conv-result-stats" class="conv-result-stats">Arquivo pronto para uso.</p>
+                      </div>
+                      <button type="button" id="btn-conv-result-dismiss" class="btn-ghost-sm" title="Fechar">✕</button>
+                    </div>
+
+                    <!-- Botão Primário de Ação Imersivo 3D -->
+                    <button type="button" id="btn-conv-execute" class="btn-primary btn-conv-action-execute">
+                      ⚡ Executar Conversão e Baixar
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -1294,8 +1294,8 @@ body.is-tab-mode .btn-expand-tab-inline {
 }
 
 /* ==========================================================================
-   CONVERSOR MULTIFORMATO LOCAL (PR 11 — VISIO & CODIUM)
-   Design System Clean, Tátil e Responsivo (Side Panel 320px & Desktop 1080p+)
+   CONVERSOR MULTIFORMATO PRO WORKBENCH (PR 11.1 — VISIO & CODIUM)
+   Design System Rico, Alta Densidade, Layout em 2 Colunas e Zero Espaços Vazios
    ========================================================================== */
 .conv-panel {
   display: flex;
@@ -1316,51 +1316,252 @@ body.is-tab-mode .btn-expand-tab-inline {
   letter-spacing: 0.2px;
 }
 
+/* Barra de Navegação por Abas de Categoria */
+.conv-category-nav-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 8px 16px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.conv-category-nav-inner {
+  display: flex;
+  gap: 8px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.conv-nav-tab {
+  appearance: none;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+
+.conv-nav-tab:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.conv-nav-tab.is-active {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #2563eb;
+  color: #1d4ed8;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
+  font-weight: 700;
+}
+
+.conv-tab-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.conv-tab-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.conv-nav-tab.is-active .conv-tab-label {
+  color: #1d4ed8;
+}
+
+.conv-tab-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748b;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
 .conv-workbench-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
+}
+
+/* ==========================================================================
+   HUB DE ENTRADA (ESTADO VAZIO) - PREENCHIMENTO VISUAL RICO
+   ========================================================================== */
+.conv-empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1350px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.conv-welcome-hero {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conv-hero-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+}
+
+.conv-hero-desc {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* Grade 4 Cards Rápidos */
+.conv-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
 }
 
-/* Estado Vazio */
-.conv-empty-state {
-  flex: 1;
+@media (max-width: 1050px) {
+  .conv-hub-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .conv-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.conv-hub-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-bottom: 4px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 20px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.conv-hub-card:hover {
+  transform: translateY(-4px);
+  border-color: #94a3b8;
+  border-bottom-color: #2563eb;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.conv-hub-card-icon {
+  font-size: 28px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 0;
 }
 
+.conv-icon-video { background: #fee2e2; }
+.conv-icon-audio { background: #ede9fe; }
+.conv-icon-images { background: #fef3c7; }
+.conv-icon-data { background: #dcfce7; }
+
+.conv-hub-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.conv-hub-card-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.conv-hub-card-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #64748b;
+  flex: 1;
+}
+
+.conv-hub-card-footer {
+  margin-top: 10px;
+}
+
+.conv-card-action-btn {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 5px 12px;
+  border-radius: 6px;
+  display: inline-block;
+  transition: background 0.15s ease;
+}
+
+.conv-hub-card:hover .conv-card-action-btn {
+  background: #dbeafe;
+}
+
+/* Dropzone Amplo e Magnético */
 .conv-dropzone-box {
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  border: 2px dashed #cbd5e1;
-  border-radius: 14px;
-  padding: 32px 20px;
-  background-color: #ffffff;
+  border: 2px dashed #94a3b8;
+  border-radius: 16px;
+  padding: 34px 24px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
 }
 
 .conv-dropzone-box:hover,
 .conv-dropzone-box.dragover {
-  border-color: var(--accent-primary);
-  background-color: #f8fafc;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.12);
+  border-color: #2563eb;
+  background: #f0f7ff;
+  transform: scale(1.006);
+  box-shadow: 0 8px 26px rgba(37, 99, 235, 0.12);
 }
 
-.conv-badge-preview-row {
+.conv-dropzone-icon-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+.conv-security-badge-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1368,102 +1569,214 @@ body.is-tab-mode .btn-expand-tab-inline {
   margin-top: 14px;
 }
 
-.conv-mini-badge {
+.conv-sec-pill {
   font-size: 11.5px;
-  font-weight: 600;
-  background-color: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  color: #334155;
-  padding: 4px 10px;
-  border-radius: 16px;
+  font-weight: 700;
+  color: #475569;
+  background: #e2e8f0;
+  padding: 4px 12px;
+  border-radius: 14px;
 }
 
-/* Estado Ativo: Cartões de Arquivos */
+/* ==========================================================================
+   ESTADO ATIVO: WORKBENCH 2 COLUNAS DE ALTA DENSIDADE
+   ========================================================================== */
 .conv-active-state {
+  width: 100%;
+}
+
+.conv-active-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .conv-active-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* Coluna 1: Palco de Arquivos */
+.conv-stage-col {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
+  min-width: 0;
 }
 
-.conv-section-block {
+.conv-stage-header {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.conv-section-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #1e293b;
-  letter-spacing: -0.2px;
+.conv-stage-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
 }
 
 .conv-files-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 280px;
+  gap: 12px;
+  max-height: 520px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.conv-file-card {
+/* Cards Ricos na Esteira */
+.conv-rich-card {
   background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: all 0.15s ease;
+}
+
+.conv-rich-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+}
+
+.conv-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.conv-card-file-info {
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  transition: border-color 0.15s ease;
-}
-
-.conv-file-card:hover {
-  border-color: #94a3b8;
-}
-
-.conv-file-icon {
-  font-size: 24px;
-  flex-shrink: 0;
-  line-height: 1;
-}
-
-.conv-file-meta-wrap {
-  flex: 1;
   min-width: 0;
+  flex: 1;
+}
+
+.conv-card-type-icon {
+  font-size: 26px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.conv-card-text-col {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-width: 0;
 }
 
-.conv-file-name {
-  font-size: 13.5px;
-  font-weight: 700;
+.conv-card-filename {
+  font-size: 14.5px;
+  font-weight: 800;
   color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.conv-file-size {
-  font-size: 12px;
+.conv-card-submeta {
+  font-size: 12.5px;
+  font-weight: 600;
   color: #64748b;
-  font-weight: 500;
 }
 
-.conv-audio-mini-player {
+/* Player de Vídeo Widescreen */
+.conv-video-wrapper {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #090d16;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #1e293b;
+}
+
+.conv-video-player {
   width: 100%;
-  max-width: 380px;
-  height: 32px;
-  margin-top: 6px;
+  max-height: 280px;
+  background: #000000;
+  outline: none;
+}
+
+.conv-video-toolbar {
+  padding: 8px 12px;
+  background: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.conv-video-meta-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+/* Player de Áudio */
+.conv-audio-wrapper {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conv-audio-player {
+  width: 100%;
+  height: 38px;
   border-radius: 6px;
 }
 
+.conv-audio-meta-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* Imagem Thumbnail Real */
+.conv-img-thumb-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.conv-img-thumb-preview {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+
+.conv-img-meta-badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Botão Remover */
 .btn-icon-remove {
   appearance: none;
   background: transparent;
@@ -1486,13 +1799,13 @@ body.is-tab-mode .btn-expand-tab-inline {
 /* Prévia Tabular (Dados) */
 .conv-data-preview-box {
   background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .conv-data-preview-header {
@@ -1503,22 +1816,38 @@ body.is-tab-mode .btn-expand-tab-inline {
   gap: 8px;
 }
 
+.conv-data-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.conv-delim-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
 .conv-table-scroll-wrap {
-  max-height: 160px;
+  max-height: 220px;
   overflow: auto;
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .conv-preview-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .conv-preview-table th {
   background-color: #f8fafc;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border: 1px solid #e2e8f0;
   text-align: left;
   font-weight: 700;
@@ -1529,60 +1858,186 @@ body.is-tab-mode .btn-expand-tab-inline {
 }
 
 .conv-preview-table td {
-  padding: 5px 10px;
+  padding: 6px 12px;
   border: 1px solid #e2e8f0;
   white-space: nowrap;
   color: #1e293b;
 }
 
-/* Dock Inferior de Ação e Configurações */
-.conv-dock-box {
+/* ==========================================================================
+   COLUNA 2: ESTAÇÃO DE CONTROLE & PRESETS TÁTEIS
+   ========================================================================== */
+.conv-station-col {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+.conv-control-station {
   background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  margin-top: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
-.conv-dock-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 18px;
+.conv-station-header {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
-@media (max-width: 650px) {
-  .conv-dock-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
+.conv-station-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
 }
 
-.conv-field-row {
+.conv-station-tag {
+  font-size: 11px;
+  font-weight: 800;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.conv-station-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.conv-label-bold {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+/* Grade de Presets Rápidos Clicáveis */
+.conv-preset-pills-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.conv-preset-card {
+  appearance: none;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.conv-preset-card:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.conv-preset-card.is-selected {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #2563eb;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
+}
+
+.conv-preset-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.conv-preset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.conv-preset-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.conv-preset-card.is-selected .conv-preset-title {
+  color: #1d4ed8;
+}
+
+.conv-preset-desc {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+/* Card de Diagnóstico Técnico */
+.conv-diagnostic-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.conv-select-format {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 12px;
-  font-size: 13.5px;
-  font-weight: 600;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #0f172a;
+.conv-diag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  gap: 8px;
 }
 
-.conv-format-hint {
-  font-size: 12.5px;
-  line-height: 1.5;
+.conv-diag-key {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.conv-diag-val {
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.text-success {
+  color: #16a34a !important;
+}
+
+.conv-format-hint-box {
+  font-size: 12px;
+  line-height: 1.45;
   color: #64748b;
   text-align: center;
-  padding: 4px 10px;
+  padding: 0 4px;
+}
+
+.btn-conv-action-execute {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: 11px;
 }
 
 /* Barra de Progresso Animada */
@@ -1619,7 +2074,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-radius: 10px;
   animation: fadeIn 0.2s ease;
 }
@@ -1644,7 +2099,7 @@ body.is-tab-mode .btn-expand-tab-inline {
 
 .conv-result-title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .conv-result-stats {
@@ -3151,51 +3606,67 @@ body.is-tab-mode .btn-expand-tab-inline {
     gap: 10px;
   }
 
-  /* 8. Conversor Multiformato Desktop (PR 11 — VISIO) */
+  /* 8. Conversor Multiformato Pro Desktop (PR 11.1 — VISIO) */
   .conv-workbench-body {
-    padding: 32px 40px;
-    max-width: 1100px;
+    padding: 28px 40px;
+    max-width: 1450px;
     margin: 0 auto;
     width: 100%;
     box-sizing: border-box;
   }
 
-  .conv-dropzone-box {
-    padding: 48px 32px;
+  .conv-hero-title {
+    font-size: 32px;
   }
 
-  .conv-file-card {
-    padding: 14px 18px;
-    border-radius: 12px;
+  .conv-hero-desc {
+    font-size: 16px;
   }
 
-  .conv-file-name {
-    font-size: 15px;
+  .conv-hub-grid {
+    gap: 20px;
   }
 
-  .conv-file-size {
-    font-size: 13px;
+  .conv-hub-card {
+    padding: 24px 20px 18px;
+    min-height: 190px;
   }
 
-  .conv-dock-box {
-    padding: 22px 28px;
-    border-radius: 16px;
+  .conv-hub-card-title {
+    font-size: 17px;
   }
 
-  .conv-select-format {
-    font-size: 14.5px;
-    padding: 10px 14px;
-    height: 44px;
-  }
-
-  .conv-format-hint {
+  .conv-hub-card-desc {
     font-size: 13.5px;
   }
 
-  .conv-dock-left .btn-dock-export {
-    height: 48px;
-    font-size: 15px;
-    font-weight: 800;
+  .conv-dropzone-box {
+    padding: 44px 32px;
+  }
+
+  .conv-card-filename {
+    font-size: 16px;
+  }
+
+  .conv-card-submeta {
+    font-size: 13px;
+  }
+
+  .conv-preset-card {
+    padding: 13px 16px;
+  }
+
+  .conv-preset-title {
+    font-size: 14.5px;
+  }
+
+  .conv-preset-desc {
+    font-size: 12px;
+  }
+
+  .btn-conv-action-execute {
+    height: 52px;
+    font-size: 16px;
   }
 }
 

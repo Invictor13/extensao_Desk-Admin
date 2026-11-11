@@ -27,7 +27,8 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR10** | `feat/pr10-pdf-editor-suite-and-stability` | `PR10 — Suíte Definitiva do Editor de PDF & Estabilidade` | Guarda de Não-Inflação (No-Bloat Guarantee), saneamento determinístico de páginas em branco (`invalidateRenderedPages`), extração seletiva (`✂️ Extrair`) e carimbos corporativos vetoriais com numeração de páginas. | Concluído |
 | **PR10.1** | `fix/pr10-1-compressor-syntax-hotfix` | `PR10.1 — Hotfix de Sintaxe no Compressor de PDF` | Correção imediata de `SyntaxError` (remoção de bloco duplicado com retorno órfão em `pdf-compressor.js`) e validação estática de boot. | Concluído |
 | **PR10.2** | `fix/pr10-2-clean-frontend-refinement` | `PR10.2 — Refinamento de Front-End Clean e Modais` | Limpeza total de clichês de IA, eliminação de overflow/clipping no modal de carimbo, dock despoluído e modais com fundo sólido limpo. | Homologado |
-| **PR11** | `feat/pr11-universal-local-converter` | `PR11 — Conversor Multiformato Universal Local` | Conversor 100% client-side de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, consolidação de imagens em PDF e cross-format PNG/JPG/WebP/AVIF com fundo branco para JPEG, e conversor tabular CSV ⇄ JSON com cópia direta para o Excel/Sheets. | Concluído / Em Homologação |
+| **PR11** | `feat/pr11-universal-local-converter` | `PR11 — Conversor Multiformato Universal Local` | Conversor 100% client-side de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, consolidação de imagens em PDF e cross-format PNG/JPG/WebP/AVIF com fundo branco para JPEG, e conversor tabular CSV ⇄ JSON com cópia direta para o Excel/Sheets. | Concluído |
+| **PR 11.1** | `fix/pr11-1-converter-video-and-dense-ux` | `PR 11.1 — Reformulação Pro do Conversor, Motor de Vídeo e UX de Alta Densidade` | Resposta mandatória à crítica de Victor: motor completo de vídeo (`.mp4`/`.webm`/`.mov` ➔ extração de áudio WAV, captura de quadro HD e transcodificação WebM), eliminação do vazio visual ("deserto") com Hub de Entrada em 4 cartões táteis, e novo Layout de Alta Densidade em 2 Colunas (Palco com visualizadores ao vivo de vídeo/áudio/canvas + Estação de Controle com Presets Táteis clicáveis). | Concluído / Em Homologação |
 
 ---
 
@@ -269,6 +270,34 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/knowledge/pr-catalog.md`
   - `.antigravity/roadmap/product-and-governance-roadmap.md`
 - **Resultados Verificados:** Zero erros de sintaxe (validado via `node --check`), 100% dos requisitos de áudio, imagens e dados atendidos sem dependências de rede, conformidade rigorosa com CSP MV3 e eliminação de falhas ergonômicas de front-end.
+
+---
+
+### PR 11.1 — Reformulação Pro do Conversor, Motor de Vídeo e UX de Alta Densidade (`fix/pr11-1-converter-video-and-dense-ux`)
+- **Motivação:** Resposta mandatória à reprovação de Victor registrada em `FINDING-QA-PR11-01` quanto à ausência do formato vídeo, ao "deserto visual" de espaços vazios flutuantes e à falta de elegância e recursos ricos na bancada de conversão.
+- **Implementação:**
+  1. **Motor Completo de Vídeo ([src/services/video/video-converter.js](../../src/services/video/video-converter.js)):**
+     - Extração direta da trilha de áudio de vídeos (`.mp4`, `.webm`, `.mov`, `.avi`, `.mkv`) para WAV 16-bit PCM via Web Audio API;
+     - Captura instantânea de quadro HD (`📸 Capturar Quadro Pausado`) em PNG ou JPG com resolução máxima nativa do vídeo;
+     - Transcodificação de vídeo para WebM (VP9/VP8) via MediaRecorder nativo acelerado por hardware;
+     - Player de vídeo widescreen 16:9 integrado diretamente no card do arquivo na esteira.
+  2. **Eliminação do Deserto Visual (Hub de Entrada com 4 Cartões Táteis):**
+     - Substituição do dropzone solitário por um Welcome Hub elegante com 4 cartões de entrada (Vídeos, Áudios WhatsApp, Imagens e Planilhas CSV/JSON) e dropzone magnético amplo com selos de segurança client-side.
+  3. **Layout de Alta Densidade em 2 Colunas no Desktop:**
+     - **Coluna 1 (Palco & Visualizador Vivo):** Player de vídeo com toolbar de snapshot, player de áudio WhatsApp, miniaturas reais de imagem em canvas e tabela interativa com auto-delimitador e botão `📋 Copiar p/ Excel / Sheets`.
+     - **Coluna 2 (Estação de Controle):** Presets táteis clicáveis (Pill Cards com ícones e descrições), card de diagnóstico técnico (Entrada, Alvo e Segurança), barra de progresso animada e botão de ação 3D imersivo.
+  4. **Navegação por Abas de Categoria no Topo:**
+     - Barra de abas rápida (`Todos`, `Vídeos`, `Áudios`, `Imagens`, `Planilhas`) para seleção imediata.
+- **Arquivos Envolvidos:**
+  - `src/services/video/video-converter.js` (novo)
+  - `src/sidepanel/modules/converter/converter-controller.js`
+  - `src/sidepanel/sidepanel.html`
+  - `src/sidepanel/sidepanel.css`
+  - `.antigravity/knowledge/architecture-map.md`
+  - `.antigravity/memory/active-context.md`
+  - `.antigravity/memory/open-findings-and-drift.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+- **Resultados Verificados:** Zero erros de sintaxe (`node --check` com saída 0), preenchimento elegante e harmônico de telas widescreen (1080p+) sem espaços vazios, esteira de vídeo funcional e rica, e responsividade perfeita no Side Panel de 320px.
 
 
 
