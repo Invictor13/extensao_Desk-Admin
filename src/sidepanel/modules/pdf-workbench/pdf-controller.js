@@ -524,7 +524,7 @@ export class PdfWorkbenchController {
    */
   _createPageCardElement(item, currentPositionIndex) {
     const card = document.createElement('article');
-    card.className = 'pdf-page-card thumb-loading';
+    card.className = `pdf-page-card thumb-loading ${item.orientation === 'landscape' ? 'card-landscape' : 'card-portrait'}`;
     card.draggable = true;
     card.dataset.pageId = item.id;
 
@@ -1301,8 +1301,10 @@ export class PdfWorkbenchController {
       const intrinsicRotation = page.rotate || 0;
       const totalRotation = (((intrinsicRotation + (item.rotationDelta || 0)) % 360) + 360) % 360;
 
-      // Escala 1.6 para alta nitidez na visualização ampliada
-      const viewport = page.getViewport({ scale: 1.6, rotation: totalRotation });
+      // Escala dinâmica para alta nitidez: 2.4 em widescreen/desktop para leitura real (PR 9.3)
+      const isWidescreen = typeof window !== 'undefined' && window.innerWidth >= 900;
+      const previewScale = isWidescreen ? 2.4 : 1.6;
+      const viewport = page.getViewport({ scale: previewScale, rotation: totalRotation });
       const canvas = this.el.previewCanvas;
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);

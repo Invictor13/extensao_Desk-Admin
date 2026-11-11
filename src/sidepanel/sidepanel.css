@@ -897,7 +897,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s ease;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .page-thumb-canvas {
@@ -906,9 +906,9 @@ body.is-tab-mode .btn-expand-tab-inline {
   width: auto;
   height: auto;
   background-color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
   border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .page-thumb-placeholder {
@@ -1708,6 +1708,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   background-color: #ffffff;
   box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.3);
   border-radius: 4px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .modal-footer {
@@ -1975,7 +1976,70 @@ body.is-tab-mode .btn-expand-tab-inline {
 }
 
 /* ==========================================================================
-   MODO TELA CHEIA / RESPONSIVIDADE WIDESCREEN (PR 9.2)
+   ANIMAÇÕES E EFEITOS DE MICROINTERAÇÃO TÁTIL (PR 9.3 - VISIO)
+   ========================================================================== */
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes progressShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #2563eb 0%, #38bdf8 50%, #2563eb 100%);
+  background-size: 200% 100%;
+  animation: progressShimmer 2.2s linear infinite;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes checkmarkPop {
+  0% {
+    transform: scale(0) rotate(-45deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.22) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.export-success-icon-wrap svg {
+  animation: checkmarkPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes downloadPulse {
+  0%, 100% {
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  }
+  50% {
+    box-shadow: 0 8px 24px rgba(22, 163, 74, 0.55);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-lg-download {
+  animation: downloadPulse 2.8s infinite ease-in-out;
+}
+
+/* ==========================================================================
+   MODO TELA CHEIA / RESPONSIVIDADE WIDESCREEN IMERSIVA (PR 9.3)
    ========================================================================== */
 @media (min-width: 600px) {
   body {
@@ -1983,9 +2047,9 @@ body.is-tab-mode .btn-expand-tab-inline {
   }
 
   .pdf-pages-grid {
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 16px;
-    padding: 16px 20px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 20px 24px;
     max-width: 1400px;
     margin: 0 auto;
     width: 100%;
@@ -1993,169 +2057,501 @@ body.is-tab-mode .btn-expand-tab-inline {
   }
 
   .page-thumb-stage {
-    height: 220px;
+    height: 260px;
   }
 
   .page-thumb-canvas {
-    max-height: 200px;
+    max-height: 230px;
   }
 
   .doc-filename {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .btn-tb {
-    padding: 6px 12px;
-    font-size: 12.5px;
+    padding: 7px 13px;
+    font-size: 13px;
   }
 
   .pdf-export-dock {
-    padding: 12px 20px;
+    padding: 14px 24px;
+  }
+
+  .desk-grid {
+    max-width: 760px;
+    gap: 24px;
+  }
+
+  .preview-modal-window {
+    max-width: 650px;
   }
 }
 
 @media (min-width: 900px) {
   body {
-    font-size: 15px;
+    font-size: 15.5px;
   }
 
-  .doc-header-bar {
-    padding: 10px 24px;
+  /* Cabeçalho e Barra de Retorno Desktop */
+  .workbench-header {
+    padding: 14px 32px;
   }
 
-  .doc-filename {
+  .brand-title {
+    font-size: 22px;
+    letter-spacing: 1.5px;
+  }
+
+  .btn-open-fulltab {
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 8px;
+  }
+
+  .mode-return-bar {
+    padding: 12px 32px;
+  }
+
+  .btn-return-desk {
+    font-size: 14px;
+    font-weight: 700;
+    height: 40px;
+    padding: 7px 18px;
+    border-radius: 9px;
+  }
+
+  /* 1. Mesa de Trabalho (Hub Principal Desktop - PR 9.3) */
+  .desk-container {
+    padding: 50px 32px;
+  }
+
+  .desk-welcome {
+    margin-bottom: 40px;
+    gap: 8px;
+  }
+
+  .desk-heading {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+  }
+
+  .desk-subheading {
     font-size: 17px;
   }
 
+  .desk-grid {
+    max-width: 1080px;
+    gap: 32px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .desk-card {
+    padding: 38px 28px 30px;
+    border-radius: 24px;
+    min-height: 250px;
+    border-bottom: 5px solid #cbd5e1;
+  }
+
+  .desk-card-icon {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    margin-bottom: 20px;
+  }
+
+  .desk-card-icon svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .desk-card-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+
+  .desk-card-desc {
+    font-size: 15px;
+    max-width: 320px;
+    line-height: 1.5;
+  }
+
+  .desk-card-badges {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .desk-tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  /* 2. Bancada de PDF: Cabeçalho & Metadados */
+  .doc-header-bar {
+    padding: 14px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .doc-filename {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
   .doc-submeta {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .badge-sig-alert {
     font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 6px;
   }
 
   .doc-header-actions .btn-ghost-sm,
   .doc-header-actions .btn-danger-sm {
-    padding: 6px 14px;
-    font-size: 13px;
+    padding: 8px 18px;
+    font-size: 14px;
+    height: 40px;
+    border-radius: 8px;
+    font-weight: 700;
   }
 
+  /* 3. Toolbar Unificada Agrupada em Pílulas Desktop */
   .pdf-unified-toolbar {
-    padding: 10px 24px;
-    gap: 10px;
+    padding: 12px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 14px;
     background-color: #f8fafc;
   }
 
+  .toolbar-left,
+  .toolbar-center,
+  .toolbar-right {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 4px 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    gap: 6px;
+  }
+
   .toolbar-sep {
-    height: 24px;
-    margin: 0 6px;
+    display: none;
   }
 
   .toolbar-counter {
-    font-size: 12.5px;
-    padding: 4px 10px;
-  }
-
-  .btn-tb {
-    padding: 7px 14px;
-    font-size: 13.5px;
-    height: 36px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
     border-radius: 6px;
   }
 
+  .btn-tb {
+    padding: 8px 16px;
+    font-size: 14px;
+    height: 40px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .btn-tb-accent {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .btn-tb-add {
+    font-size: 14px;
+    font-weight: 700;
+    height: 40px;
+    padding: 8px 18px;
+  }
+
+  /* 4. Grade de Páginas Ampliada & Cartões Desktop Imersivos */
   .pdf-pages-grid {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 24px;
-    padding: 24px 32px;
-    max-width: 1500px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 28px;
+    padding: 32px 40px;
+    max-width: 1600px;
     margin: 0 auto;
     width: 100%;
     box-sizing: border-box;
   }
 
   .pdf-page-card {
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+  }
+
+  .pdf-page-card:hover {
+    transform: translateY(-8px) scale(1.018);
+    box-shadow: 0 20px 40px -6px rgba(15, 23, 42, 0.16), 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+    border-color: #94a3b8;
+  }
+
+  .pdf-page-card.selected {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 12px 28px rgba(37, 99, 235, 0.18);
+    background-color: #f8faff;
   }
 
   .page-card-header {
-    padding: 8px 12px;
+    padding: 10px 14px;
   }
 
   .page-select-wrap {
-    font-size: 13.5px;
+    font-size: 14px;
+    font-weight: 700;
     gap: 8px;
   }
 
   .page-select-chk {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
   }
 
   .page-orig-badge,
   .page-rot-badge {
-    font-size: 11px;
-    padding: 2px 7px;
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 5px;
   }
 
   .page-thumb-stage {
-    height: 270px;
-    padding: 14px;
+    height: 380px;
+    padding: 18px;
   }
 
   .page-thumb-canvas {
-    max-height: 245px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 345px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
+    border-radius: 4px;
+  }
+
+  .page-card-overlay {
+    bottom: 14px;
+    right: 14px;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
   }
 
   .btn-card-overlay {
-    width: 32px;
-    height: 32px;
-    font-size: 14px;
-    border-radius: 7px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    border-radius: 8px;
   }
 
+  /* 5. Dock de Exportação e Compactação */
   .pdf-export-dock {
-    padding: 16px 32px;
+    padding: 20px 40px;
     background-color: #ffffff;
     border-top: 1px solid #e2e8f0;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
   }
 
   .dock-controls-row {
-    max-width: 850px;
+    max-width: 1000px;
     margin: 0 auto;
     width: 100%;
+    gap: 18px;
   }
 
   .dock-label {
-    font-size: 13.5px;
+    font-size: 15.5px;
+    font-weight: 700;
   }
 
   .select-clean {
-    font-size: 13.5px;
-    padding: 8px 12px;
-    height: 40px;
+    font-size: 15px;
+    padding: 10px 16px;
+    height: 48px;
+    border-radius: 10px;
   }
 
   .size-estimate-pill {
-    font-size: 13px;
-    padding: 7px 14px;
+    font-size: 14.5px;
+    padding: 10px 18px;
+    height: 48px;
+    border-radius: 10px;
   }
 
   .dock-preset-hint {
-    max-width: 850px;
-    margin: 0 auto;
+    max-width: 1000px;
+    margin: 8px auto 14px;
     width: 100%;
-    font-size: 12.5px;
-    padding: 6px 12px;
+    font-size: 14px;
+    padding: 6px 14px;
     box-sizing: border-box;
   }
 
   .btn-export-clean {
-    max-width: 850px;
+    max-width: 1000px;
     margin: 0 auto;
     width: 100%;
+    font-size: 17px;
+    font-weight: 800;
+    padding: 14px 24px;
+    height: 56px;
+    border-radius: 12px;
+  }
+
+  /* 6. Modal de Lupa / Quick Preview em Escala Full-HD (PR 9.3) */
+  .preview-modal-window {
+    width: 92vw;
+    max-width: 1150px;
+    height: 90vh;
+    max-height: 90vh;
+    border-radius: 18px;
+    box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-header {
+    padding: 14px 24px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .modal-submeta {
+    font-size: 13.5px;
+  }
+
+  .btn-modal-close {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .modal-body {
+    padding: 24px;
+    min-height: 400px;
+    max-height: 75vh;
+  }
+
+  .preview-canvas-render {
+    max-height: 72vh;
+    max-width: 86vw;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+  }
+
+  .modal-footer {
+    padding: 12px 24px;
+  }
+
+  .preview-footer-actions .btn-tool-xs,
+  .preview-pager-group .btn-tool-xs {
+    height: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+  }
+
+  .preview-pager-text {
     font-size: 15px;
-    padding: 12px 20px;
-    height: 46px;
+    font-weight: 700;
+    padding: 0 10px;
+  }
+
+  /* 7. Modal de Exportação / Compactação Desktop */
+  .modal-export-window {
+    max-width: 580px;
+    border-radius: 18px;
+  }
+
+  .export-confirm-desc {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .export-reasons-list {
+    font-size: 13.5px;
+  }
+
+  .confirm-stat-label {
+    font-size: 14px;
+  }
+
+  .confirm-stat-val {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .export-spinner-large {
+    width: 56px;
+    height: 56px;
+    border-width: 4px;
+  }
+
+  .export-progress-msg {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .progress-track {
+    height: 12px;
+    border-radius: 6px;
+  }
+
+  .export-percent-badge {
+    font-size: 15px;
+    font-weight: 800;
+    padding: 4px 12px;
+  }
+
+  .export-success-filename {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .export-comparison-box {
+    padding: 14px 22px;
+    gap: 16px;
+    border-radius: 12px;
+  }
+
+  .comp-label {
+    font-size: 12px;
+  }
+
+  .comp-val {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .comp-badge {
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .btn-lg-download {
+    height: 56px;
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: 12px;
+    gap: 10px;
   }
 }
 

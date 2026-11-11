@@ -10,8 +10,8 @@
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
 - **Última PR Integrada:** **PR08** (`feat/pr08-workbench-desk-navigation-3d` — *CONCLUÍDA / HOMOLOGADA*) — Nova Mesa de Trabalho (Hub Principal 3D tátil com textura dot-grid, cartões ampliados com badges funcionais e retorno global), eliminação da barra de abas e padronização do Design System em todos os modos operacionais.
-- **Entrega Atual:** **PR 9.2** (`fix/pr09-2-fullscreen-scale-export-modal` — *IMPLEMENTADA / AGUARDANDO HOMOLOGAÇÃO*) — Escala Ergonômica Desktop Widescreen, Ciclo de Vida HUD de Instância Única (auto-fechamento do Side Panel em Tela Cheia), Extinção de Clichês Visuais/LEDs e Pop-up Modal Interativo de Exportação (Confirmação ➔ Progresso animado ➔ Concluído com botão de download destacado).
-- **PRs Imediatamente Anteriores da Fase 9:** **PR 9.1** (Refatoração Visual da Bancada PDF, Presets Padronizados e Suporte a Tela Cheia).
+- **Entrega Atual:** **PR 9.3** (`fix/pr09-3-immersive-scale-spring-animations` — *IMPLEMENTADA / AGUARDANDO HOMOLOGAÇÃO*) — Escala Desktop Imersiva Widescreen (Mesa de Trabalho 1080px, Cards PDF 290-360px com palco 380px e miniaturas dinâmicas de 380x268px / 300x424px, Modal de Lupa 1150px Full-HD com escala PDF.js 2.4), Sistema de Animações Táteis (física spring em rotações, elevação hover suave, botões flutuantes táteis, shimmer de progresso e transições fluidas) sob especificação do VISIO e coordenação do OKAMI.
+- **PRs Anteriores da Fase 9:** **PR 9.1** (Refatoração Visual da Bancada PDF e Presets), **PR 9.2** (Instância Única e Pop-up Modal de Exportação).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

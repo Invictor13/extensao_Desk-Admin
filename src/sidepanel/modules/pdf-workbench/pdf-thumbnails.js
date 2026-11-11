@@ -205,8 +205,13 @@ export class PdfThumbnailScheduler {
 
           const baseViewport = pdfPage.getViewport({ scale: 1.0 });
           const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-          const targetWidth = THUMBNAIL_TARGET_WIDTH_PX * dpr;
-          const scale = Math.max(0.15, Math.min(1.5, targetWidth / Math.max(1, baseViewport.width)));
+          const isWidescreen = typeof window !== 'undefined' && window.innerWidth >= 900;
+
+          // Em widescreen (desktop), miniaturas proporcionalmente ampliadas e nítidas (PR 9.3)
+          const isLandscape = baseViewport.width > baseViewport.height;
+          const baseTargetWidth = isWidescreen ? (isLandscape ? 380 : 300) : 175;
+          const targetWidth = baseTargetWidth * dpr;
+          const scale = Math.max(0.15, Math.min(2.2, targetWidth / Math.max(1, baseViewport.width)));
           const viewport = pdfPage.getViewport({ scale });
 
           canvas.width = Math.max(1, Math.floor(viewport.width));
