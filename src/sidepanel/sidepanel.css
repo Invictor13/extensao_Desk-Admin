@@ -399,6 +399,51 @@ body.is-tab-mode .btn-expand-tab-inline {
   }
 }
 
+/* Adaptação Widescreen Corporativa da Mesa de Trabalho (PR16) */
+body.is-tab-mode .desk-container,
+@media (min-width: 768px) {
+  .desk-container {
+    padding: 56px 32px;
+  }
+
+  .desk-welcome {
+    margin-bottom: 38px;
+  }
+
+  .desk-heading {
+    font-size: 32px;
+    letter-spacing: -0.6px;
+  }
+
+  .desk-subheading {
+    font-size: 16px;
+  }
+
+  .desk-grid {
+    max-width: 960px;
+    gap: 32px;
+  }
+
+  .desk-card {
+    padding: 38px 28px 30px 28px;
+    border-radius: 24px;
+  }
+
+  .desk-card-title {
+    font-size: 19px;
+  }
+
+  .desk-card-desc {
+    font-size: 14px;
+    max-width: 340px;
+  }
+
+  .desk-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+}
+
 /* Cartão com Relevo Físico 3D Real & Badges */
 .desk-card {
   appearance: none;
@@ -581,6 +626,38 @@ body.is-tab-mode .btn-expand-tab-inline {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.mode-panel.active {
+  animation: panelFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes panelFadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.99) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Microinterações mecânicas elásticas em todos os botões corporativos */
+.btn-primary,
+.btn-secondary,
+.btn-tb,
+.btn-return-desk,
+.btn-conv-action-execute {
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-tb:active,
+.btn-return-desk:active,
+.btn-conv-action-execute:active {
+  transform: scale(0.97) !important;
 }
 
 .panel-pad {
