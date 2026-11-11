@@ -1,6 +1,6 @@
 # Roadmap de Produto e Governança — Desk-Admin
 
-- **Classe Epistêmica:** `APPROVED_DECISION` (Fases Concluídas PR00–PR10.2; PR11, PR12 e PR14 Aprovadas no Backlog por Victor) / `HYPOTHESIS_OR_PROPOSAL` (PR13 em Reavaliação de Valor Prático)
+- **Classe Epistêmica:** `APPROVED_DECISION` (Fases Concluídas PR00–PR10.2; PR11, PR12, PR13 e PR14 Aprovadas no Backlog Oficial por Victor)
 - **Domínio:** `.antigravity/roadmap/`
 - **Fontes Primárias Vinculadas:** [pr-catalog.md](../knowledge/pr-catalog.md), [open-findings-and-drift.md](../memory/open-findings-and-drift.md), [orphan-candidates-registry.md](../knowledge/orphan-candidates-registry.md)
 
@@ -21,62 +21,66 @@
 | **Fase 8 — A Nova "Mesa de Trabalho" & Redesenho de Navegação (`PR08`)** | Reformulação completa da camada visual de entrada com Mesa de Trabalho 3D tátil (textura dot-grid, cartões táteis com badges, física mecânica de clique), eliminação da barra de abas e padronização do Design System em todos os módulos. | Implementado em `src/sidepanel/` | **CONCLUÍDA** |
 | **Fase 9 — Bancada de PDF Tátil & Layout de Alta Densidade (`PR09`)** | Bancada visual completa de PDF, ciclo de vida de 3 fases no Modal de Exportação, Lupa de visualização ampliada Full-HD fit-to-screen e novo Rodapé em 2 colunas com layout proposto por Victor. | Implementado em `src/sidepanel/` | **CONCLUÍDA** |
 | **Fase 10 — Suíte Definitiva do Editor de PDF & Estabilidade (`PR10`, `PR10.1` e `PR10.2`)** | Implementação de Guarda de Não-Inflação (No-Bloat Guarantee) na compactação, saneamento total de telas em branco, extração seletiva (`✂️ Extrair`), carimbos corporativos (`🔖 Carimbo / Pág.`), hotfix de boot PR 10.1 e refinamento ergonômico clean PR 10.2. | Implementado em `src/` | **CONCLUÍDA** |
-| **Fase 11 — Conversor Multiformato Universal Local (`PR11`)** | Motor de conversão de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, consolidação de imagens em PDF e conversão cruzada (PNG, JPG com fundo branco, WebP, AVIF) via Canvas, e conversor tabular CSV ⇄ JSON com cópia direta para o Excel/Sheets. | Implementado em `src/` | **CONCLUÍDA / EM HOMOLOGAÇÃO (PR11)** |
-
+| **Fase 11 — Conversor Multiformato Universal Local (`PR11`, `PR11.1` e `PR11.2`)** | Motor de conversão de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, motor de vídeo com extração de áudio, snapshot HD e transcodificação WebM, consolidação de imagens em PDF e cross-format PNG/JPG/WebP/AVIF via Canvas, conversor tabular CSV ⇄ JSON, e saneamento ergonômico clean PR 11.2 (anti-clichê de IA). | Implementado em `src/` | **CONCLUÍDA / EM HOMOLOGAÇÃO** |
+| **Legado Depreciado — Modo Imagens Isolado** | Antigo módulo de imagens (rotação 90° e scan P&B). **Decisão de Victor (2026-11-11):** Descontinuado e substituído integralmente pelo novo Compactador Multimídia (PR12). | A ser extirpado na PR12 | **DEPRECIADO / REMOÇÃO NO BACKLOG** |
 
 ---
 
-## 2. Próximas Etapas no Backlog Reformulado (`APPROVED_DECISION` para PR10 / `HYPOTHESIS_OR_PROPOSAL` para Fases Futuras)
+## 2. Próximas Etapas no Backlog Oficial (`APPROVED_DECISION` por Determinação de Victor)
 
-> **Nota de Governança:** Conforme autorização expressa de **Victor** na Etapa 1 do [workflow-protocol.md](../orchestration/workflow-protocol.md#L7), a **PR09** e a **PR10** foram executadas e homologadas sob coordenação do **OKAMI**.
+> **Nota de Governança:** Conforme determinação estratégica de **Victor** em 2026-11-11, o backlog foi reordenado com prioridades objetivas de valor prático:
+> 1. Extirpação completa do antigo "Modo Imagens" e implementação do **Compactador Multimídia Local** (fotos, vídeos, imagens e áudios).
+> 2. Reformulação total da **Bancada LGPD**, que passa a adotar a arquitetura visual de excelência (Bancada PDF e Conversor Multiformato) e um motor DLP expandido para sanar o déficit crítico de anonimização identificado por Victor.
 
 ### Diagnóstico de Mercado e Diretriz Estratégica (Mesa de Trabalho Sóbria)
 O usuário corporativo (RH, compras, faturamento, administrativo) necessita de uma **mesa de trabalho digital** tátil, ágil e visualmente limpa no Chrome Side Panel. Veto total a excesso de texto, adornos teatrais e clichês de IA. Cada módulo opera 100% client-side, eliminando riscos de vazamento de dados (LGPD) e superando as limitações e custos de plataformas online de terceiros.
 
 ---
 
-### PR10 (Concluída): Suíte Definitiva do Editor de PDF & Estabilidade
-- **Objetivo:** Transformar a bancada em um editor de PDF corporativo completo, estável e livre de inchaço de arquivos.
-- **Entregáveis:**
-  - **Guarda de Não-Inflação (No-Bloat Guarantee):** Se a compactação resultar em arquivo maior que o original (PDFs vetoriais), o motor aplica fallback estrutural automático e preserva o menor peso real.
-  - **Zero Telas em Branco:** Invalidação determinística de cache no scheduler (`invalidateRenderedPages`) ao restaurar, e anexação incremental de páginas (`_appendPageCards`) sem destruição do grid DOM.
-  - **Extração Seletiva de Páginas (`✂️ Extrair`):** Exportação estrutural instantânea das páginas selecionadas para um novo arquivo PDF limpo.
-  - **Carimbos Administrativos & Numeração (`🔖 Carimbo / Pág.`):** Modal corporativo com carimbos vetoriais oficiais (*CONFERIDO, PAGO, RECEBIDO, CÓPIA, URGENTE, CONFIDENCIAL*) e numeração de rodapé (*Página X de Y*).
-- **Critério de Aceite:** 100% local, preservação estrita do arquivo original, sem vazamentos de memória e sem geração de arquivos maiores que os originais.
+### PR12 (Prioritária no Backlog): Módulo Compactador Multimídia Local (Fotos, Vídeos, Imagens e Áudios)
+- **Status:** `APPROVED_DECISION` (Aprovada por determinação de Victor — substitui e extirpa completamente o antigo Modo Imagens)
+- **Objetivo:** Compactação e redução drástica e inteligente de peso de arquivos de mídia corporativa (fotos pesadas de celulares/câmeras, vídeos de reuniões/vistorias e áudios longos de WhatsApp), viabilizando o envio por e-mail (limites de 10 MB / 25 MB) e uploads em portais administrativos (e-CAC, PJe, SEI, sistemas de RH e chamados), 100% client-side sem dependência de serviços externos.
+- **Entregáveis Técnicos & Funcionais:**
+  - **1. Compactação de Fotos & Imagens:** Redução dimensional proporcional inteligente (ex.: 4K/Full-HD para HD/Web) e controle de compressão via Canvas/OffscreenCanvas (JPEG/WebP) com calibração visual que preserva textos e carimbos de documentos digitalizados sem estouro de tamanho.
+  - **2. Compactação de Vídeos:** Redução de resolução, framerate e bitrate de vídeos corporativos (`.mp4`, `.webm`, `.mov`) utilizando APIs nativas do navegador (WebCodecs / MediaStream Recording / Canvas pipeline) sem dependência de servidores externos.
+  - **3. Compactação de Áudios:** Redução de taxa de amostragem (downsampling para 16kHz/22kHz) e transcodificação compacta de áudios de reuniões e WhatsApp via Web Audio API nativa.
+  - **4. Presets Administrativos Táteis:** Botões diretos com metas claras: `"Limite para E-mail (10 MB / 25 MB)"`, `"Portais Públicos (e-CAC / PJe / SEI - 5 MB / 10 MB)"`, `"WhatsApp Web Ultra-Leve"`.
+  - **5. Arquitetura Visual no Padrão PR 11.2:** Layout de Alta Densidade em 2 Colunas (Palco com player/preview ao vivo + Estação de Controle com Presets Táteis em cards/pills), cabeçalho simétrico centralizado `[← Mesa]`, barra de progresso determinística e estimativa comparativa antes do download (`Original ➔ Reduzido (-XX%)`).
+  - **6. Remoção do Módulo Imagens:** Exclusão limpa de `ImageToolsController`, painel HTML legado e substituição do cartão na Mesa de Trabalho 3D por `Compactador Multimídia`.
+- **Critério de Aceite:** Processamento 100% local, barra de progresso determinística, sem congelamento da UI (Web Workers/WebCodecs), integridade preservada e redução real comprovada sem geração de arquivos maiores.
 
 ---
 
-### PR11 (Concluída / Em Homologação): Conversor Multiformato Universal Local
-- **Status:** `APPROVED_DECISION` (Implementada sob coordenação do OKAMI com homologação do REX, VISIO e CODIUM)
-- **Objetivo:** Solução definitiva para incompatibilidades de formato em rotinas administrativas.
-- **Entregáveis:**
-  - **Imagens:** Conversão bidirecional entre WEBP, PNG, JPG e AVIF via Canvas/OffscreenCanvas.
-  - **Áudio:** Conversão de áudios de WhatsApp e gravações corporativas (`.ogg`, `.opus`, `.m4a`) para MP3 / WAV utilizando Web Audio API nativa.
-  - **Documentos & Dados:** Conversor rápido de CSV ⇄ JSON ⇄ visualização tabular limpa para clipboard.
-- **Critério de Aceite:** 0 requisições externas, processamento via Web Workers sem congelamento de interface.
-
----
-
-### PR12 (Planejada): Compactador de Mídia Local (Imagens e Vídeos)
-- **Status:** `APPROVED_DECISION` (Reformulado por determinação de Victor — substitui o antigo editor de imagens)
-- **Objetivo:** Compactação e redução drástica de peso de fotos e vídeos corporativos gravados em celulares ou câmeras, viabilizando o envio por e-mail (limites de 10 MB / 25 MB) e uploads em portais administrativos (e-CAC, PJe, sistemas de RH e chamados), 100% client-side sem dependência de serviços externos.
-- **Entregáveis:**
-  - **Compactação de Imagens:** Redução agressiva e inteligente de fotos pesadas (JPEG, PNG, WebP) com controle tátil de qualidade, redimensionamento proporcional de resolução (ex.: 4K/Full-HD para HD/Web) e conversão para WebP de alta eficiência via Canvas/OffscreenCanvas.
-  - **Compactação de Vídeos:** Redução de resolução e bitrate de vídeos corporativos (MP4, WebM) utilizando APIs nativas do navegador (WebCodecs / MediaStream Recording / Web Workers) sem dependência de servidores externos.
-  - **Presets Administrativos Úteis:** "Limite para E-mail (10 MB / 25 MB)", "Portais Públicos (e-CAC / SEI)", "WhatsApp Web".
-- **Critério de Aceite:** Processamento 100% local no navegador, barra de progresso determinística, sem congelamento da UI (Web Workers/WebCodecs) e sem perda de integridade de áudio nos vídeos.
-
----
-
-### PR13 (Planejada): Central LGPD & Higienização Avançada de Dados
-- **Status:** `HYPOTHESIS_OR_PROPOSAL` (Mantida no Roadmap sob Observação — sob escrutínio de valor prático por Victor)
-- **Nota Estratégica (OKAMI & LEX):** Victor ressaltou que a proposta atual ainda não o convenceu da dor diária no escritório. O escopo será reavaliado para focar em casos de uso práticos irrefutáveis (ex.: remoção rápida de dados bancários/CPF em contracheques ou comprovantes antes de anexar em chamados, expurgo de metadados EXIF/GPS de fotos) ou sofrer pivotagem funcional antes da especificação.
-- **Objetivo:** Proteção e descarte de dados pessoais em documentos administrativos antes do compartilhamento.
-- **Entregáveis Propostos:**
-  - Tarja preta definitiva (*true redaction* que elimina o texto vetorial do PDF, não apenas adiciona um elemento gráfico por cima).
-  - Dicionários determinísticos para dados brasileiros (CPF, CNPJ, dados bancários, chaves PIX, endereços, e-mails e telefones).
-  - Limpeza automática de metadados invisíveis (GPS de imagens, autores, datas de criação).
-- **Critério de Aceite:** Auditoria estrita com parecer vinculante do LEX garantindo conformidade com a LGPD e descarte determinístico de memória.
+### PR13 (Prioritária no Backlog): Nova Bancada LGPD & Higienização Avançada de Dados (Redesign Pro & Motor DLP)
+- **Status:** `APPROVED_DECISION` (Promovida e Aprovada por determinação de Victor com base em auditoria de e-mail corporativo)
+- **Objetivo:** Reformulação total do módulo LGPD. Eliminação da interface atual (desordenada, crua e misturada com ferramentas genéricas de texto) e substituição por uma bancada de alta densidade no mesmo padrão arquitetural do Módulo PDF e do Conversor Multiformato, acoplada a um motor DLP (Data Loss Prevention) heurístico e contextual robusto, capaz de anonimizar integralmente e-mails e documentos administrativos complexos.
+- **Déficit Auditado por Victor (Evidência Empírica do E-mail Fictício):**
+  - O motor legado (`redactor.js`) continha apenas 5 regexes isolados (CPF, CNPJ, E-mail, Telefone e RG) e falhou criticamente na proteção de dados pessoais fundamentais:
+    1. **Nome de Titulares** (`Nome: Okami Ladislau Viana` permaneceu exposto).
+    2. **Datas Pessoais / Nascimento** (`Data de nascimento: 12/04/1999` permaneceu exposta).
+    3. **Endereços Completos / Logradouros** (`Endereço: Rua das Flores, 123, Centro, Volta Redonda/RJ` permaneceu exposto).
+    4. **Senhas de Acesso e Credenciais** (`Senha de acesso: Carlos@123456` permaneceu exposta).
+    5. **Salários e Remunerações** (`Salário: R$ 7.850,00` permaneceu exposto).
+    6. **Dados Bancários / Agência e Conta** (`Dados bancários: Banco 001, Agência 1234, Conta 56789-0` permaneceram expostos).
+    7. **Quebra de Links Markdown / HTML** (`[email](mailto:email)` gerou duplicação defeituosa `[[EMAIL_OMITIDO]](mailto:[EMAIL_OMITIDO])`).
+- **Entregáveis Técnicos & Funcionais:**
+  - **1. Motor DLP Expandido & Heurística Contextual:**
+    - Reconhecimento contextual por rótulo de campos (`Nome:`, `Titular:`, `Cliente:`, `Colaborador:`, `Atenciosamente,` + padrões de nomes próprios).
+    - Reconhecimento de datas civis e de nascimento (`Data de nascimento:`, `Nascimento:`, `DD/MM/AAAA`).
+    - Reconhecimento de endereços completos (Rua, Av, Travessa, Bairro, Centro, Cidade/UF, CEPs).
+    - Reconhecimento de credenciais e senhas corporativas (`Senha:`, `Senha de acesso:`, `PIN:`, `Token:`).
+    - Reconhecimento financeiro (valores monetários em `R$`, salários, contracheques).
+    - Reconhecimento bancário (Banco, Agência, Conta Corrente, chaves PIX, cartões de crédito).
+    - Tratamento correto de links em Markdown e URLs para anonimização sem quebra de sintaxe.
+  - **2. Arquitetura Visual de Alta Densidade (Padrão Bancada PDF / Conversor):**
+    - Cabeçalho limpo com `[← Mesa]` e `Bancada LGPD & Higienização` centralizado no grid `1fr auto 1fr`.
+    - Dropzone tátil limpo com suporte a colagem direta de e-mails, textos, `.txt`, `.csv`, `.json`, logs e relatórios.
+    - **Layout em 2 Colunas:**
+      - **Coluna 1 (Palco & Visualizador Dinâmico):** Visualizador comparativo com alternância `Original` vs. `Anonimizado`, realce visual em cores sólidas ou tarjas nas entidades detectadas, e contador dinâmico de expurgos.
+      - **Coluna 2 (Estação de Controle):** Presets táteis (`"Anonimização Cadastral Total"`, `"Proteção Financeira & Salarial"`, `"Expurgo de Senhas & Contatos"`), seletor de tipo de máscara (`[OMITIDO]`, Tarja Preta `██████`, Asteriscos `••••••` ou `[CONFIDENCIAL]`), pílulas de ativação por categoria e painel de conformidade e auditoria (LEX).
+  - **3. Higienização e Descarte de Código Não-LGPD:**
+    - Expurgo dos botões genéricos de texto (MAIÚSCULAS/minúsculas) que poluiam a bancada e foco estrito em conformidade, segurança de dados e privacidade.
+- **Critério de Aceite:** 100% dos dados pessoais do caso teste de Victor anonimizados com sucesso, processamento 100% offline no dispositivo, parecer vinculante do LEX e ergonomia homologada pelo VISIO.
 
 ---
 

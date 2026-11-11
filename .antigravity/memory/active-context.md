@@ -25,3 +25,16 @@
 3. **Checkpoint Humano (Etapa 9):** Nenhuma modificação de arquivo ocorre antes da autorização expressa de **Victor** ([workflow-protocol.md](../orchestration/workflow-protocol.md#L16)).
 4. **Higiene de Memória:** Este arquivo contém exclusivamente estado estrutural do projeto; é proibido gravar trechos de `transcript.jsonl`, tokens ou dados pessoais (LGPD).
 
+---
+
+## 3. Prioridades Ativas do Backlog Oficial (Diretrizes de Victor — 2026-11-11)
+
+1. **PR12 — Compactador Multimídia Local (Fotos, Vídeos, Imagens e Áudios) (`APPROVED_DECISION`):**
+   - Substituição e extirpação definitiva do antigo "Modo Imagens" (rotação/scan).
+   - Compressão agressiva e inteligente 100% client-side para fotos, vídeos corporativos e áudios longos, com foco em limites de e-mail (10 MB / 25 MB) e portais (PJe, e-CAC, SEI).
+   - Adoção da arquitetura visual de excelência da PR 11.2 (2 colunas, alta densidade, sem clichês de IA).
+
+2. **PR13 — Nova Bancada LGPD & Higienização Avançada de Dados (`APPROVED_DECISION`):**
+   - Reformulação total do módulo LGPD: abandono da interface desordenada atual e adoção do layout de alta densidade consagrado na Bancada PDF e no Conversor Multiformato.
+   - Hardening e expansão do motor DLP contextual para sanar o déficit crítico auditado por Victor: cobertura de Nomes, Datas de Nascimento, Endereços, Senhas/Credenciais, Salários/Valores Monetários e Dados Bancários/Agência/Conta/PIX, além de parsing seguro de links.
+
