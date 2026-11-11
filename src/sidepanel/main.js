@@ -65,12 +65,16 @@ class DeskAdminOrchestrator {
   }
 
   _bindNavigation() {
-    // Botões da Mesa de Trabalho
+    // Botões da Mesa de Trabalho com Transição Cinemática (PR19 - VISIO & CODIUM)
     this.el.deskCards.forEach((card) => {
       card.addEventListener('click', () => {
         const targetMode = card.getAttribute('data-desk-card');
         if (targetMode && MODES.includes(targetMode)) {
-          this.switchMode(targetMode);
+          card.classList.add('is-launching');
+          setTimeout(() => {
+            this.switchMode(targetMode);
+            card.classList.remove('is-launching');
+          }, 280);
         }
       });
     });
@@ -80,6 +84,41 @@ class DeskAdminOrchestrator {
       btn.addEventListener('click', () => {
         this.switchMode('desk');
       });
+    });
+
+    // Modal Sobre o Desenvolvedor (PR20 - Victor Ladislau Viana)
+    const modalAbout = document.getElementById('developer-about-modal');
+    const btnOpenAbout = document.getElementById('btn-open-about');
+    const btnCloseAbout = document.getElementById('btn-about-close');
+    const backdropAbout = document.getElementById('about-modal-backdrop');
+    const aboutTriggers = document.querySelectorAll('[data-action="open-about"]');
+
+    const openAbout = () => {
+      if (modalAbout) {
+        modalAbout.hidden = false;
+      }
+    };
+
+    const closeAbout = () => {
+      if (modalAbout) {
+        modalAbout.hidden = true;
+      }
+    };
+
+    btnOpenAbout?.addEventListener('click', openAbout);
+    btnCloseAbout?.addEventListener('click', closeAbout);
+    backdropAbout?.addEventListener('click', closeAbout);
+    aboutTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openAbout();
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalAbout && !modalAbout.hidden) {
+        closeAbout();
+      }
     });
 
     // Abertura em Tela Cheia / Nova Aba (PR15 - Preserva a bancada ativa)
