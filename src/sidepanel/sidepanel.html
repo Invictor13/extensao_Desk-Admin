@@ -238,6 +238,14 @@
                 title="Girar selecionadas 90° à direita" disabled>↻</button>
               <button type="button" id="btn-pdf-batch-delete" class="btn-tb btn-tb-danger"
                 title="Excluir páginas selecionadas" disabled>🗑️</button>
+              <button type="button" id="btn-pdf-extract-sel" class="btn-tb btn-tb-extract"
+                title="Salvar e baixar apenas as páginas selecionadas em um novo PDF" disabled>
+                ✂️ Extrair
+              </button>
+              <button type="button" id="btn-pdf-stamp-dialog" class="btn-tb btn-tb-stamp"
+                title="Aplicar carimbo administrativo ou numeração de páginas">
+                🔖 Carimbo / Pág.
+              </button>
             </div>
 
             <div class="toolbar-sep"></div>
@@ -613,6 +621,7 @@
               </svg>
               <span>Baixar Novo PDF</span>
             </button>
+            <p id="export-success-guard-msg" class="export-guard-notice" hidden></p>
             <p class="export-safe-note">O arquivo original permanece intacto no seu computador.</p>
           </div>
           <div class="modal-footer footer-center">
@@ -620,6 +629,88 @@
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- Modal de Carimbo Administrativo e Numeração de Páginas (PR-10) -->
+    <div id="pdf-stamp-modal" class="pdf-modal-container" hidden role="dialog" aria-modal="true"
+      aria-label="Carimbo Administrativo e Numeração">
+      <div class="modal-backdrop" id="pdf-stamp-backdrop"></div>
+      <div class="modal-window modal-stamp-window">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h3 class="modal-title">Carimbo &amp; Numeração de Páginas</h3>
+            <span class="modal-submeta">Aplicação vetorial 100% local no documento</span>
+          </div>
+          <button type="button" id="btn-stamp-close" class="btn-modal-close" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="modal-body stamp-modal-body">
+          <!-- Bloco 1: Carimbo Oficial de Escritório -->
+          <div class="stamp-form-section">
+            <label class="stamp-section-title">Carimbo de Escritório:</label>
+            <div class="stamp-input-row">
+              <select id="pdf-stamp-preset" class="select-clean stamp-select">
+                <option value="none">Nenhum</option>
+                <option value="conferido" selected>✅ CONFERIDO (Azul Cobalto)</option>
+                <option value="pago">💰 PAGO (Verde Esmeralda)</option>
+                <option value="recebido">📥 RECEBIDO (Azul Petróleo)</option>
+                <option value="copia">📄 CÓPIA (Grafite)</option>
+                <option value="urgente">⚠️ URGENTE (Vermelho)</option>
+                <option value="confidencial">🔒 CONFIDENCIAL (Laranja Âmbar)</option>
+                <option value="custom">✏️ Texto Personalizado...</option>
+              </select>
+              <select id="pdf-stamp-position" class="select-clean stamp-pos-select">
+                <option value="top-right" selected>Topo Direito (Borda Oficial)</option>
+                <option value="center-diagonal">Centro (Marca d'Água 45°)</option>
+              </select>
+            </div>
+            <div id="pdf-stamp-custom-wrap" class="stamp-custom-input-wrap" hidden>
+              <input type="text" id="pdf-stamp-custom-text" class="input-clean" placeholder="Digite o texto do carimbo (ex: HOMOLOGADO)" maxlength="32">
+            </div>
+          </div>
+
+          <!-- Bloco 2: Numeração de Páginas -->
+          <div class="stamp-form-section">
+            <label class="stamp-section-title">Numeração de Páginas no Rodapé:</label>
+            <div class="stamp-input-row">
+              <select id="pdf-numbering-format" class="select-clean stamp-select">
+                <option value="none">Nenhuma</option>
+                <option value="page_of_total" selected>Página X de Y</option>
+                <option value="slash">X / Y</option>
+                <option value="page_only">- X -</option>
+              </select>
+              <select id="pdf-numbering-position" class="select-clean stamp-pos-select">
+                <option value="bottom-center" selected>Rodapé Central</option>
+                <option value="bottom-right">Rodapé Direito</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bloco 3: Escopo de Aplicação -->
+          <div class="stamp-form-section">
+            <label class="stamp-section-title">Aplicar em:</label>
+            <div class="stamp-scope-options">
+              <label class="radio-label">
+                <input type="radio" name="stamp-target-scope" value="all" checked>
+                <span>Todas as páginas do documento</span>
+              </label>
+              <label class="radio-label" id="stamp-scope-selected-wrap">
+                <input type="radio" name="stamp-target-scope" value="selected">
+                <span id="stamp-scope-selected-label">Apenas nas páginas selecionadas</span>
+              </label>
+            </div>
+          </div>
+
+          <p class="export-safe-note">O arquivo original permanece intacto no computador. Uma nova versão com carimbos/numeração será gerada.</p>
+        </div>
+
+        <div class="modal-footer footer-space-between">
+          <button type="button" id="btn-stamp-cancel" class="btn-secondary btn-sm">Cancelar</button>
+          <button type="button" id="btn-stamp-apply-download" class="btn-primary btn-sm">
+            Aplicar e Baixar PDF
+          </button>
+        </div>
       </div>
     </div>
   </div>

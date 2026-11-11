@@ -73,6 +73,30 @@ export class PdfPagePlanState {
       docId: item.docId || 'main',
       docName: item.docName || '',
       originalIndex: item.originalIndex,
+      originalPageNumber: item.originalPageNumber,
+      rotationDelta: (((item.rotationDelta || 0) % 360) + 360) % 360
+    }));
+  }
+
+  /**
+   * Retorna os itens atualmente selecionados
+   * @returns {Array<Object>}
+   */
+  getSelectedItems() {
+    return this.items.filter((item) => item.selected);
+  }
+
+  /**
+   * Retorna o plano de exportação exclusivamente para as páginas selecionadas
+   * @returns {Array<{ id: string, docId: string, docName: string, originalIndex: number, originalPageNumber: number, rotationDelta: number }>}
+   */
+  getSelectedExportPlan() {
+    return this.getSelectedItems().map((item) => ({
+      id: item.id,
+      docId: item.docId || 'main',
+      docName: item.docName || '',
+      originalIndex: item.originalIndex,
+      originalPageNumber: item.originalPageNumber,
       rotationDelta: (((item.rotationDelta || 0) % 360) + 360) % 360
     }));
   }

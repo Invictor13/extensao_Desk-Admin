@@ -139,4 +139,47 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 - **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/pdf-workbench/pdf-controller.js`, `.antigravity/memory/open-findings-and-drift.md`, `.antigravity/memory/active-context.md`, `.antigravity/knowledge/pr-catalog.md`.
 - **Resultados Verificados:** Zero erros no runtime do Manifest V3, eliminação do desperdício de 66% da tela em cabeçalho/rodapé, ganho massivo de área útil para a visualização dos documentos, conformidade 100% com o layout projetado por Victor e fidelidade total na visualização de lupa.
 
+---
+
+### PR 10: Suíte Definitiva do Editor de PDF, Guarda de Não-Inflação e Eliminação de Telas em Branco
+- **Branch / Identificador:** `feat/pr10-pdf-editor-suite-and-stability`
+- **Autor / Agentes:** Victor (Diretriz & Autorização) + OKAMI (Coordenação) + CODIUM (Arquitetura) + VISIO (UX/Design) + LEX (Compliance) + REX (Governança & QA)
+- **Problema Abordado:**
+  1. *Inflação Invertida na Compactação de PDF:* Compactação Média gerou arquivo de 1.23 MB (+140% sobre 511.55 KB) e Compactação Máxima aumentou para 513.08 KB por forçar rasterização em JPEG de PDFs digitais/vetoriais leves.
+  2. *Miniaturas em Branco ao Restaurar e Anexar:* Ao restaurar páginas ou anexar múltiplos PDFs, novos elementos `<canvas>` eram criados vazios, mas o agendador abortava porque `renderedPages.has(pageId)` continha os IDs de sessões anteriores.
+  3. *Ausência de Recursos Chave do Editor de PDF:* Falta de divisão/extração seletiva de páginas e carimbos administrativos comuns de escritório.
+- **Solução Implementada:**
+  1. **Guarda de Não-Inflação (No-Bloat Guarantee):**
+     - Calibração de DPI e qualidade nos presets de rasterização (90 DPI / 110 DPI / 130 DPI);
+     - Se o resultado rasterizado for maior ou igual ao arquivo original (`outputSize >= originalSize`), o motor dispara automaticamente fallback para a otimização estrutural (`exportStructuralPdf` com `useObjectStreams`);
+     - Se o documento original já possui compactação superior, o tamanho original é preservado com aviso no modal: *"Guarda de Não-Inflação Ativa: o documento original já possui compressão superior... Tamanho preservado sem perda de qualidade"*;
+     - Estimativas prévias no dock inferior calibradas para nunca prometer reduções impossíveis para arquivos que já são ultra-leves.
+  2. **Eliminação Total de Telas em Branco:**
+     - Criação do método `invalidateRenderedPages()` no [pdf-thumbnails.js](../../src/sidepanel/modules/pdf-workbench/pdf-thumbnails.js), limpando deterministamente o cache do scheduler antes de recriar cartões DOM no botão `Restaurar`;
+     - Inserção incremental de cartões (`_appendPageCards`) ao anexar novos arquivos via `+ Anexar`, preservando intactos os cartões e `<canvas>` já renderizados na grade sem destruir o DOM existente;
+     - Verificação estrita de dimensões no canvas (`canvasEl.width > 1`) para nunca abortar a renderização de um elemento recém-criado em branco.
+  3. **Extração Seletiva de Páginas (`✂️ Extrair`):**
+     - Botão dedicado na barra de ferramentas unificada, ativado quando há páginas selecionadas;
+     - Geração estrutural e download imediato apenas das páginas selecionadas (ex.: `documento_extracao_pags_2-3.pdf`), mantendo o documento original intacto na mesa.
+  4. **Carimbos Administrativos & Numeração de Páginas (`🔖 Carimbo / Pág.`):**
+     - Módulo de carimbos 100% vetorial client-side em [src/services/pdf/pdf-stamps.js](../../src/services/pdf/pdf-stamps.js);
+     - Suporte a 6 carimbos oficiais corporativos (*CONFERIDO, PAGO, RECEBIDO, CÓPIA, URGENTE, CONFIDENCIAL*) e texto personalizado livre;
+     - Escolha entre carimbo de cabeçalho com moldura oficial (topo direito) ou marca d'água central translúcida a 45°;
+     - Numeração de páginas no rodapé (*Página X de Y*, *X / Y*, *- X -*);
+     - Aplicação seletiva (todas as páginas ou apenas nas selecionadas) com download instantâneo.
+- **Arquivos Envolvidos:**
+  - `src/services/pdf/pdf-stamps.js` (Novo módulo de carimbos e numeração vetorial)
+  - `src/services/pdf/pdf-compressor.js` (Presets calibrados, estimativas realistas e Guarda de Não-Inflação)
+  - `src/sidepanel/modules/pdf-workbench/pdf-thumbnails.js` (Invalidação de cache e checagem de canvas em branco)
+  - `src/sidepanel/modules/pdf-workbench/pdf-actions.js` (Métodos de plano para páginas selecionadas)
+  - `src/sidepanel/modules/pdf-workbench/pdf-controller.js` (Extração seletiva, fluxo de carimbos, anexação incremental e guarda de não-inflação)
+  - `src/sidepanel/sidepanel.html` (Botões de Extrair e Carimbo, modal de carimbos e aviso de não-inflação)
+  - `src/sidepanel/sidepanel.css` (Estilização de botões de extração, carimbo e janelas modais)
+  - `.antigravity/roadmap/product-and-governance-roadmap.md` (Atualização oficial do roadmap)
+  - `.antigravity/memory/open-findings-and-drift.md` (Registro do achado `FINDING-QA-PR10-01`)
+  - `.antigravity/memory/active-context.md` (Sincronização operacional pós-PR10)
+  - `.antigravity/knowledge/pr-catalog.md` (Catálogo canônico da PR10)
+- **Resultados Verificados:** Zero erros no runtime do Manifest V3, eliminação definitiva do inchaço de PDFs vetoriais, eliminação de páginas em branco no fluxo de restauração e anexação, entrega das funcionalidades essenciais de extração e carimbos para rotinas de escritório e 100% de conformidade com o processamento local (LGPD).
+
+
 

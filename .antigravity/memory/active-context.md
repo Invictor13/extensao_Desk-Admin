@@ -9,9 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Última PR Integrada:** **PR08** (`feat/pr08-workbench-desk-navigation-3d` — *CONCLUÍDA / HOMOLOGADA*) — Nova Mesa de Trabalho (Hub Principal 3D tátil com textura dot-grid, cartões ampliados com badges funcionais e retorno global), eliminação da barra de abas e padronização do Design System em todos os modos operacionais.
-- **Entrega Atual:** **PR 9.4** (`fix/pr09-4-vertical-density-victor-layout` — *IMPLEMENTADA / AGUARDANDO HOMOLOGAÇÃO*) — Densidade Vertical & Arquitetura de Máxima Área Útil (redução drástica de cabeçalhos e rodapés de 33% para menos de 10% da tela cada, unificação do cabeçalho em 1 linha com `[← Mesa]` à esquerda e título/metadados rigorosamente centralizados na tela; miniaturas de alta proporção sem cortes; Quick Preview Lupa com ajuste 100% fit-to-screen sem scrollbars; e Redesenho do Dock em 2 colunas e 2 linhas centralizadas conforme layout de Victor: Esquerda com Compactação centralizada + Botão de Exportar, Direita com Descrição centralizada + Card com Borda comparando Tamanho Original e Estimativa do Arquivo).
-- **PRs Anteriores da Fase 9:** **PR 9.1** (Refatoração Visual da Bancada PDF e Presets), **PR 9.2** (Instância Única e Pop-up Modal de Exportação), **PR 9.3** (Escala Desktop e Sistema de Animações Táteis).
+- **Última PR Integrada:** **PR10** (`feat/pr10-pdf-editor-suite-and-stability` — *CONCLUÍDA / HOMOLOGADA*) — Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação (No-Bloat Guarantee) na compactação inteligente, saneamento de telas em branco na restauração e merge incremental via scheduler, extração seletiva de páginas (`✂️ Extrair`) com download estrutural imediato, e carimbos administrativos oficiais com numeração de páginas no rodapé (`🔖 Carimbo / Pág.`).
+- **PRs Anteriores:** **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

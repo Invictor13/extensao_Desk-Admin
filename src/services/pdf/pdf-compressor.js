@@ -25,33 +25,33 @@ export const COMPRESSION_PRESETS = {
     name: 'Compactação Máxima',
     label: 'Compactação Máxima',
     rasterize: true,
-    targetDpi: 96,
-    jpegQuality: 0.50,
-    ratioEstimate: 0.20,
-    targetBytesPerPage: 30 * 1024,
-    hint: 'Redução extrema para o menor peso possível (96 DPI).'
+    targetDpi: 90,
+    jpegQuality: 0.45,
+    ratioEstimate: 0.25,
+    targetBytesPerPage: 25 * 1024,
+    hint: 'Redução extrema para portais oficiais e e-mails com limite rígido (90 DPI).'
   },
   high: {
     id: 'high',
     name: 'Compactação Alta',
     label: 'Compactação Alta',
     rasterize: true,
-    targetDpi: 120,
-    jpegQuality: 0.65,
-    ratioEstimate: 0.35,
-    targetBytesPerPage: 55 * 1024,
-    hint: 'Alta redução mantendo boa legibilidade para anexos (120 DPI).'
+    targetDpi: 110,
+    jpegQuality: 0.60,
+    ratioEstimate: 0.40,
+    targetBytesPerPage: 45 * 1024,
+    hint: 'Alta redução mantendo boa legibilidade para anexos corporativos (110 DPI).'
   },
   medium: {
     id: 'medium',
     name: 'Compactação Média',
     label: 'Compactação Média',
     rasterize: true,
-    targetDpi: 144,
-    jpegQuality: 0.75,
-    ratioEstimate: 0.55,
-    targetBytesPerPage: 85 * 1024,
-    hint: 'Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).'
+    targetDpi: 130,
+    jpegQuality: 0.70,
+    ratioEstimate: 0.60,
+    targetBytesPerPage: 70 * 1024,
+    hint: 'Equilíbrio ideal entre nitidez e tamanho de arquivo (130 DPI).'
   },
   low: {
     id: 'low',
@@ -59,8 +59,8 @@ export const COMPRESSION_PRESETS = {
     label: 'Compactação Baixa',
     rasterize: false,
     useObjectStreams: true,
-    ratioEstimate: 0.80,
-    hint: 'Otimização estrutural leve. Preserva textos e gráficos 100% pesquisáveis.'
+    ratioEstimate: 0.85,
+    hint: 'Otimização estrutural leve. Preserva textos e gráficos 100% pesquisáveis e vetoriais.'
   },
   none: {
     id: 'none',
@@ -96,18 +96,36 @@ export function estimateOutputSize(originalBytes, activePages, totalOriginalPage
     };
   }
 
+  const avgBytesPerPage = totalOriginalPages > 0 ? originalBytes / totalOriginalPages : originalBytes;
+  const isAlreadyUltraLight = avgBytesPerPage < 120 * 1024; // Arquivo leve/vetorial
+
   let estimated;
   if (preset.rasterize && preset.targetBytesPerPage) {
     const rasterBase = activePages * preset.targetBytesPerPage;
-    const proportional = baseSize * preset.ratioEstimate;
-    estimated = Math.round(Math.min(rasterBase, proportional * 1.15));
+    if (isAlreadyUltraLight && avgBytesPerPage <= preset.targetBytesPerPage * 1.3) {
+      // Se o documento original já é leve e próximo ao raster, rasterizar não reduzirá
+      estimated = Math.min(Math.round(baseSize), Math.max(Math.round(baseSize * 0.95), rasterBase));
+    } else {
+      const proportional = baseSize * preset.ratioEstimate;
+      estimated = Math.round(Math.min(rasterBase, proportional * 1.15));
+    }
   } else {
-    estimated = Math.round(baseSize * (preset.ratioEstimate || 0.80));
+    estimated = Math.round(baseSize * (preset.ratioEstimate || 0.85));
   }
 
-  // Garante limite realista
+  // Garante limite realista e nunca promete redução impossível
   estimated = Math.max(2048, Math.min(Math.round(baseSize * 0.98), estimated));
   const saved = originalBytes - estimated;
+  const reductionPercent =
+    originalBytes > 0 ? Math.max(0, Math.round((saved / originalBytes) * 100)) : 0;
+
+  return {
+    estimatedBytes: estimated,
+    reductionPercent,
+    formattedOriginal: formatBytes(originalBytes),
+    formattedEstimate: formatBytes(estimated)
+  };
+}
   const reductionPercent =
     originalBytes > 0 ? Math.max(0, Math.round((saved / originalBytes) * 100)) : 0;
 
@@ -416,7 +434,40 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
       });
 
       const outUint8 = new Uint8Array(savedBytes);
-      const outputSize = outUint8.byteLength;
+      let outputSize = outUint8.byteLength;
+      let finalBytes = outUint8;
+      let noBloatGuarded = false;
+
+      // GUARDA DE NÃO-INFLAÇÃO (NO-BLOAT GUARANTEE):
+      // Se a rasterização gerou um arquivo maior ou igual ao original (típico de PDFs vetoriais/digitais):
+      if (outputSize >= originalSize) {
+        if (typeof onProgress === 'function') {
+          onProgress({
+            current: totalPages,
+            total: totalPages,
+            percent: 92,
+            message: 'Aplicando guarda de não-inflação e otimização estrutural...'
+          });
+        }
+
+        try {
+          const structuralResult = await exportStructuralPdf(originalBytes, pagePlan, {
+            useObjectStreams: true,
+            allowFidelityLimitations: true,
+            fidelityReport: report
+          });
+
+          // Se a otimização estrutural for mais leve que a rasterização, adota ela
+          if (structuralResult.bytes.byteLength < outputSize) {
+            finalBytes = structuralResult.bytes;
+            outputSize = structuralResult.bytes.byteLength;
+            noBloatGuarded = true;
+          }
+        } catch (_) {
+          // Mantém fallback seguro
+        }
+      }
+
       const diffBytes = originalSize - outputSize;
       const reductionPercent =
         originalSize > 0 ? Number(((diffBytes / originalSize) * 100).toFixed(1)) : 0;
@@ -426,17 +477,20 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
           current: totalPages,
           total: totalPages,
           percent: 100,
-        message: 'Compactação concluída com sucesso.'
+          message: noBloatGuarded
+            ? 'Processamento concluído com guarda de não-inflação ativa.'
+            : 'Compactação concluída com sucesso.'
         });
       }
 
       return {
-        bytes: outUint8,
+        bytes: finalBytes,
         originalSize,
         outputSize,
-        savedBytes: diffBytes,
-        reductionPercent,
+        savedBytes: Math.max(0, diffBytes),
+        reductionPercent: Math.max(0, reductionPercent),
         wasReduced: outputSize < originalSize,
+        noBloatGuarded,
         mode,
         pageCount: outPdfDoc.getPageCount()
       };

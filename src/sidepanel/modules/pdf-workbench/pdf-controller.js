@@ -17,6 +17,10 @@ import {
   COMPRESSION_PRESETS,
   estimateOutputSize
 } from '../../../services/pdf/pdf-compressor.js';
+import {
+  applyStampAndNumberingToPdf,
+  PRESET_STAMPS
+} from '../../../services/pdf/pdf-stamps.js';
 import { PdfThumbnailScheduler } from './pdf-thumbnails.js';
 import { PdfPagePlanState } from './pdf-actions.js';
 import {
@@ -102,6 +106,8 @@ export class PdfWorkbenchController {
       btnBatchRotateLeft: document.getElementById('btn-pdf-batch-rot-left'),
       btnBatchRotateRight: document.getElementById('btn-pdf-batch-rot-right'),
       btnBatchDelete: document.getElementById('btn-pdf-batch-delete'),
+      btnExtractSelection: document.getElementById('btn-pdf-extract-sel'),
+      btnStampDialog: document.getElementById('btn-pdf-stamp-dialog'),
 
       // Grade de Miniaturas (Mesa de Páginas 3D)
       pagesGrid: document.getElementById('pdf-pages-grid'),
@@ -142,6 +148,7 @@ export class PdfWorkbenchController {
       exportCompOriginal: document.getElementById('export-comp-original'),
       exportCompFinal: document.getElementById('export-comp-final'),
       exportCompBadge: document.getElementById('export-comp-badge'),
+      exportSuccessGuardMsg: document.getElementById('export-success-guard-msg'),
       btnExportDownloadFile: document.getElementById('btn-export-download-file'),
       btnExportCloseSuccess: document.getElementById('btn-export-close-success'),
       btnExportFinish: document.getElementById('btn-export-finish'),
@@ -158,7 +165,22 @@ export class PdfWorkbenchController {
       previewRotRight: document.getElementById('btn-pdf-preview-rot-right'),
       previewPrev: document.getElementById('btn-pdf-preview-prev'),
       previewNext: document.getElementById('btn-pdf-preview-next'),
-      previewPager: document.getElementById('pdf-preview-pager')
+      previewPager: document.getElementById('pdf-preview-pager'),
+
+      // Modal de Carimbo Administrativo e Numeração (PR-10)
+      stampModal: document.getElementById('pdf-stamp-modal'),
+      stampBackdrop: document.getElementById('pdf-stamp-backdrop'),
+      btnStampClose: document.getElementById('btn-stamp-close'),
+      btnStampCancel: document.getElementById('btn-stamp-cancel'),
+      btnStampApplyDownload: document.getElementById('btn-stamp-apply-download'),
+      stampPresetSelect: document.getElementById('pdf-stamp-preset'),
+      stampPositionSelect: document.getElementById('pdf-stamp-position'),
+      stampCustomWrap: document.getElementById('pdf-stamp-custom-wrap'),
+      stampCustomText: document.getElementById('pdf-stamp-custom-text'),
+      numberingFormatSelect: document.getElementById('pdf-numbering-format'),
+      numberingPositionSelect: document.getElementById('pdf-numbering-position'),
+      stampScopeSelectedWrap: document.getElementById('stamp-scope-selected-wrap'),
+      stampScopeSelectedLabel: document.getElementById('stamp-scope-selected-label')
     };
   }
 
@@ -262,6 +284,21 @@ export class PdfWorkbenchController {
     this.el.btnBatchRotateLeft?.addEventListener('click', () => this._handleBatchRotate(-90));
     this.el.btnBatchRotateRight?.addEventListener('click', () => this._handleBatchRotate(90));
     this.el.btnBatchDelete?.addEventListener('click', () => this._handleBatchDelete());
+
+    // Extração Seletiva de Páginas (PR-10)
+    this.el.btnExtractSelection?.addEventListener('click', () => this.handleExtractSelectedPages());
+
+    // Carimbo Administrativo e Numeração (PR-10)
+    this.el.btnStampDialog?.addEventListener('click', () => this._openStampModal());
+    this.el.btnStampClose?.addEventListener('click', () => this._closeStampModal());
+    this.el.btnStampCancel?.addEventListener('click', () => this._closeStampModal());
+    this.el.stampBackdrop?.addEventListener('click', () => this._closeStampModal());
+    this.el.stampPresetSelect?.addEventListener('change', (e) => {
+      if (this.el.stampCustomWrap) {
+        this.el.stampCustomWrap.hidden = e.target.value !== 'custom';
+      }
+    });
+    this.el.btnStampApplyDownload?.addEventListener('click', () => this._applyStampAndDownload());
 
     // Seletor de Modo de Compactação / Presets
     this.el.compressionModeSelect?.addEventListener('change', () => {
@@ -713,16 +750,30 @@ export class PdfWorkbenchController {
 
     // Cabeçalho do documento
     if (this.el.docName) {
-      this.el.docName.textContent = this.activeDoc.name;
+      if (this.documents.size > 1) {
+        this.el.docName.textContent = `${this.activeDoc.name} (+${this.documents.size - 1} anexo(s))`;
+      } else {
+        this.el.docName.textContent = this.activeDoc.name;
+      }
       this.el.docName.title = this.activeDoc.name;
     }
 
     if (this.el.docMetaSummary) {
+      let totalBytes = 0;
+      for (const doc of this.documents.values()) {
+        totalBytes += doc.size || doc.originalBytes?.byteLength || 0;
+      }
+      let totalOriginalPages = 0;
+      for (const doc of this.documents.values()) {
+        totalOriginalPages += doc.fidelityReport?.pageCount || 0;
+      }
+      if (totalOriginalPages === 0) totalOriginalPages = items.length;
+
       const pageLabel =
-        items.length === totalOriginal
+        items.length === totalOriginalPages
           ? `${items.length} pág.`
-          : `${items.length} de ${totalOriginal} pág.`;
-      this.el.docMetaSummary.textContent = `${formatBytes(this.activeDoc.size)} • ${pageLabel}`;
+          : `${items.length} de ${totalOriginalPages} pág.`;
+      this.el.docMetaSummary.textContent = `${formatBytes(totalBytes)} • ${pageLabel}`;
     }
 
     if (this.el.btnResetChanges) {
@@ -788,6 +839,15 @@ export class PdfWorkbenchController {
     if (this.el.btnBatchRotateRight) this.el.btnBatchRotateRight.disabled = !hasSelection;
     if (this.el.btnBatchDelete) {
       this.el.btnBatchDelete.disabled = !hasSelection || selectedCount >= items.length;
+    }
+    if (this.el.btnExtractSelection) {
+      this.el.btnExtractSelection.disabled = !hasSelection;
+    }
+    if (this.el.stampScopeSelectedWrap) {
+      this.el.stampScopeSelectedWrap.hidden = !hasSelection;
+    }
+    if (this.el.stampScopeSelectedLabel) {
+      this.el.stampScopeSelectedLabel.textContent = `Apenas nas ${selectedCount} páginas selecionadas`;
     }
 
     this._updateCompressionAndFidelityUi();
@@ -920,6 +980,7 @@ export class PdfWorkbenchController {
   resetPageModifications() {
     if (!this.activeDoc) return;
     this.pagePlanState.reset();
+    this.thumbnailScheduler.invalidateRenderedPages();
     this._buildAllPageCards();
     this._syncGridDomOrderAndState();
     this.showToast('Mesa restaurada para a configuração original do documento.');
@@ -1072,9 +1133,25 @@ export class PdfWorkbenchController {
       if (this.el.exportCompBadge) {
         if (result.wasReduced) {
           this.el.exportCompBadge.textContent = `-${result.reductionPercent}%`;
+          this.el.exportCompBadge.style.backgroundColor = '#dcfce7';
+          this.el.exportCompBadge.style.color = '#15803d';
           this.el.exportCompBadge.hidden = false;
         } else {
-          this.el.exportCompBadge.hidden = true;
+          this.el.exportCompBadge.textContent = 'Preservado';
+          this.el.exportCompBadge.style.backgroundColor = '#e0f2fe';
+          this.el.exportCompBadge.style.color = '#0369a1';
+          this.el.exportCompBadge.hidden = false;
+        }
+      }
+
+      if (this.el.exportSuccessGuardMsg) {
+        if (result.noBloatGuarded) {
+          this.el.exportSuccessGuardMsg.hidden = false;
+          this.el.exportSuccessGuardMsg.textContent =
+            'Guarda de Não-Inflação Ativa: o documento original já possui compressão superior à rasterização. O menor tamanho foi preservado para não inflar o arquivo nem degradar a qualidade do texto.';
+        } else {
+          this.el.exportSuccessGuardMsg.hidden = true;
+          this.el.exportSuccessGuardMsg.textContent = '';
         }
       }
 
@@ -1138,6 +1215,7 @@ export class PdfWorkbenchController {
 
     this.showToast('Lendo arquivos anexos localmente...');
     let addedCount = 0;
+    const allNewItems = [];
 
     for (let fIdx = 0; fIdx < files.length; fIdx++) {
       const file = files[fIdx];
@@ -1180,6 +1258,7 @@ export class PdfWorkbenchController {
           }
 
           const newItems = this.pagePlanState.addPages(pagesMeta, docId, file.name);
+          allNewItems.push(...newItems);
           this.thumbnailScheduler.registerDocument(docId, pdfJsDoc, newItems.length);
           addedCount += newItems.length;
         } catch (err) {
@@ -1235,6 +1314,7 @@ export class PdfWorkbenchController {
           ];
 
           const newItems = this.pagePlanState.addPages(pagesMeta, docId, file.name);
+          allNewItems.push(...newItems);
           this.thumbnailScheduler.registerDocument(docId, pdfJsDoc, 1);
           addedCount += 1;
         } catch (imgErr) {
@@ -1245,11 +1325,38 @@ export class PdfWorkbenchController {
     }
 
     if (addedCount > 0) {
-      this._buildAllPageCards();
+      this._appendPageCards(allNewItems);
       this._updateDocSummaryBar();
       this._syncGridDomOrderAndState();
       this.showToast(`+${addedCount} página(s) anexada(s) à mesa de trabalho!`);
     }
+  }
+
+  /**
+   * Adiciona novos cartões de páginas anexadas ao final da grade DOM sem destruir as existentes
+   * @param {Array<Object>} newItems
+   */
+  _appendPageCards(newItems = []) {
+    if (!this.el.pagesGrid || !newItems.length) return;
+    const currentTotal = this.pagePlanState.getItems().length;
+    const startIndex = currentTotal - newItems.length;
+
+    newItems.forEach((item, relIdx) => {
+      const posIdx = startIndex + relIdx;
+      const card = this._createPageCardElement(item, posIdx);
+      this.cardElementsByPageId.set(item.id, card);
+      this.el.pagesGrid.appendChild(card);
+
+      const canvas = card.querySelector('.page-thumb-canvas');
+      this.thumbnailScheduler.registerPageCard(
+        card,
+        canvas,
+        item.id,
+        item.originalIndex,
+        true,
+        item.docId || 'main'
+      );
+    });
   }
 
   /**
@@ -1534,22 +1641,240 @@ export class PdfWorkbenchController {
     });
 
     const outUint8 = new Uint8Array(savedBytes);
-    const outputSize = outUint8.byteLength;
+    let outputSize = outUint8.byteLength;
+    let finalBytes = outUint8;
+    let noBloatGuarded = false;
+
+    // Guarda de Não-Inflação para múltiplos documentos
+    if (isRaster && outputSize >= totalOriginalBytes) {
+      try {
+        const fallbackDoc = await PDFDocument.create();
+        const loadedPdfDocs = new Map();
+        for (const [docId, doc] of this.documents.entries()) {
+          const loaded = await PDFDocument.load(doc.originalBytes, { ignoreEncryption: true });
+          loadedPdfDocs.set(docId, loaded);
+        }
+
+        for (let i = 0; i < totalPages; i++) {
+          const item = exportPlan[i];
+          const srcDoc =
+            loadedPdfDocs.get(item.docId) ||
+            loadedPdfDocs.get('main') ||
+            loadedPdfDocs.values().next().value;
+          const [copiedPage] = await fallbackDoc.copyPages(srcDoc, [item.originalIndex]);
+
+          const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
+          if (rotationDelta % 360 !== 0) {
+            const curAngle = copiedPage.getRotation().angle || 0;
+            copiedPage.setRotation(degrees((curAngle + rotationDelta) % 360));
+          }
+          fallbackDoc.addPage(copiedPage);
+        }
+
+        const fallbackSaved = await fallbackDoc.save({
+          useObjectStreams: true,
+          addDefaultPage: false
+        });
+
+        if (fallbackSaved.byteLength < outputSize) {
+          finalBytes = new Uint8Array(fallbackSaved);
+          outputSize = finalBytes.byteLength;
+          noBloatGuarded = true;
+        }
+      } catch (_) { }
+    }
+
     const diffBytes = totalOriginalBytes - outputSize;
 
     return {
-      bytes: outUint8,
+      bytes: finalBytes,
       originalSize: totalOriginalBytes,
       outputSize,
-      savedBytes: diffBytes,
+      savedBytes: Math.max(0, diffBytes),
       reductionPercent:
         totalOriginalBytes > 0
           ? Number(((diffBytes / totalOriginalBytes) * 100).toFixed(1))
           : 0,
       wasReduced: outputSize < totalOriginalBytes,
+      noBloatGuarded,
       mode,
       pageCount: outPdfDoc.getPageCount()
     };
+  }
+
+  /**
+   * Exporta e baixa imediatamente apenas as páginas selecionadas pelo usuário (PR-10)
+   */
+  async handleExtractSelectedPages() {
+    if (!this.activeDoc) return;
+
+    const selectedPlan = this.pagePlanState.getSelectedExportPlan();
+    if (!selectedPlan.length) {
+      this.showToast('Selecione ao menos 1 página para extrair.');
+      return;
+    }
+
+    this.showToast(`Extraindo ${selectedPlan.length} página(s) selecionada(s)...`);
+
+    try {
+      let resultBytes;
+      const hasMulti = this.pagePlanState.hasMultipleSourceDocs();
+
+      if (hasMulti) {
+        const result = await this._exportMultiDocumentPdf({
+          mode: 'standard',
+          exportPlan: selectedPlan,
+          signal: null,
+          onProgress: null
+        });
+        resultBytes = result.bytes;
+      } else {
+        const result = await exportStructuralPdf(this.activeDoc.originalBytes, selectedPlan, {
+          useObjectStreams: true,
+          allowFidelityLimitations: true,
+          fidelityReport: this.activeDoc.fidelityReport
+        });
+        resultBytes = result.bytes;
+      }
+
+      const baseName = this.activeDoc.name.replace(/\.pdf$/i, '');
+      const pageNumbers = selectedPlan.map((p) => p.originalPageNumber || (p.originalIndex + 1));
+      let pageSuffix = `pags_${pageNumbers.join('-')}`;
+      if (pageSuffix.length > 25) {
+        pageSuffix = `pags_${pageNumbers[0]}_a_${pageNumbers[pageNumbers.length - 1]}`;
+      }
+      const filename = `${baseName}_extracao_${pageSuffix}.pdf`;
+
+      triggerFileDownload(resultBytes, filename, 'application/pdf');
+      this.showToast(`+${selectedPlan.length} página(s) extraída(s): ${filename}`);
+    } catch (err) {
+      console.error('Falha ao extrair páginas selecionadas:', err);
+      this.showToast(`Erro ao extrair páginas: ${err?.message || 'Falha inesperada'}`);
+    }
+  }
+
+  /**
+   * Abre o Modal de Carimbo Administrativo e Numeração de Páginas (PR-10)
+   */
+  _openStampModal() {
+    if (!this.activeDoc || !this.el.stampModal) return;
+    const selectedCount = this.pagePlanState.getSelectedCount();
+    if (this.el.stampScopeSelectedWrap) {
+      this.el.stampScopeSelectedWrap.hidden = selectedCount === 0;
+    }
+    if (this.el.stampScopeSelectedLabel) {
+      this.el.stampScopeSelectedLabel.textContent = `Apenas nas ${selectedCount} páginas selecionadas`;
+    }
+    this.el.stampModal.hidden = false;
+  }
+
+  /**
+   * Fecha o Modal de Carimbo Administrativo
+   */
+  _closeStampModal() {
+    if (this.el.stampModal) {
+      this.el.stampModal.hidden = true;
+    }
+  }
+
+  /**
+   * Aplica carimbos ou numeração de páginas configurados e faz o download instantâneo (PR-10)
+   */
+  async _applyStampAndDownload() {
+    if (!this.activeDoc) return;
+
+    const presetId = this.el.stampPresetSelect?.value || 'none';
+    const position = this.el.stampPositionSelect?.value || 'top-right';
+    const customText = this.el.stampCustomText?.value?.trim() || '';
+
+    let stampConfig = null;
+    if (presetId === 'custom' && customText) {
+      stampConfig = {
+        text: customText,
+        position,
+        presetId: null,
+        color: { r: 0.15, g: 0.45, b: 0.85 }
+      };
+    } else if (presetId !== 'none' && PRESET_STAMPS[presetId]) {
+      stampConfig = {
+        text: PRESET_STAMPS[presetId].text,
+        position,
+        presetId
+      };
+    }
+
+    const numberingFormat = this.el.numberingFormatSelect?.value || 'none';
+    const numberingPosition = this.el.numberingPositionSelect?.value || 'bottom-center';
+    let numberingConfig = null;
+    if (numberingFormat !== 'none') {
+      numberingConfig = {
+        enabled: true,
+        format: numberingFormat,
+        position: numberingPosition
+      };
+    }
+
+    if (!stampConfig && !numberingConfig) {
+      this.showToast('Selecione ao menos um carimbo ou formato de numeração.');
+      return;
+    }
+
+    const scope = document.querySelector('input[name="stamp-target-scope"]:checked')?.value || 'all';
+    const items = this.pagePlanState.getItems();
+    let targetPageIndices = 'all';
+
+    if (scope === 'selected') {
+      const selectedIndices = [];
+      items.forEach((item, idx) => {
+        if (item.selected) selectedIndices.push(idx);
+      });
+      targetPageIndices = selectedIndices.length > 0 ? selectedIndices : 'all';
+    }
+
+    this._closeStampModal();
+    this.showToast('Aplicando carimbo e gerando documento...');
+
+    try {
+      const exportPlan = this.pagePlanState.getExportPlan();
+      let intermediateBytes;
+
+      const hasMulti = this.pagePlanState.hasMultipleSourceDocs();
+      if (hasMulti) {
+        const merged = await this._exportMultiDocumentPdf({
+          mode: 'standard',
+          exportPlan,
+          signal: null,
+          onProgress: null
+        });
+        intermediateBytes = merged.bytes;
+      } else {
+        const structural = await exportStructuralPdf(this.activeDoc.originalBytes, exportPlan, {
+          useObjectStreams: true,
+          allowFidelityLimitations: true,
+          fidelityReport: this.activeDoc.fidelityReport
+        });
+        intermediateBytes = structural.bytes;
+      }
+
+      const PDFLib = await getPdfLib();
+      const workingDoc = await PDFLib.PDFDocument.load(intermediateBytes, { ignoreEncryption: true });
+
+      await applyStampAndNumberingToPdf(workingDoc, {
+        stamp: stampConfig,
+        numbering: numberingConfig,
+        targetPageIndices
+      });
+
+      const finalSavedBytes = await workingDoc.save({ useObjectStreams: true, addDefaultPage: false });
+      const baseName = this.activeDoc.name.replace(/\.pdf$/i, '');
+      const outFilename = `${baseName}_assinado.pdf`;
+
+      triggerFileDownload(new Uint8Array(finalSavedBytes), outFilename, 'application/pdf');
+      this.showToast(`Documento com carimbo gerado: ${outFilename}`);
+    } catch (err) {
+      console.error('Erro ao aplicar carimbo:', err);
+      this.showToast(`Erro ao aplicar carimbo: ${err?.message || 'Falha inesperada'}`);
+    }
   }
 
   /**

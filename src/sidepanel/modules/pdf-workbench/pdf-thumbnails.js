@@ -95,6 +95,16 @@ export class PdfThumbnailScheduler {
     }
 
     /**
+     * Invalida o cache de páginas renderizadas mantendo os documentos ativos
+     * Chamado quando o DOM da grade é reconstruído (ex: Restaurar documento)
+     */
+    invalidateRenderedPages() {
+      this.cancelAll();
+      this.renderedPages.clear();
+      this._setupObserver();
+    }
+
+    /**
      * Registra um cartão de página recém-criado para renderização progressiva
      * @param {HTMLElement} cardEl Elemento DOM do cartão
      * @param {HTMLCanvasElement} canvasEl Elemento Canvas da miniatura
@@ -119,7 +129,16 @@ export class PdfThumbnailScheduler {
           this.observer.observe(cardEl);
         }
 
-        if (this.renderedPages.has(pageId) || this.activeRenders.has(pageId)) {
+        // Se a página já foi renderizada anteriormente e o canvas está desenhado, reutiliza
+        if (this.renderedPages.has(pageId) && canvasEl && canvasEl.width > 1 && canvasEl.height > 1) {
+          if (cardEl) {
+            cardEl.classList.remove('thumb-loading');
+            cardEl.classList.add('thumb-ready');
+          }
+          return;
+        }
+
+        if (this.activeRenders.has(pageId)) {
           return;
         }
 
