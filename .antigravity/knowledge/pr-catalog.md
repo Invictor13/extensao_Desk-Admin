@@ -119,20 +119,22 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   3. *Lupa de Preview com Overflow:* Modal de Quick Preview clampado gerando barras de rolagem horizontais e verticais e cortando o texto nas bordas.
   4. *Rodapé de Exportação Desproporcional:* Empilhamento vertical consumindo ~33% da tela com seletor, estimativa e botão gigante.
 - **Solução Implementada:**
-  1. **Cabeçalho Unificado em 1 Linha:**
+  1. **Cabeçalho Unificado e Rigorosamente Centralizado (Grid 1fr auto 1fr):**
      - Ocultação da barra superior escura `DESK-ADMIN` em modo aba cheia (`body.is-tab-mode .workbench-header { display: none !important; }`);
      - Ocultação da barra de retorno standalone quando um documento está em estado *ready*;
-     - Integração do botão `[← Mesa]` (`.btn-return-desk-compact`) diretamente na linha do título do documento com divisor vertical;
-     - Remoção completa de textos redundantes ("miniatura pronta"), preservando apenas o resumo essencial (`511.55 KB • 5 pág.`);
+     - Botão `[← Mesa]` (`.btn-return-desk-compact`) alinhado à esquerda;
+     - Título do documento e metadados (`511.55 KB • 5 pág.`) posicionados no centro matemático da tela (`justify-self: center; text-align: center;`);
+     - Ações de documento (`Restaurar` e `Fechar`) alinhadas à direita;
+     - Remoção completa de textos redundantes ("miniatura pronta");
      - Redução da altura total de cabeçalhos de ~220px para ~46px (recuperando mais de 160px verticais úteis).
   2. **Miniaturas e Cards com Proporção Natural de Papel:**
      - Palco de miniatura com altura proporcional (280px a 340px) e `object-fit: contain` garantindo exibição de 100% da folha A4 e diplomas horizontais sem corte de bordas ou rodapés.
   3. **Lupa de Quick Preview 100% Fit-to-Screen sem Scrollbars:**
      - Modal de 90vw x 86vh com medição exata do container DOM e cálculo dinâmico de escala `fitScale = Math.min(scaleW, scaleH)`;
      - Canvas contido com `max-width: 100%`, `max-height: 100%` e `overflow: hidden`, eliminando qualquer barra de rolagem e corte lateral.
-  4. **Novo Rodapé em 2 Colunas e 2 Linhas (Layout Proposto por Victor):**
-     - Coluna 1 (Esquerda): Linha 1: `Compactação: Tipo ▾` (select limpo apenas com o nome do tipo, sem poluir com estimativas redundantes) | Linha 2: `[ Compactar e Exportar PDF ]`.
-     - Coluna 2 (Direita): Linha 1: Descrição técnica do tipo selecionado | Linha 2: Card com borda contendo a estimativa dinâmica (`Estimativa do Arquivo: ~323.55 KB (-37%)`).
+  4. **Novo Rodapé em 2 Colunas e 2 Linhas Centralizadas (Layout Proposto por Victor):**
+     - Coluna 1 (Esquerda): Linha 1: `Compactação: Tipo ▾` perfeitamente centralizado com largura proporcional (sem vazios laterais ociosos) | Linha 2: `[ Compactar e Exportar PDF ]` centralizado.
+     - Coluna 2 (Direita): Linha 1: Descrição técnica centralizada sobre o card | Linha 2: Card com borda exibindo comparativo duplo em tempo real (`Tamanho Original: 511.55 KB` e `Estimativa do Arquivo: ~117.66 KB (-77%)`).
      - Redução da altura do dock para ~75px, perfeitamente simétrico, compacto e denso.
 - **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/pdf-workbench/pdf-controller.js`, `.antigravity/memory/open-findings-and-drift.md`, `.antigravity/memory/active-context.md`, `.antigravity/knowledge/pr-catalog.md`.
 - **Resultados Verificados:** Zero erros no runtime do Manifest V3, eliminação do desperdício de 66% da tela em cabeçalho/rodapé, ganho massivo de área útil para a visualização dos documentos, conformidade 100% com o layout projetado por Victor e fidelidade total na visualização de lupa.

@@ -109,6 +109,7 @@ export class PdfWorkbenchController {
       // Rodapé de Compactação e Exportação
       compressionModeSelect: document.getElementById('pdf-compression-mode'),
       sizeEstimatePill: document.getElementById('pdf-size-estimate-pill'),
+      estimateOrigSize: document.getElementById('pdf-estimate-orig-size'),
       estimateText: document.getElementById('pdf-estimate-text'),
       presetHint: document.getElementById('pdf-preset-hint'),
       btnExportPdf: document.getElementById('btn-pdf-export'),
@@ -823,6 +824,10 @@ export class PdfWorkbenchController {
       totalOriginalPages,
       mode
     );
+
+    if (this.el.estimateOrigSize) {
+      this.el.estimateOrigSize.textContent = formatBytes(totalBytes);
+    }
 
     if (this.el.estimateText) {
       if (mode === 'none') {

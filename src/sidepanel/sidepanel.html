@@ -187,13 +187,14 @@
 
         <!-- ESTADO 4: MESA DE PÁGINAS ATIVA (READY - REDESENHO LIMPO PR 9.1) -->
         <div id="pdf-ready-state" class="pdf-workbench-ready" hidden>
-          <!-- Barra Superior Unificada do Documento (PR 9.4) -->
+          <!-- Barra Superior Unificada do Documento (PR 9.4 - Centralizada) -->
           <div class="doc-header-bar">
             <div class="doc-header-left">
               <button type="button" class="btn-return-desk btn-return-desk-compact" data-action="back-to-desk" title="Voltar à Mesa de Trabalho">
                 <span class="arrow-back">←</span> Mesa
               </button>
-              <div class="header-divider-v"></div>
+            </div>
+            <div class="doc-header-center">
               <div class="doc-meta-info">
                 <div class="doc-title-row">
                   <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
@@ -254,10 +255,10 @@
           <!-- Grade de Miniaturas (Responsiva: 2 colunas em 320px, 4-6 colunas em Tela Cheia) -->
           <div id="pdf-pages-grid" class="pdf-pages-grid" aria-label="Grade de páginas do PDF"></div>
 
-          <!-- Dock Inferior de Compactação e Exportação (Redesenho 2 Colunas PR 9.4 - Layout Proposto por Victor) -->
+          <!-- Dock Inferior de Compactação e Exportação (Redesenho 2 Colunas PR 9.4 - Centralizado & Comparativo) -->
           <div class="pdf-export-dock">
             <div class="dock-grid-layout">
-              <!-- Coluna 1 (Esquerda): Tipo de Compactação + Botão Principal -->
+              <!-- Coluna 1 (Esquerda): Tipo de Compactação Centralizado + Botão Principal -->
               <div class="dock-col-left">
                 <div class="dock-field-row">
                   <label for="pdf-compression-mode" class="dock-label">Compactação:</label>
@@ -274,14 +275,21 @@
                 </button>
               </div>
 
-              <!-- Coluna 2 (Direita): Descrição + Card com Borda da Estimativa -->
+              <!-- Coluna 2 (Direita): Descrição Centralizada + Card com Borda (Tamanho Original e Estimativa) -->
               <div class="dock-col-right">
                 <div class="dock-hint-wrap">
                   <p id="pdf-preset-hint" class="dock-desc-text">Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).</p>
                 </div>
-                <div id="pdf-size-estimate-pill" class="dock-estimate-card" title="Estimativa dinâmica calculada sobre o arquivo importado">
-                  <span class="estimate-card-label">Estimativa do Arquivo:</span>
-                  <span id="pdf-estimate-text" class="estimate-card-val">Calculando...</span>
+                <div id="pdf-size-estimate-pill" class="dock-estimate-card" title="Comparativo entre o tamanho original e a estimativa calculada sobre o arquivo importado">
+                  <div class="estimate-stat-item">
+                    <span class="estimate-card-label">Tamanho Original:</span>
+                    <span id="pdf-estimate-orig-size" class="estimate-card-orig-val">0 KB</span>
+                  </div>
+                  <div class="estimate-card-divider"></div>
+                  <div class="estimate-stat-item">
+                    <span class="estimate-card-label">Estimativa do Arquivo:</span>
+                    <span id="pdf-estimate-text" class="estimate-card-val">Calculando...</span>
+                  </div>
                 </div>
               </div>
             </div>
