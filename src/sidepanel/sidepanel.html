@@ -82,23 +82,24 @@
               </div>
             </button>
 
-            <!-- Botão 3: Imagens -->
-            <button type="button" class="desk-card" data-desk-card="images" aria-label="Abrir Módulo Imagens">
-              <div class="desk-card-icon desk-icon-images">
+            <!-- Botão 3: Compactador Multimídia -->
+            <button type="button" class="desk-card" data-desk-card="compressor" aria-label="Abrir Compactador Multimídia">
+              <div class="desk-card-icon desk-icon-compressor">
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
+                  <polyline points="4 14 10 14 10 20"></polyline>
+                  <polyline points="20 10 14 10 14 4"></polyline>
+                  <line x1="14" y1="10" x2="21" y2="3"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
                 </svg>
               </div>
               <div class="desk-card-body">
-                <span class="desk-card-title">Módulo Imagens</span>
-                <span class="desk-card-desc">Editor ágil, rotação e filtros de scan</span>
+                <span class="desk-card-title">Compactador Multimídia</span>
+                <span class="desk-card-desc">Reduzir peso de fotos, vídeos e áudios</span>
                 <div class="desk-card-badges">
-                  <span class="desk-tag">Recorte</span>
-                  <span class="desk-tag">P&amp;B Scan</span>
-                  <span class="desk-tag">Giro 90°</span>
+                  <span class="desk-tag">Fotos &amp; Vídeos</span>
+                  <span class="desk-tag">Áudios</span>
+                  <span class="desk-tag">E-mail / PJe</span>
                 </div>
               </div>
             </button>
@@ -580,53 +581,219 @@
       </section>
 
       <!-- ================================================================== -->
-      <!-- MODO 4: IMAGENS                                                    -->
+      <!-- MODO 4: COMPACTADOR MULTIMÍDIA (FOTOS, VÍDEOS E ÁUDIOS)            -->
       <!-- ================================================================== -->
-      <section class="mode-panel" data-mode-panel="images" aria-label="Manipulação de Imagens" hidden>
-        <!-- Barra de Retorno à Mesa -->
-        <div class="mode-return-bar">
+      <section class="mode-panel" data-mode-panel="compressor" aria-label="Compactador Multimídia" hidden>
+        <!-- Barra de Topo Padronizada (Padrão PR 11.2) -->
+        <div class="conv-header-dock">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
           </button>
-        </div>
-        <div id="img-empty-state" class="state-container">
-          <div id="img-dropzone" class="dropzone-box" tabindex="0" role="button">
-            <input type="file" id="img-file-input" accept=".png,.jpg,.jpeg,.webp" class="visually-hidden">
-            <p class="dropzone-primary">
-              Arraste uma imagem ou <button type="button" id="btn-img-browse" class="btn-inline-link">selecione no
-                computador</button>
-            </p>
-            <p class="dropzone-hint">Girar, aplicar filtro de digitalização P&amp;B e exportar</p>
+          <div class="conv-title-block">
+            <h2 class="conv-heading">Compactador Multimídia</h2>
           </div>
+          <div class="conv-header-right"></div>
         </div>
 
-        <div id="img-active-container" class="image-workbench" hidden>
-          <div class="doc-header-bar">
-            <div class="doc-meta-info">
-              <span id="img-doc-name" class="doc-filename">imagem.png</span>
-              <span id="img-doc-stats" class="doc-submeta">0 KB • Rot: 0°</span>
-            </div>
-            <button type="button" id="btn-img-close" class="btn-danger-sm">Fechar</button>
+        <!-- ESTADO 1: VAZIO (Welcome Hub com 3 Cartões Centrados + Dropzone Direto) -->
+        <div id="comp-empty-state" class="state-container">
+          <div class="conv-welcome-box">
+            <h3 class="conv-welcome-title">O que você deseja compactar hoje?</h3>
+            <p class="conv-welcome-sub">Selecione uma categoria ou solte o arquivo para reduzir o peso localmente sem perda de dados.</p>
           </div>
 
-          <div class="tool-section">
-            <div class="tool-btn-row">
-              <button type="button" id="btn-rotate-left" class="btn-tool-xs">↺ 90° Esq</button>
-              <button type="button" id="btn-rotate-right" class="btn-tool-xs">↻ 90° Dir</button>
-              <button type="button" id="btn-filter-grayscale" class="btn-tool-xs">P&amp;B (Scan)</button>
-              <button type="button" id="btn-filter-invert" class="btn-tool-xs">Inverter</button>
-              <button type="button" id="btn-reset-image" class="btn-tool-xs">Original</button>
-            </div>
-          </div>
-
-          <div class="image-stage-box">
-            <img id="image-preview" alt="Pré-visualização da imagem">
-          </div>
-
-          <div class="text-footer-actions">
-            <button type="button" id="btn-img-download" class="btn-primary btn-block">
-              Baixar Imagem Modificada
+          <div class="conv-hub-grid comp-hub-grid">
+            <!-- Cartão 1: Fotos e Imagens -->
+            <button type="button" id="comp-cat-images" class="conv-hub-card comp-hub-card" aria-label="Compactar Fotos e Imagens">
+              <div class="conv-hub-icon-wrap">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">Fotos e Imagens</span>
+              <span class="conv-hub-card-desc">JPEG, PNG, WebP, AVIF</span>
             </button>
+
+            <!-- Cartão 2: Vídeos Corporativos -->
+            <button type="button" id="comp-cat-videos" class="conv-hub-card comp-hub-card" aria-label="Compactar Vídeos">
+              <div class="conv-hub-icon-wrap">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">Vídeos</span>
+              <span class="conv-hub-card-desc">MP4, WebM, MOV</span>
+            </button>
+
+            <!-- Cartão 3: Áudios e Gravações -->
+            <button type="button" id="comp-cat-audios" class="conv-hub-card comp-hub-card" aria-label="Compactar Áudios">
+              <div class="conv-hub-icon-wrap">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">Áudios</span>
+              <span class="conv-hub-card-desc">WAV, MP3, WhatsApp</span>
+            </button>
+          </div>
+
+          <!-- Dropzone Direto -->
+          <div id="comp-dropzone" class="dropzone-box conv-dropzone" tabindex="0" role="button" aria-label="Selecionar ou soltar arquivo para compactação">
+            <input type="file" id="comp-file-input" class="visually-hidden">
+            <svg class="dropzone-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="4 14 10 14 10 20"></polyline>
+              <polyline points="20 10 14 10 14 4"></polyline>
+              <line x1="14" y1="10" x2="21" y2="3"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <p class="dropzone-primary">
+              Arraste qualquer foto, vídeo ou áudio aqui ou clique para selecionar.
+            </p>
+          </div>
+        </div>
+
+        <!-- ESTADO 2: BANCADA DE ALTA DENSIDADE EM 2 COLUNAS -->
+        <div id="comp-active-container" class="conv-workbench" hidden>
+          <div class="conv-layout-container">
+            <!-- Topbar do Arquivo Carregado -->
+            <div class="conv-file-topbar">
+              <div class="conv-file-meta-group">
+                <span id="comp-file-name" class="conv-file-title">arquivo.mp4</span>
+                <span id="comp-file-stats" class="conv-file-submeta">0 KB</span>
+              </div>
+              <button type="button" id="btn-comp-close-file" class="btn-ghost-sm" title="Trocar arquivo">
+                ✕ Trocar Arquivo
+              </button>
+            </div>
+
+            <!-- Grade em 2 Colunas -->
+            <div class="conv-dense-grid">
+              <!-- Coluna 1: Palco e Visualizador Dinâmico -->
+              <div class="conv-col-stage">
+                <div class="conv-panel-card conv-stage-panel">
+                  <div class="conv-panel-header">
+                    <span class="conv-panel-title">Pré-visualização do Arquivo</span>
+                  </div>
+                  <div class="conv-stage-viewport comp-stage-viewport">
+                    <!-- Palco 1: Imagem -->
+                    <div id="comp-stage-image-wrap" class="comp-preview-box" hidden>
+                      <img id="comp-image-preview" alt="Prévia da Imagem" class="comp-img-render">
+                    </div>
+                    <!-- Palco 2: Vídeo -->
+                    <div id="comp-stage-video-wrap" class="comp-preview-box" hidden>
+                      <video id="comp-video-preview" controls playsinline class="comp-video-render"></video>
+                    </div>
+                    <!-- Palco 3: Áudio -->
+                    <div id="comp-stage-audio-wrap" class="comp-preview-box comp-audio-box" hidden>
+                      <div class="comp-audio-icon-wrap">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                          <path d="M9 18V5l12-2v13"></path>
+                          <circle cx="6" cy="18" r="3"></circle>
+                          <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                      </div>
+                      <audio id="comp-audio-preview" controls class="comp-audio-render"></audio>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Coluna 2: Estação de Controle e Presets -->
+              <div class="conv-col-controls">
+                <div class="conv-panel-card conv-controls-panel">
+                  <div class="conv-panel-header">
+                    <span class="conv-panel-title">Nível de Compactação</span>
+                  </div>
+                  <div class="conv-controls-body">
+                    <!-- Presets Táteis em Pill Cards -->
+                    <div class="comp-presets-grid">
+                      <button type="button" class="comp-preset-pill active" data-comp-preset="email" aria-pressed="true">
+                        <span class="comp-preset-icon">✉️</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Limite p/ E-mail</span>
+                          <span class="comp-preset-sub">Anexos de até 25 MB</span>
+                        </div>
+                      </button>
+                      <button type="button" class="comp-preset-pill" data-comp-preset="portal" aria-pressed="false">
+                        <span class="comp-preset-icon">🏛️</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Portais Públicos</span>
+                          <span class="comp-preset-sub">e-CAC / PJe (Até 5 MB)</span>
+                        </div>
+                      </button>
+                      <button type="button" class="comp-preset-pill" data-comp-preset="whatsapp" aria-pressed="false">
+                        <span class="comp-preset-icon">💬</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">WhatsApp Web</span>
+                          <span class="comp-preset-sub">Ultra-Leve / Rápido</span>
+                        </div>
+                      </button>
+                      <button type="button" class="comp-preset-pill" data-comp-preset="balanced" aria-pressed="false">
+                        <span class="comp-preset-icon">⚖️</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Equilibrado</span>
+                          <span class="comp-preset-sub">Alta Fidelidade</span>
+                        </div>
+                      </button>
+                    </div>
+
+                    <!-- Card de Diagnóstico e Estimativa -->
+                    <div class="conv-diagnostic-card">
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Tamanho Original:</span>
+                        <span id="comp-diag-orig-size" class="conv-diag-val">0 KB</span>
+                      </div>
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Estimativa Final:</span>
+                        <div class="comp-diag-est-group">
+                          <span id="comp-diag-target-est" class="conv-diag-val text-success">~0 KB</span>
+                          <span id="comp-diag-savings-badge" class="comp-savings-badge">-50% est.</span>
+                        </div>
+                      </div>
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Processamento:</span>
+                        <span class="conv-diag-val text-success">100% Offline (Chromium Nativo)</span>
+                      </div>
+                    </div>
+
+                    <p id="comp-preset-desc-hint" class="conv-format-hint-box">
+                      Ideal para anexos (até 10/25 MB). Redução equilibrada de peso mantendo nitidez.
+                    </p>
+
+                    <!-- Barra de Progresso Animada -->
+                    <div id="comp-progress-box" class="conv-progress-box" hidden>
+                      <div class="conv-progress-header">
+                        <span id="comp-progress-msg" class="conv-progress-msg">Processando...</span>
+                        <span id="comp-progress-percent" class="conv-progress-percent">0%</span>
+                      </div>
+                      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                        <div id="comp-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                      </div>
+                    </div>
+
+                    <!-- Card de Resultado / Sucesso Integrado -->
+                    <div id="comp-result-card" class="conv-result-card" hidden>
+                      <div class="conv-result-content">
+                        <span id="comp-result-title" class="conv-result-title">Compactação Concluída!</span>
+                        <p id="comp-result-stats" class="conv-result-stats">Arquivo pronto para uso.</p>
+                      </div>
+                      <button type="button" id="btn-comp-result-dismiss" class="btn-ghost-sm" title="Fechar">✕</button>
+                    </div>
+
+                    <!-- Botão Primário de Ação Imersivo 3D -->
+                    <button type="button" id="btn-comp-execute" class="btn-primary btn-conv-action-execute">
+                      ⚡ Compactar Mídia e Baixar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

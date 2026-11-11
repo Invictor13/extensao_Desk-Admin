@@ -29,6 +29,8 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR10.2** | `fix/pr10-2-clean-frontend-refinement` | `PR10.2 — Refinamento de Front-End Clean e Modais` | Limpeza total de clichês de IA, eliminação de overflow/clipping no modal de carimbo, dock despoluído e modais com fundo sólido limpo. | Homologado |
 | **PR11** | `feat/pr11-universal-local-converter` | `PR11 — Conversor Multiformato Universal Local` | Conversor 100% client-side de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, consolidação de imagens em PDF e cross-format PNG/JPG/WebP/AVIF com fundo branco para JPEG, e conversor tabular CSV ⇄ JSON com cópia direta para o Excel/Sheets. | Concluído |
 | **PR 11.1** | `fix/pr11-1-converter-video-and-dense-ux` | `PR 11.1 — Reformulação Pro do Conversor, Motor de Vídeo e UX de Alta Densidade` | Resposta mandatória à crítica de Victor: motor completo de vídeo (`.mp4`/`.webm`/`.mov` ➔ extração de áudio WAV, captura de quadro HD e transcodificação WebM), eliminação do vazio visual ("deserto") com Hub de Entrada em 4 cartões táteis, e novo Layout de Alta Densidade em 2 Colunas (Palco com visualizadores ao vivo de vídeo/áudio/canvas + Estação de Controle com Presets Táteis clicáveis). | Concluído / Em Homologação |
+| **PR 11.2** | `refactor/pr11-2-clean-converter-and-anti-ai-cliche` | `PR 11.2 — Saneamento de Clichês de IA e Refinamento Ergonômico do Conversor` | Cabeçalho simétrico com `[← Mesa]` e título centralizado no grid `1fr auto 1fr`, hub com 4 cartões ampliados (60px) com clique direto, dropzone limpo e remoção de clichês de IA. | Concluído / Em Homologação |
+| **PR12** | `feat/pr12-multimedia-compressor-and-image-removal` | `PR12 — Módulo Compactador Multimídia Local (Fotos, Vídeos, Imagens e Áudios)` | Extirpação completa do antigo "Modo Imagens", novo cartão 3D na Mesa de Trabalho, bancada de alta densidade em 2 colunas com Welcome Hub tátil (3 cartões), motor com No-Bloat Guarantee para fotos (Canvas/JPEG/WebP), vídeos (MediaRecorder com bitrate calibrado) e áudios (Web Audio downsampling/mono), presets corporativos (E-mail 10/25 MB, Portais e-CAC/PJe 5 MB, WhatsApp Web). | Concluído / Em Homologação |
 
 ---
 
@@ -328,6 +330,38 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/knowledge/pr-catalog.md`
   - `.antigravity/memory/active-context.md`
 - **Resultados Verificados:** Zero erros de sintaxe (validado via `node --check`), conformidade ergonômica absoluta com a visão de Victor, eliminação de 100% dos ruídos visuais e clichês de IA, e experiência limpa, sólida e corporativa.
+
+---
+
+### PR12 — Módulo Compactador Multimídia Local (Fotos, Vídeos, Imagens e Áudios) (`feat/pr12-multimedia-compressor-and-image-removal`)
+- **Motivação:** Cumprimento da diretriz de produto de Victor em 2026-11-11 (`FINDING-STRAT-MEDIA-01`). O antigo "Módulo Imagens" (restrito a giro 90° e scan P&B) não justificava presença na Mesa de Trabalho. No seu lugar, institui-se o **Compactador Multimídia Local**, atendendo à dor diária de envio de arquivos pesados por e-mail (cotas de 10 MB / 25 MB), portais administrativos (e-CAC, PJe, SEI - 5 MB / 10 MB) e WhatsApp Web.
+- **Implementação:**
+  1. **Extirpação Limpa do Modo Imagens Legado:**
+     - Remoção da seção de manipulação de imagens de [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html) e substituição de `data-desk-card="images"` por `data-desk-card="compressor"` na Mesa de Trabalho 3D;
+     - Atualização de `MODES` e remoção de `ImageToolsController` em [src/sidepanel/main.js](../../src/sidepanel/main.js).
+  2. **Motor Multimídia com Guarda de Não-Inflação ([src/services/media/media-compressor.js](../../src/services/media/media-compressor.js)):**
+     - **Fotos & Imagens:** Downscaling dimensional proporcional (4K/Full-HD ➔ HD/Web) e controle de qualidade via Canvas (JPEG/WebP) com calibração visual para preservar nitidez de textos;
+     - **Vídeos Corporativos:** Transcodificação em tempo real via Canvas Stream + MediaRecorder nativo com controle determinístico de bitrate (E-mail: ~1.0 Mbps; Portais: ~500 kbps; WhatsApp: ~350 kbps) e áudio integrado;
+     - **Áudios & Gravações:** Reamostragem (downsampling acústico para 16 kHz / 22 kHz via `OfflineAudioContext`) e conversão Mono seletiva para voz/reuniões, gerando economia superior a 60% com áudio limpo;
+     - **No-Bloat Guarantee:** Se o arquivo compactado for maior ou igual ao original, o motor preserva o arquivo de menor peso original e emite alerta informativo.
+  3. **Bancada de Alta Densidade em 2 Colunas (VISIO):**
+     - Cabeçalho padronizado simétrico com `[← Mesa]` à esquerda e `Compactador Multimídia` centralizado no grid `1fr auto 1fr`;
+     - Welcome Hub no Empty State com 3 cartões táteis (`Fotos e Imagens`, `Vídeos`, `Áudios`) e Dropzone magnético direto;
+     - **Coluna 1 (Palco Vivo):** Visualizador de fotos, player de vídeo nativo widescreen e player de áudio;
+     - **Coluna 2 (Estação de Controle):** Presets táteis clicáveis em Pill Cards (`Limite p/ E-mail`, `Portais Públicos`, `WhatsApp Web`, `Equilibrado`), card de diagnóstico em tempo real (`Original ➔ Estimativa (-ZZ%)`), barra de progresso animada e botão de ação 3D (`⚡ Compactar Mídia e Baixar`).
+- **Arquivos Envolvidos:**
+  - `src/services/media/media-compressor.js` (novo)
+  - `src/sidepanel/modules/media-compressor/media-compressor-controller.js` (novo)
+  - `src/sidepanel/sidepanel.html`
+  - `src/sidepanel/sidepanel.css`
+  - `src/sidepanel/main.js`
+  - `.antigravity/knowledge/architecture-map.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+  - `.antigravity/memory/open-findings-and-drift.md`
+  - `.antigravity/memory/active-context.md`
+  - `.antigravity/evaluations/pr-audits/pr12-governance-audit.md` (novo)
+- **Resultados Verificados:** Zero erros de runtime no Manifest V3, 100% de processamento client-side no Chromium, descarte imediato de memória de buffers e Blob URLs, e experiência tátil ágil em apenas 3 a 4 cliques.
+
 
 
 

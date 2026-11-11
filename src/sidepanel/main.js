@@ -12,9 +12,9 @@
 import { PdfWorkbenchController } from './modules/pdf-workbench/pdf-controller.js';
 import { ConverterController } from './modules/converter/converter-controller.js';
 import { TextLgpdController } from './modules/text-lgpd/text-controller.js';
-import { ImageToolsController } from './modules/images/image-controller.js';
+import { MediaCompressorController } from './modules/media-compressor/media-compressor-controller.js';
 
-const MODES = ['desk', 'pdf', 'converter', 'text', 'images'];
+const MODES = ['desk', 'pdf', 'converter', 'compressor', 'text'];
 
 class DeskAdminOrchestrator {
   constructor() {
@@ -46,7 +46,7 @@ class DeskAdminOrchestrator {
       onRequestModeSwitch: (mode) => this.switchMode(mode)
     });
 
-    this.imageController = new ImageToolsController({
+    this.compressorController = new MediaCompressorController({
       showToast: showToastBound
     });
   }
@@ -113,7 +113,7 @@ class DeskAdminOrchestrator {
 
   /**
    * Alterna de forma imediata e previsível entre a Mesa e os modos da bancada
-   * @param {'desk'|'pdf'|'converter'|'text'|'images'} mode
+   * @param {'desk'|'pdf'|'converter'|'compressor'|'text'} mode
    */
   switchMode(mode) {
     if (!MODES.includes(mode)) return;
