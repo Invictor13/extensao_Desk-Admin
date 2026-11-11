@@ -17,49 +17,107 @@ import {
   PdfFidelityError
 } from './pdf-engine.js';
 import { releaseCanvasMemory } from '../../utils/file-handlers.js';
+import { formatBytes } from '../../utils/formatters.js';
 
 export const COMPRESSION_PRESETS = {
-  standard: {
-    rasterize: false,
-    useObjectStreams: true,
-    label: '💎 Máxima Qualidade (Estrutural / Vetorial)',
-    hint: 'Preserva texto pesquisável e gráficos vetoriais intactos via Object Streams.'
-  },
-  ecac: {
+  max: {
+    id: 'max',
+    name: 'Compactação Máxima',
+    label: 'Compactação Máxima',
     rasterize: true,
-    targetDpi: 144,
-    jpegQuality: 0.72,
-    label: '🏛️ e-CAC & SEI (Meta < 5 MB / 10 MB)',
-    hint: 'Calibrado para sistemas federais e estaduais (Receita Federal, SEI, compras públicas).'
+    targetDpi: 96,
+    jpegQuality: 0.50,
+    ratioEstimate: 0.20,
+    targetBytesPerPage: 30 * 1024,
+    hint: 'Redução extrema para o menor peso possível (96 DPI).'
   },
-  pje: {
+  high: {
+    id: 'high',
+    name: 'Compactação Alta',
+    label: 'Compactação Alta',
     rasterize: true,
     targetDpi: 120,
     jpegQuality: 0.65,
-    label: '⚖️ PJe & Tribunais (Meta < 3 MB)',
-    hint: 'Calibrado para peticionamento eletrônico em tribunais (PJe, ESAJ, Projudi, TRTs, STJ).'
+    ratioEstimate: 0.35,
+    targetBytesPerPage: 55 * 1024,
+    hint: 'Alta redução mantendo boa legibilidade para anexos (120 DPI).'
   },
-  whatsapp: {
-    rasterize: true,
-    targetDpi: 100,
-    jpegQuality: 0.55,
-    label: '💬 WhatsApp & E-mail (Meta < 2 MB)',
-    hint: 'Ultra compacto para envio rápido em mensagens corporativas e e-mails com anexos leves.'
-  },
-  high: {
+  medium: {
+    id: 'medium',
+    name: 'Compactação Média',
+    label: 'Compactação Média',
     rasterize: true,
     targetDpi: 144,
-    jpegQuality: 0.72,
-    label: '⚡ Alta Compactação Geral (Raster 144 DPI)',
-    hint: 'Rasterização de páginas a 144 DPI com compressão JPEG padrão.'
+    jpegQuality: 0.75,
+    ratioEstimate: 0.55,
+    targetBytesPerPage: 85 * 1024,
+    hint: 'Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).'
+  },
+  low: {
+    id: 'low',
+    name: 'Compactação Baixa',
+    label: 'Compactação Baixa',
+    rasterize: false,
+    useObjectStreams: true,
+    ratioEstimate: 0.80,
+    hint: 'Otimização estrutural leve. Preserva textos e gráficos 100% pesquisáveis.'
   },
   none: {
+    id: 'none',
+    name: 'Sem Compactação',
+    label: 'Sem Compactação',
     rasterize: false,
     useObjectStreams: false,
-    label: 'Apenas Reestruturar (Sem Compactar)',
-    hint: 'Preserva bytes originais o máximo possível, aplicando apenas reorganização estrutural.'
+    ratioEstimate: 1.0,
+    hint: 'Preserva bytes originais, apenas reorganizando páginas.'
   }
 };
+
+/**
+ * Calcula a estimativa real de tamanho com base no tamanho do documento importado
+ * @param {number} originalBytes Total de bytes do documento
+ * @param {number} activePages Quantidade de páginas selecionadas
+ * @param {number} totalOriginalPages Quantidade de páginas originais
+ * @param {string} presetId ID do preset (max, high, medium, low, none)
+ * @returns {{ estimatedBytes: number, reductionPercent: number, formattedEstimate: string, formattedOriginal: string }}
+ */
+export function estimateOutputSize(originalBytes, activePages, totalOriginalPages, presetId) {
+  const preset = COMPRESSION_PRESETS[presetId] || COMPRESSION_PRESETS.medium;
+  const pageRatio = totalOriginalPages > 0 ? activePages / totalOriginalPages : 1;
+  const baseSize = originalBytes * pageRatio;
+
+  if (presetId === 'none') {
+    const est = Math.round(baseSize);
+    return {
+      estimatedBytes: est,
+      reductionPercent: 0,
+      formattedOriginal: formatBytes(originalBytes),
+      formattedEstimate: formatBytes(est)
+    };
+  }
+
+  let estimated;
+  if (preset.rasterize && preset.targetBytesPerPage) {
+    const rasterBase = activePages * preset.targetBytesPerPage;
+    const proportional = baseSize * preset.ratioEstimate;
+    estimated = Math.round(Math.min(rasterBase, proportional * 1.15));
+  } else {
+    estimated = Math.round(baseSize * (preset.ratioEstimate || 0.80));
+  }
+
+  // Garante limite realista
+  estimated = Math.max(2048, Math.min(Math.round(baseSize * 0.98), estimated));
+  const saved = originalBytes - estimated;
+  const reductionPercent =
+    originalBytes > 0 ? Math.max(0, Math.round((saved / originalBytes) * 100)) : 0;
+
+  return {
+    estimatedBytes: estimated,
+    reductionPercent,
+    formattedOriginal: formatBytes(originalBytes),
+    formattedEstimate: formatBytes(estimated)
+  };
+}
 
 /**
  * Cede controle ao loop de eventos da thread principal para manter a UI responsiva
@@ -178,17 +236,17 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
     );
   }
 
-  // Modo 'none' ou 'standard': utiliza exportação estrutural (pdf-lib)
-  if (mode === 'none' || mode === 'standard') {
+  // Modo 'none', 'low' ou 'standard': utiliza exportação estrutural vetorial (pdf-lib)
+  if (mode === 'none' || mode === 'low' || mode === 'standard') {
+    const useStreams = mode === 'low' || mode === 'standard';
     if (typeof onProgress === 'function') {
       onProgress({
         current: 1,
         total: 2,
         percent: 45,
-        message:
-          mode === 'standard'
-            ? 'Otimizando estrutura interna e fluxos de objetos...'
-            : 'Reestruturando páginas selecionadas...'
+        message: useStreams
+          ? 'Otimizando estrutura interna e fluxos de objetos...'
+          : 'Reestruturando páginas selecionadas...'
       });
     }
 
@@ -196,7 +254,7 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
     checkAborted();
 
     const structuralResult = await exportStructuralPdf(originalBytes, pagePlan, {
-      useObjectStreams: mode === 'standard',
+      useObjectStreams: useStreams,
       allowFidelityLimitations: true,
       fidelityReport: report
     });
@@ -229,15 +287,15 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
     };
   }
 
-    // Modos de Rasterização / Presets de Portais e Mensageiros (high, ecac, pje, whatsapp)
-    const isRasterMode = ['high', 'ecac', 'pje', 'whatsapp'].includes(mode);
-    if (!isRasterMode) {
-      throw new Error(`Modo de compactação desconhecido: ${mode}`);
-    }
+  // Modos de Rasterização / Presets (max, high, medium)
+  const isRasterMode = ['max', 'high', 'medium'].includes(mode);
+  if (!isRasterMode) {
+    throw new Error(`Modo de compactação desconhecido: ${mode}`);
+  }
 
-    const currentPreset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.high;
-    const effectiveDpi = options.targetDpi || currentPreset.targetDpi || 144;
-    const effectiveQuality = options.jpegQuality || currentPreset.jpegQuality || 0.72;
+  const currentPreset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.medium;
+  const effectiveDpi = options.targetDpi || currentPreset.targetDpi || 144;
+  const effectiveQuality = options.jpegQuality || currentPreset.jpegQuality || 0.75;
 
     const PDFLib = await getPdfLib();
     const { PDFDocument } = PDFLib;

@@ -10,7 +10,7 @@
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
 - **Última PR Integrada:** **PR08** (`feat/pr08-workbench-desk-navigation-3d` — *CONCLUÍDA / HOMOLOGADA*) — Nova Mesa de Trabalho (Hub Principal 3D tátil com textura dot-grid, cartões ampliados com badges funcionais e retorno global), eliminação da barra de abas e padronização do Design System em todos os modos operacionais.
-- **Entrega Atual:** **PR09** (`feat/pr09-tactile-pdf-workbench` — *EM EXECUÇÃO / ESPECIFICAÇÃO ATIVA*) — Bancada de PDF Tátil com organização visual interativa (reordenação por drag & drop, exclusão/rotação rápida), perfis de compressão calibrados para portais governamentais/ERPs (e-CAC, PJe, SEI) e melhorias visuais e funcionais alinhadas ao mercado.
+- **Entrega Atual:** **PR 9.1** (`fix/pr09-1-pdf-ux-cleanup-presets-fulltab` — *IMPLEMENTADA / AGUARDANDO HOMOLOGAÇÃO*) — Refatoração Ergonômica e Visual Radical da Bancada de PDF: eliminação de ruídos técnicos/textos soltos, barra unificada em 1 linha, cartões limpos estilo papel com hover actions e duplo clique para lupa, padronização de compactação (Máxima, Alta, Média, Baixa, Sem Compactação) com estimativas dinâmicas reais em bytes e suporte nativo a Tela Cheia (abertura em nova aba via `chrome.tabs.create`).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

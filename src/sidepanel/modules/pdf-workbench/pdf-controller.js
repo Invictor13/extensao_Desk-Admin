@@ -14,7 +14,8 @@ import {
 } from '../../../services/pdf/pdf-engine.js';
 import {
   processAndExportPdf,
-  COMPRESSION_PRESETS
+  COMPRESSION_PRESETS,
+  estimateOutputSize
 } from '../../../services/pdf/pdf-compressor.js';
 import { PdfThumbnailScheduler } from './pdf-thumbnails.js';
 import { PdfPagePlanState } from './pdf-actions.js';
@@ -80,6 +81,7 @@ export class PdfWorkbenchController {
 
       // Cabeçalho do Documento Ativo
       docName: document.getElementById('pdf-doc-name'),
+      sigBadge: document.getElementById('pdf-sig-badge'),
       docMetaSummary: document.getElementById('pdf-doc-meta'),
       thumbStatusBadge: document.getElementById('pdf-thumb-status'),
       btnResetChanges: document.getElementById('btn-pdf-reset'),
@@ -105,6 +107,8 @@ export class PdfWorkbenchController {
 
       // Rodapé de Compactação e Exportação 3D
       compressionModeSelect: document.getElementById('pdf-compression-mode'),
+      sizeEstimatePill: document.getElementById('pdf-size-estimate-pill'),
+      estimateText: document.getElementById('pdf-estimate-text'),
       presetHint: document.getElementById('pdf-preset-hint'),
       highCompressionNotice: document.getElementById('pdf-high-compression-notice'),
       fidelityGateBox: document.getElementById('pdf-fidelity-gate-box'),
@@ -424,29 +428,17 @@ export class PdfWorkbenchController {
   }
 
   /**
-   * Renderiza avisos permanentes sobre preservação de original, assinaturas digitais e características detectadas
+   * Atualiza status de integridade e assinaturas digitais de forma sóbria e não intrusiva (PR 9.1)
    */
   _renderWarningsBanner() {
-    if (!this.el.warningsList || !this.activeDoc) return;
-    this.el.warningsList.innerHTML = '';
-
+    if (!this.activeDoc) return;
     const report = this.activeDoc.fidelityReport;
-
-    // Aviso padrão sobre assinaturas digitais e preservação do arquivo original (Requisito 3 da Emenda)
-    const baseNotice = document.createElement('div');
-    baseNotice.className = `fidelity-banner ${report.hasSignatures ? 'banner-warning' : 'banner-neutral'}`;
-    baseNotice.textContent = report.hasSignatures
-      ? 'Assinatura digital detectada: alterações estruturais, rotação, exclusão de páginas ou compactação podem invalidar ou comprometer a validação das assinaturas digitais existentes. O arquivo original é sempre preservado.'
-      : 'O arquivo original permanece intocado. Nota: modificações estruturais ou compactação podem invalidar ou comprometer a validação de assinaturas digitais existentes.';
-    this.el.warningsList.appendChild(baseNotice);
-
-    // Avisos adicionais de AcroForm, XFA, Anotações ou Dimensões Mistas
-    for (const warning of report.warnings || []) {
-      if (warning.id === 'DIGITAL_SIGNATURE') continue; // já exibido acima com destaque
-      const item = document.createElement('div');
-      item.className = 'fidelity-banner banner-info';
-      item.textContent = warning.message;
-      this.el.warningsList.appendChild(item);
+    if (this.el.sigBadge) {
+      this.el.sigBadge.hidden = !report?.hasSignatures;
+    }
+    // Se o elemento legado de warnings existir, limpa para evitar poluição visual
+    if (this.el.warningsList) {
+      this.el.warningsList.innerHTML = '';
     }
   }
 
@@ -482,7 +474,7 @@ export class PdfWorkbenchController {
   }
 
   /**
-   * Constrói o elemento DOM de um cartão de página individual
+   * Constrói o elemento DOM de um cartão de página individual (Redesenho Limpo PR 9.1)
    */
   _createPageCardElement(item, currentPositionIndex) {
     const card = document.createElement('article');
@@ -490,7 +482,7 @@ export class PdfWorkbenchController {
     card.draggable = true;
     card.dataset.pageId = item.id;
 
-    // Topo do Cartão: Checkbox + Numeração + Badge de Origem/Dimensão
+    // Topo do Cartão: Checkbox + Numeração + Tag de Orientação
     const header = document.createElement('div');
     header.className = 'page-card-header';
 
@@ -520,9 +512,8 @@ export class PdfWorkbenchController {
 
     const origBadge = document.createElement('span');
     origBadge.className = 'page-orig-badge';
-    const docLabel = item.docName ? `[${item.docName}] ` : '';
-    origBadge.textContent = `#${item.originalPageNumber}`;
-    origBadge.title = `${docLabel}Página original #${item.originalPageNumber} (${Math.round(item.effectiveWidth || 0)}×${Math.round(item.effectiveHeight || 0)} pt)`;
+    const dimLabel = item.orientation === 'landscape' ? 'Paisagem' : 'Retrato';
+    origBadge.textContent = dimLabel;
 
     const rotBadge = document.createElement('span');
     rotBadge.className = 'page-rot-badge';
@@ -539,6 +530,7 @@ export class PdfWorkbenchController {
     stage.className = 'page-thumb-stage';
     stage.title = 'Clique para selecionar • Duplo-clique para ampliar (Lupa)';
     stage.addEventListener('click', (e) => {
+      if (e.target.closest('.page-card-overlay')) return;
       this.pagePlanState.toggleSelectPage(item.id, undefined, e.shiftKey);
       this._syncGridDomOrderAndState();
     });
@@ -561,38 +553,24 @@ export class PdfWorkbenchController {
     stage.appendChild(canvasWrap);
     stage.appendChild(placeholder);
 
-    // Barra de Controles Rápidos da Página: Mover Esq, Girar -90, Lupa, Girar +90, Mover Dir, Excluir
-    const actionsBar = document.createElement('div');
-    actionsBar.className = 'page-card-actions';
+    // Ações Rápidas Flutuantes no Hover (Girar, Lupa, Excluir)
+    const overlay = document.createElement('div');
+    overlay.className = 'page-card-overlay';
 
-    const btnMovePrev = document.createElement('button');
-    btnMovePrev.type = 'button';
-    btnMovePrev.className = 'btn-page-ctrl btn-move-prev';
-    btnMovePrev.title = 'Mover página para trás';
-    btnMovePrev.textContent = '◀';
-    btnMovePrev.addEventListener('click', (e) => {
+    const btnRot = document.createElement('button');
+    btnRot.type = 'button';
+    btnRot.className = 'btn-card-overlay btn-card-rot';
+    btnRot.title = 'Girar 90° à direita';
+    btnRot.textContent = '↻';
+    btnRot.addEventListener('click', (e) => {
       e.stopPropagation();
-      const currIdx = this.pagePlanState.getItems().findIndex((p) => p.id === item.id);
-      if (currIdx > 0 && this.pagePlanState.reorderPage(currIdx, currIdx - 1)) {
-        this._syncGridDomOrderAndState();
-      }
-    });
-
-    const btnRotLeft = document.createElement('button');
-    btnRotLeft.type = 'button';
-    btnRotLeft.className = 'btn-page-ctrl';
-    btnRotLeft.title = 'Girar 90° para a esquerda';
-    btnRotLeft.textContent = '↺';
-    btnRotLeft.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.pagePlanState.rotatePage(item.id, -90);
+      this.pagePlanState.rotatePage(item.id, 90);
       this._syncGridDomOrderAndState();
     });
 
-    // Botão de Quick Preview / Lupa (PR09)
     const btnPreview = document.createElement('button');
     btnPreview.type = 'button';
-    btnPreview.className = 'btn-page-ctrl btn-page-preview';
+    btnPreview.className = 'btn-card-overlay btn-card-preview';
     btnPreview.title = 'Visualização ampliada da página (Quick Preview / Lupa)';
     btnPreview.textContent = '🔍';
     btnPreview.addEventListener('click', (e) => {
@@ -600,34 +578,9 @@ export class PdfWorkbenchController {
       this._openPagePreview(item);
     });
 
-    const btnRotRight = document.createElement('button');
-    btnRotRight.type = 'button';
-    btnRotRight.className = 'btn-page-ctrl';
-    btnRotRight.title = 'Girar 90° para a direita';
-    btnRotRight.textContent = '↻';
-    btnRotRight.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.pagePlanState.rotatePage(item.id, 90);
-      this._syncGridDomOrderAndState();
-    });
-
-    const btnMoveNext = document.createElement('button');
-    btnMoveNext.type = 'button';
-    btnMoveNext.className = 'btn-page-ctrl btn-move-next';
-    btnMoveNext.title = 'Mover página para frente';
-    btnMoveNext.textContent = '▶';
-    btnMoveNext.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const items = this.pagePlanState.getItems();
-      const currIdx = items.findIndex((p) => p.id === item.id);
-      if (currIdx !== -1 && currIdx < items.length - 1 && this.pagePlanState.reorderPage(currIdx, currIdx + 1)) {
-        this._syncGridDomOrderAndState();
-      }
-    });
-
     const btnDelete = document.createElement('button');
     btnDelete.type = 'button';
-    btnDelete.className = 'btn-page-ctrl btn-page-del';
+    btnDelete.className = 'btn-card-overlay btn-card-del';
     btnDelete.title = 'Excluir esta página';
     btnDelete.textContent = '✕';
     btnDelete.addEventListener('click', (e) => {
@@ -635,18 +588,13 @@ export class PdfWorkbenchController {
       this._handleSingleDelete(item.id);
     });
 
-    actionsBar.appendChild(btnMovePrev);
-    actionsBar.appendChild(btnRotLeft);
-    actionsBar.appendChild(btnPreview);
-    actionsBar.appendChild(btnRotRight);
-    actionsBar.appendChild(btnMoveNext);
-    actionsBar.appendChild(btnDelete);
-    actionsBar.appendChild(btnMoveNext);
-    actionsBar.appendChild(btnDelete);
+    overlay.appendChild(btnRot);
+    overlay.appendChild(btnPreview);
+    overlay.appendChild(btnDelete);
+    stage.appendChild(overlay);
 
     card.appendChild(header);
     card.appendChild(stage);
-    card.appendChild(actionsBar);
 
     // Eventos HTML5 Drag and Drop para reordenação direta
     card.addEventListener('dragstart', (e) => {
@@ -767,13 +715,7 @@ export class PdfWorkbenchController {
         canvasWrap.style.transform = `rotate(${item.rotationDelta || 0}deg)`;
       }
 
-      const btnPrev = card.querySelector('.btn-move-prev');
-      if (btnPrev) btnPrev.disabled = idx === 0;
-
-      const btnNext = card.querySelector('.btn-move-next');
-      if (btnNext) btnNext.disabled = idx === items.length - 1;
-
-      const btnDel = card.querySelector('.btn-page-del');
+      const btnDel = card.querySelector('.btn-card-del');
       if (btnDel) btnDel.disabled = items.length <= 1;
     });
 
@@ -781,7 +723,7 @@ export class PdfWorkbenchController {
     const selectedCount = this.pagePlanState.getSelectedCount();
     if (this.el.selectionCounter) {
       this.el.selectionCounter.textContent =
-        selectedCount > 0 ? `${selectedCount} selecionada(s)` : 'Nenhuma selecionada';
+        selectedCount > 0 ? `${selectedCount} selecionada(s)` : '0 sel.';
     }
 
     const hasSelection = selectedCount > 0;
@@ -796,13 +738,13 @@ export class PdfWorkbenchController {
   }
 
   /**
-   * Atualiza o aviso de Alta Compactação e verifica se o Gate de Fidelidade requer confirmação
+   * Atualiza o aviso de Alta Compactação, estimativas reais de tamanho e Gate de Fidelidade (PR 9.1)
    */
   _updateCompressionAndFidelityUi() {
     if (!this.activeDoc) return;
 
-    const mode = this.el.compressionModeSelect?.value || 'standard';
-    const preset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.standard;
+    const mode = this.el.compressionModeSelect?.value || 'medium';
+    const preset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.medium;
 
     if (this.el.presetHint) {
       this.el.presetHint.textContent = preset.hint;
@@ -810,6 +752,53 @@ export class PdfWorkbenchController {
 
     if (this.el.highCompressionNotice) {
       this.el.highCompressionNotice.hidden = !preset.rasterize;
+    }
+
+    // Calcula estimativa dinâmica real baseada nos bytes dos arquivos importados e páginas ativas
+    let totalBytes = 0;
+    for (const doc of this.documents.values()) {
+      totalBytes += doc.size || doc.originalBytes?.byteLength || 0;
+    }
+    const items = this.pagePlanState.getItems();
+    let totalOriginalPages = 0;
+    for (const doc of this.documents.values()) {
+      totalOriginalPages += doc.fidelityReport?.pageCount || 0;
+    }
+    if (totalOriginalPages === 0) totalOriginalPages = items.length;
+
+    const estimate = estimateOutputSize(
+      totalBytes,
+      items.length,
+      totalOriginalPages,
+      mode
+    );
+
+    if (this.el.estimateText) {
+      if (mode === 'none') {
+        this.el.estimateText.textContent = `${estimate.formattedEstimate} (Original)`;
+      } else if (estimate.reductionPercent > 0) {
+        this.el.estimateText.textContent = `~${estimate.formattedEstimate} (-${estimate.reductionPercent}%)`;
+      } else {
+        this.el.estimateText.textContent = `~${estimate.formattedEstimate}`;
+      }
+    }
+
+    // Atualiza opções do dropdown com valores reais estimados para o documento importado
+    if (this.el.compressionModeSelect) {
+      const select = this.el.compressionModeSelect;
+      for (let i = 0; i < select.options.length; i++) {
+        const opt = select.options[i];
+        const optMode = opt.value;
+        const optPreset = COMPRESSION_PRESETS[optMode];
+        if (optPreset) {
+          const optEst = estimateOutputSize(totalBytes, items.length, totalOriginalPages, optMode);
+          if (optMode === 'none') {
+            opt.textContent = `${optPreset.name} (${optEst.formattedEstimate})`;
+          } else {
+            opt.textContent = `${optPreset.name} (~${optEst.formattedEstimate})`;
+          }
+        }
+      }
     }
 
     const exportPlan = this.pagePlanState.getExportPlan();

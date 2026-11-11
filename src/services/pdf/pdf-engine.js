@@ -471,7 +471,7 @@ export function evaluateExportFidelityGate(fidelity, compressionMode, pagePlan) 
   }
 
     // 2. Modos de Rasterização / Compactação Agressiva: degrada texto selecionável, formulários e anotações interativas
-    const isRasterMode = ['high', 'ecac', 'pje', 'whatsapp'].includes(compressionMode);
+    const isRasterMode = ['max', 'high', 'medium'].includes(compressionMode);
     if (isRasterMode) {
       reasons.push(
       'O perfil selecionado reconstrói páginas como imagens JPEG otimizadas para atingir o limite de peso: textos deixarão de ser selecionáveis/pesquisáveis.'

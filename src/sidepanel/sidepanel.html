@@ -10,9 +10,14 @@
 
 <body>
   <div class="workbench-shell">
-    <!-- Cabeçalho Centralizado e Destacado -->
+    <!-- Cabeçalho Centralizado com Atalho de Tela Cheia -->
     <header class="workbench-header">
-      <h1 class="brand-title">Desk-Admin</h1>
+      <div class="brand-title-wrap">
+        <h1 class="brand-title">Desk-Admin</h1>
+      </div>
+      <button type="button" id="btn-open-fulltab" class="btn-open-fulltab" title="Abrir Desk-Admin em Tela Cheia (Nova Aba do Navegador)">
+        ⛶ Tela Cheia
+      </button>
     </header>
 
     <!-- Notificação Operacional Compacta (Toast) -->
@@ -127,7 +132,7 @@
       <!-- MODO 1: BANCADA DE PDF                                             -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="pdf" aria-label="Bancada de PDF" hidden>
-        <!-- Barra de Retorno à Mesa com Identificação -->
+        <!-- Barra de Retorno à Mesa com Identificação e Expansão de Tela -->
         <div class="mode-return-bar">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
@@ -136,6 +141,9 @@
             <span class="mode-badge-dot dot-pdf"></span>
             <span class="mode-badge-title">Módulo PDF</span>
           </div>
+          <button type="button" id="btn-pdf-expand-fullscreen" class="btn-expand-tab-inline" title="Abrir em Tela Cheia (Nova Aba do Navegador)">
+            ⛶ Tela Cheia
+          </button>
         </div>
 
         <!-- ESTADO 1: VAZIO (Dropzone Compacto) -->
@@ -184,16 +192,19 @@
           </div>
         </div>
 
-        <!-- ESTADO 4: MESA DE PÁGINAS ATIVA (READY) -->
+        <!-- ESTADO 4: MESA DE PÁGINAS ATIVA (READY - REDESENHO LIMPO PR 9.1) -->
         <div id="pdf-ready-state" class="pdf-workbench-ready" hidden>
-          <!-- Barra de Metadados do Documento Ativo -->
+          <!-- Barra de Metadados do Documento Ativo (Sóbria e sem poluição) -->
           <div class="doc-header-bar">
             <div class="doc-meta-info">
-              <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
+              <div class="doc-title-row">
+                <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
+                <span id="pdf-sig-badge" class="badge-sig-alert" hidden title="Assinatura digital detectada no arquivo original">🔒 Assinado</span>
+              </div>
               <div class="doc-submeta">
                 <span id="pdf-doc-meta">0 KB • 0 pág.</span>
                 <span class="meta-sep">•</span>
-                <span id="pdf-thumb-status" class="thumb-status-badge">Miniaturas</span>
+                <span id="pdf-thumb-status" class="thumb-status-badge">Pronto</span>
               </div>
             </div>
             <div class="doc-header-actions">
@@ -207,94 +218,82 @@
             </div>
           </div>
 
-          <!-- Avisos de Assinatura Digital e Fidelidade Documental -->
-          <div id="pdf-warnings-container" class="warnings-stack"></div>
-
-          <!-- Barra de Seleção Múltipla e Ações em Lote -->
-          <div class="batch-toolbar">
-            <div class="batch-row">
-              <span id="pdf-selection-count" class="selection-label">Nenhuma selecionada</span>
-              <div class="batch-btn-group">
-                <button type="button" id="btn-pdf-select-all" class="btn-tool-xs"
-                  title="Selecionar todas as páginas">Todas</button>
-                <button type="button" id="btn-pdf-invert-sel" class="btn-tool-xs"
-                  title="Inverter seleção de páginas">Inverter</button>
-                <button type="button" id="btn-pdf-deselect-all" class="btn-tool-xs" title="Desmarcar todas as páginas"
-                  disabled>Limpar</button>
-              </div>
+          <!-- Barra de Ferramentas Unificada em 1 Linha (PR 9.1) -->
+          <div class="pdf-unified-toolbar">
+            <div class="toolbar-left">
+              <button type="button" id="btn-pdf-select-all" class="btn-tb" title="Selecionar todas as páginas">Todas</button>
+              <button type="button" id="btn-pdf-invert-sel" class="btn-tb" title="Inverter seleção de páginas">Inverter</button>
+              <button type="button" id="btn-pdf-deselect-all" class="btn-tb" title="Desmarcar todas as páginas" disabled>Limpar</button>
+              <span id="pdf-selection-count" class="toolbar-counter">0 sel.</span>
             </div>
 
-            <!-- Ações Globais no Documento (Inverter Ordem e Anexar Páginas - PR09) -->
-            <div class="batch-row batch-row-global">
-              <span class="batch-hint">No documento:</span>
-              <div class="batch-btn-group">
-                <button type="button" id="btn-pdf-reverse-order" class="btn-tool-xs btn-tool-accent"
-                  title="Inverter a sequência completa das páginas (ex: scans de trás para frente)">
-                  ⇄ Inverter Ordem
-                </button>
-                <button type="button" id="btn-pdf-add-more" class="btn-tool-xs btn-tool-action"
-                  title="Anexar mais páginas de outro PDF ou imagem à mesa ativa">
-                  + Anexar Páginas
-                </button>
-                <input type="file" id="pdf-add-file-input" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
-                  class="visually-hidden" multiple>
-              </div>
+            <div class="toolbar-sep"></div>
+
+            <div class="toolbar-center">
+              <button type="button" id="btn-pdf-reverse-order" class="btn-tb btn-tb-accent"
+                title="Inverter ordem do documento inteiro (scans de trás para frente)">
+                ⇄ Inverter Ordem
+              </button>
+              <button type="button" id="btn-pdf-batch-rot-left" class="btn-tb"
+                title="Girar selecionadas 90° à esquerda" disabled>↺</button>
+              <button type="button" id="btn-pdf-batch-rot-right" class="btn-tb"
+                title="Girar selecionadas 90° à direita" disabled>↻</button>
+              <button type="button" id="btn-pdf-batch-delete" class="btn-tb btn-tb-danger"
+                title="Excluir páginas selecionadas" disabled>🗑️</button>
             </div>
 
-            <div class="batch-row">
-              <span class="batch-hint">Nas selecionadas:</span>
-              <div class="batch-btn-group">
-                <button type="button" id="btn-pdf-batch-rot-left" class="btn-tool-xs"
-                  title="Girar selecionadas 90° à esquerda" disabled>↺ Girar Esq</button>
-                <button type="button" id="btn-pdf-batch-rot-right" class="btn-tool-xs"
-                  title="Girar selecionadas 90° à direita" disabled>↻ Girar Dir</button>
-                <button type="button" id="btn-pdf-batch-delete" class="btn-tool-xs btn-tool-danger"
-                  title="Excluir páginas selecionadas" disabled>✕ Excluir</button>
-              </div>
+            <div class="toolbar-sep"></div>
+
+            <div class="toolbar-right">
+              <button type="button" id="btn-pdf-add-more" class="btn-tb btn-tb-add"
+                title="Anexar mais páginas de outro PDF ou imagem à mesa ativa">
+                + Anexar
+              </button>
+              <input type="file" id="pdf-add-file-input" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
+                class="visually-hidden" multiple>
             </div>
           </div>
 
-          <!-- Grade de Miniaturas (2 Colunas Responsivas em 320px, Drag & Drop Tátil 3D) -->
+          <!-- Grade de Miniaturas (Responsiva: 2 colunas em 320px, 4-6 colunas em Tela Cheia) -->
           <div id="pdf-pages-grid" class="pdf-pages-grid" aria-label="Grade de páginas do PDF"></div>
 
-          <!-- Painel Fixo de Compactação e Exportação 3D -->
+          <!-- Dock Inferior de Compactação e Exportação (PR 9.1) -->
           <div class="pdf-export-dock">
-            <div class="compression-row">
-              <label for="pdf-compression-mode" class="dock-label">Perfil de saída:</label>
-              <select id="pdf-compression-mode" class="select-compact">
-                <option value="standard" selected>💎 Máxima Qualidade (Estrutural / Vetores)</option>
-                <option value="ecac">🏛️ e-CAC & SEI (Meta &lt; 5 MB / 10 MB)</option>
-                <option value="pje">⚖️ PJe & Tribunais (Meta &lt; 3 MB)</option>
-                <option value="whatsapp">💬 WhatsApp & E-mail (Meta &lt; 2 MB)</option>
-                <option value="high">⚡ Alta Compactação Geral (Raster 144 DPI)</option>
-                <option value="none">Apenas Reestruturar (Sem Compactar)</option>
-              </select>
+            <div class="dock-controls-row">
+              <div class="dock-select-group">
+                <label for="pdf-compression-mode" class="dock-label">Compactação:</label>
+                <select id="pdf-compression-mode" class="select-clean">
+                  <option value="max">Compactação Máxima</option>
+                  <option value="high">Compactação Alta</option>
+                  <option value="medium" selected>Compactação Média</option>
+                  <option value="low">Compactação Baixa</option>
+                  <option value="none">Sem Compactação</option>
+                </select>
+              </div>
+
+              <!-- Estimativa em Tempo Real com Valores Reais Calculados -->
+              <div id="pdf-size-estimate-pill" class="size-estimate-pill" title="Estimativa calculada com base no arquivo importado">
+                <span class="estimate-tag">Estimativa:</span>
+                <span id="pdf-estimate-text" class="estimate-val">Calculando...</span>
+              </div>
             </div>
 
-            <p id="pdf-preset-hint" class="dock-preset-hint">Preserva texto pesquisável e gráficos vetoriais intactos
-              via Object Streams.</p>
+            <p id="pdf-preset-hint" class="dock-preset-hint">Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).</p>
 
-            <!-- Aviso Explícito de Rasterização / Alta Compactação -->
-            <div id="pdf-high-compression-notice" class="dock-warning-box" hidden>
-              <strong>Aviso de Rasterização:</strong> As páginas serão reconstruídas como imagens JPEG otimizadas para
-              cumprir o teto de peso do portal selecionado. O texto deixará de ser selecionável/pesquisável.
-            </div>
-
-            <!-- Gate Bloqueante de Fidelidade Documental -->
+            <!-- Gate Bloqueante de Fidelidade (somente exibido se estritamente necessário) -->
             <div id="pdf-fidelity-gate-box" class="fidelity-gate-box" hidden>
-              <p class="gate-title">Limitações de fidelidade detectadas para esta operação:</p>
+              <p class="gate-title">Aviso de Fidelidade:</p>
               <ul id="pdf-fidelity-gate-reasons" class="gate-reasons-list"></ul>
               <label class="gate-confirm-label">
                 <input type="checkbox" id="chk-pdf-confirm-fidelity">
-                <span>Estou ciente das limitações acima e desejo exportar um novo arquivo (o original será
-                  preservado).</span>
+                <span>Ciente das características acima para a exportação.</span>
               </label>
             </div>
 
             <!-- Resultado Pós-Exportação -->
             <div id="pdf-export-result-banner" class="export-result-banner" hidden></div>
 
-            <button type="button" id="btn-pdf-export" class="btn-primary btn-block">
+            <button type="button" id="btn-pdf-export" class="btn-primary btn-block btn-export-clean">
               Exportar Novo PDF
             </button>
           </div>

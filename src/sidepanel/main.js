@@ -75,6 +75,25 @@ class DeskAdminOrchestrator {
       });
     });
 
+    // Abertura em Tela Cheia / Nova Aba (PR 9.1 - Resolução da restrição espacial da HUD)
+    const openInFullTab = () => {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.tabs?.create && chrome.runtime?.getURL) {
+          chrome.tabs.create({ url: chrome.runtime.getURL('src/sidepanel/sidepanel.html') });
+        } else {
+          window.open(window.location.href, '_blank');
+        }
+      } catch (err) {
+        console.error('Falha ao abrir em tela cheia:', err);
+      }
+    };
+
+    document.getElementById('btn-open-fulltab')?.addEventListener('click', openInFullTab);
+    document.getElementById('btn-pdf-expand-fullscreen')?.addEventListener('click', openInFullTab);
+    document.querySelectorAll('[data-action="open-fulltab"]').forEach(btn => {
+      btn.addEventListener('click', openInFullTab);
+    });
+
     this.el.btnToastClose?.addEventListener('click', () => this.hideToast());
   }
 
