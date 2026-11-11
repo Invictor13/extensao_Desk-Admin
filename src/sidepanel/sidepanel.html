@@ -21,8 +21,9 @@
       </button>
     </header>
 
-    <!-- Notificação Operacional Compacta (Toast) -->
+    <!-- Notificação Operacional Compacta (Toast Moderno Flutuante - PR18) -->
     <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden>
+      <span class="toast-indicator-dot"></span>
       <span id="toast-message"></span>
       <button type="button" id="btn-toast-close" class="btn-toast-close" aria-label="Fechar aviso">✕</button>
     </div>
@@ -134,19 +135,27 @@
       <!-- MODO 1: BANCADA DE PDF                                             -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="pdf" aria-label="Bancada de PDF" hidden>
-        <!-- Barra de Retorno à Mesa -->
-        <div class="mode-return-bar">
+        <!-- Barra de Topo Padronizada das Bancadas (PR18) -->
+        <div class="conv-header-dock">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
           </button>
+          <div class="conv-title-block">
+            <h2 class="conv-heading">Módulo PDF</h2>
+          </div>
+          <div class="conv-header-right"></div>
         </div>
 
-        <!-- ESTADO 1: VAZIO (Dropzone Compacto) -->
+        <!-- ESTADO 1: VAZIO (Dropzone de Alta Densidade) -->
         <div id="pdf-empty-state" class="state-container">
-          <div id="pdf-dropzone" class="dropzone-box" tabindex="0" role="button"
+          <div class="conv-welcome-box">
+            <h3 class="conv-welcome-title">O que você deseja fazer com seu PDF hoje?</h3>
+            <p class="conv-welcome-sub">Compacte o tamanho do arquivo, organize páginas, gire ou extraia trechos com segurança 100% local.</p>
+          </div>
+          <div id="pdf-dropzone" class="dropzone-box conv-dropzone" tabindex="0" role="button"
             aria-label="Selecionar ou soltar arquivo PDF">
             <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" class="visually-hidden">
-            <svg class="dropzone-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <svg class="dropzone-svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="1.8">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
@@ -157,7 +166,7 @@
               Arraste um PDF aqui ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">selecione no
                 computador</button>
             </p>
-            <p class="dropzone-hint">Compactar, excluir, girar e reordenar páginas localmente</p>
+            <p class="dropzone-hint">Compactar, excluir, girar e reordenar páginas localmente sem envio à internet</p>
           </div>
         </div>
 

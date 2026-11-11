@@ -36,6 +36,7 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR15** | `feat/pr15-fullscreen-sync-and-footer` | `PR15 — Sincronização de Navegação Fullscreen, Header Widescreen e Rodapé de Victor Ladislau Viana` | Preservação de bancada ativa ao expandir para tela cheia (`?mode=tab&view=...`), restauração e enobrecimento do topo corporativo em tela cheia e rodapé oficial de autoria com links seguros para GitHub e LinkedIn. | Homologado |
 | **PR16** | `feat/pr16-design-system-glowup` | `PR16 — Revolução Visual do Design System, Mesa 3D Adaptativa e Microinterações Táteis` | Expansão de densidade na Mesa de Trabalho para telas widescreen (`max-width: 960px`), animações suaves de transição entre painéis (`panelFadeScale`), microinterações mecânicas elásticas em botões e eliminação do layout desértico. | Homologado |
 | **PR17** | `feat/pr17-compactador-lgpd-revamp` | `PR17 — Redesenho Ergonômico e Visual do Compactador Multimídia e Bancada LGPD` | Fim do layout desértico: palco centralizado acolhedor (`max-width: 1040px`), novo dock de cabeçalho unificado com título centralizado, dropzones imersivas com aura dinâmica de dragover e cartões de alta densidade. | Homologado |
+| **PR18** | `feat/pr18-pdf-converter-polish-v1` | `PR18 — Harmonização do Módulo PDF, Toasts Flutuantes e Polimento Comercial v1.0` | Padronização estética completa de 100% das bancadas, Welcome Hub de alta densidade no Módulo PDF, toasts flutuantes em cápsula moderna (*glass pill*) e homologação do Ciclo 2 de Front-end. | Homologado |
 
 ---
 
