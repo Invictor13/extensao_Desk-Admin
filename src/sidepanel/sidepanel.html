@@ -8,32 +8,10 @@
 </head>
 <body>
   <div class="workbench-shell">
-    <!-- Cabeçalho Compacto de Identidade e Isolamento Local -->
+    <!-- Cabeçalho Centralizado e Destacado -->
     <header class="workbench-header">
-      <div class="brand-identity">
-        <span class="brand-title">Desk-Admin</span>
-        <span class="brand-sub">Bancada</span>
-      </div>
-      <span class="local-badge" title="Processamento 100% local na memória do navegador. Zero upload.">
-        <span class="status-dot"></span>100% Local
-      </span>
+      <h1 class="brand-title">Desk-Admin</h1>
     </header>
-
-    <!-- Barra de Navegação Superior Fixa em 4 Modos (PDF Prioritário) -->
-    <nav class="mode-nav" role="tablist" aria-label="Modos da Bancada">
-      <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode-tab="pdf">
-        PDF
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="converter">
-        Conversor
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="text">
-        Texto &amp; LGPD
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="images">
-        Imagens
-      </button>
-    </nav>
 
     <!-- Notificação Operacional Compacta (Toast) -->
     <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden>
@@ -45,9 +23,114 @@
     <main class="workbench-main">
 
       <!-- ================================================================== -->
-      <!-- MODO 1 (PADRÃO E PRIORITÁRIO): BANCADA DE PDF                      -->
+      <!-- MODO 0: MESA DE TRABALHO (HUB PRINCIPAL CENTRALIZADO & 3D)         -->
       <!-- ================================================================== -->
-      <section class="mode-panel active" data-mode-panel="pdf" aria-label="Bancada de PDF">
+      <section class="mode-panel active" data-mode-panel="desk" aria-label="Mesa de Trabalho">
+        <div class="desk-container">
+          <div class="desk-welcome">
+            <h2 class="desk-heading">Mesa de Trabalho</h2>
+            <p class="desk-subheading">Selecione a ferramenta para iniciar</p>
+          </div>
+
+          <div class="desk-grid">
+            <!-- Botão 1: PDF -->
+            <button type="button" class="desk-card" data-desk-card="pdf" aria-label="Abrir Módulo PDF">
+              <div class="desk-card-icon desk-icon-pdf">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="9" y1="13" x2="15" y2="13"></line>
+                  <line x1="9" y1="17" x2="15" y2="17"></line>
+                </svg>
+              </div>
+              <div class="desk-card-body">
+                <span class="desk-card-title">Módulo PDF</span>
+                <span class="desk-card-desc">Compactar, mover e excluir páginas</span>
+                <div class="desk-card-badges">
+                  <span class="desk-tag">PDF</span>
+                  <span class="desk-tag">Organizar</span>
+                  <span class="desk-tag">Compactar</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- Botão 2: LGPD -->
+            <button type="button" class="desk-card" data-desk-card="text" aria-label="Abrir Módulo LGPD">
+              <div class="desk-card-icon desk-icon-lgpd">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <div class="desk-card-body">
+                <span class="desk-card-title">Módulo LGPD</span>
+                <span class="desk-card-desc">Tarja preta e anonimização de dados</span>
+                <div class="desk-card-badges">
+                  <span class="desk-tag">Dados Pessoais</span>
+                  <span class="desk-tag">Tarja Segura</span>
+                  <span class="desk-tag">Metadados</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- Botão 3: Imagens -->
+            <button type="button" class="desk-card" data-desk-card="images" aria-label="Abrir Módulo Imagens">
+              <div class="desk-card-icon desk-icon-images">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <div class="desk-card-body">
+                <span class="desk-card-title">Módulo Imagens</span>
+                <span class="desk-card-desc">Editor ágil, rotação e filtros de scan</span>
+                <div class="desk-card-badges">
+                  <span class="desk-tag">Recorte</span>
+                  <span class="desk-tag">P&amp;B Scan</span>
+                  <span class="desk-tag">Giro 90°</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- Botão 4: Conversor -->
+            <button type="button" class="desk-card" data-desk-card="converter" aria-label="Abrir Conversor de Formatos">
+              <div class="desk-card-icon desk-icon-converter">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </div>
+              <div class="desk-card-body">
+                <span class="desk-card-title">Conversor de Formatos</span>
+                <span class="desk-card-desc">Imagens, dados e conversões locais</span>
+                <div class="desk-card-badges">
+                  <span class="desk-tag">Imagens</span>
+                  <span class="desk-tag">Áudio</span>
+                  <span class="desk-tag">Tabelas</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- MODO 1: BANCADA DE PDF                                             -->
+      <!-- ================================================================== -->
+      <section class="mode-panel" data-mode-panel="pdf" aria-label="Bancada de PDF" hidden>
+        <!-- Barra de Retorno à Mesa com Identificação -->
+        <div class="mode-return-bar">
+          <button type="button" class="btn-return-desk" data-action="back-to-desk">
+            <span class="arrow-back">←</span> Voltar à Mesa
+          </button>
+          <div class="mode-header-badge">
+            <span class="mode-badge-dot dot-pdf"></span>
+            <span class="mode-badge-title">Módulo PDF</span>
+          </div>
+        </div>
 
         <!-- ESTADO 1: VAZIO (Dropzone Compacto) -->
         <div id="pdf-empty-state" class="state-container">
@@ -180,6 +263,16 @@
       <!-- MODO 2: CONVERSOR LOCAL                                            -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="converter" aria-label="Conversor de Arquivos" hidden>
+        <!-- Barra de Retorno à Mesa com Identificação -->
+        <div class="mode-return-bar">
+          <button type="button" class="btn-return-desk" data-action="back-to-desk">
+            <span class="arrow-back">←</span> Voltar à Mesa
+          </button>
+          <div class="mode-header-badge">
+            <span class="mode-badge-dot dot-converter"></span>
+            <span class="mode-badge-title">Conversor de Formatos</span>
+          </div>
+        </div>
         <div class="panel-pad">
           <div id="conv-dropzone" class="dropzone-box dropzone-compact" tabindex="0" role="button">
             <input type="file" id="conv-file-input" multiple accept=".png,.jpg,.jpeg,.webp,.csv,.json" class="visually-hidden">
@@ -221,6 +314,16 @@
       <!-- MODO 3: TEXTO, CSV, JSON & ANONIMIZAÇÃO LGPD                       -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="text" aria-label="Ferramentas de Texto e LGPD" hidden>
+        <!-- Barra de Retorno à Mesa com Identificação -->
+        <div class="mode-return-bar">
+          <button type="button" class="btn-return-desk" data-action="back-to-desk">
+            <span class="arrow-back">←</span> Voltar à Mesa
+          </button>
+          <div class="mode-header-badge">
+            <span class="mode-badge-dot dot-lgpd"></span>
+            <span class="mode-badge-title">Módulo LGPD &amp; Texto</span>
+          </div>
+        </div>
         <div class="text-workbench">
           <div class="doc-header-bar">
             <div class="doc-meta-info">
@@ -294,6 +397,16 @@
       <!-- MODO 4: IMAGENS                                                    -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="images" aria-label="Manipulação de Imagens" hidden>
+        <!-- Barra de Retorno à Mesa com Identificação -->
+        <div class="mode-return-bar">
+          <button type="button" class="btn-return-desk" data-action="back-to-desk">
+            <span class="arrow-back">←</span> Voltar à Mesa
+          </button>
+          <div class="mode-header-badge">
+            <span class="mode-badge-dot dot-images"></span>
+            <span class="mode-badge-title">Módulo Imagens</span>
+          </div>
+        </div>
         <div id="img-empty-state" class="state-container">
           <div id="img-dropzone" class="dropzone-box" tabindex="0" role="button">
             <input type="file" id="img-file-input" accept=".png,.jpg,.jpeg,.webp" class="visually-hidden">
