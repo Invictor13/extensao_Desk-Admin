@@ -50,23 +50,16 @@ export class ConverterController {
 
   _cacheElements() {
     this.el = {
-      // Navegação por abas de categorias
-      categoryTabs: document.querySelectorAll('[data-conv-tab]'),
-
       // Containers de Estado
       emptyState: document.getElementById('conv-empty-state'),
       activeState: document.getElementById('conv-active-state'),
       dropzone: document.getElementById('conv-dropzone'),
       fileInput: document.getElementById('conv-file-input'),
-      btnBrowse: document.getElementById('btn-conv-browse'),
-      btnDropzoneBrowse: document.getElementById('btn-conv-dropzone-browse'),
 
-      // Cards rápidos do Empty State
+      // Cards do Hub Sóbrio
       quickCards: document.querySelectorAll('[data-conv-quick]'),
 
-      // Topo do painel ativo
-      categoryBadge: document.getElementById('conv-category-badge'),
-      summaryText: document.getElementById('conv-summary-text'),
+      // Cabeçalho e Ações
       btnClearAll: document.getElementById('btn-conv-clear-all'),
       btnAddMore: document.getElementById('btn-conv-add-more'),
 
@@ -103,14 +96,6 @@ export class ConverterController {
   }
 
   _bindEvents() {
-    // Abas de categoria no topo
-    this.el.categoryTabs?.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const cat = tab.getAttribute('data-conv-tab');
-        this.setFilterTab(cat);
-      });
-    });
-
     // Abertura do seletor de arquivos
     const openFileInput = (filterMime = null) => {
       if (this.el.fileInput) {
@@ -124,33 +109,34 @@ export class ConverterController {
       }
     };
 
-    this.el.btnBrowse?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openFileInput();
-    });
-
-    this.el.btnDropzoneBrowse?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openFileInput();
-    });
-
     this.el.btnAddMore?.addEventListener('click', () => openFileInput());
 
-    // Botões de clique rápido no Hub de Boas-Vindas
+    // Clique e acessibilidade nos 4 Cartões do Hub
     this.el.quickCards?.forEach((card) => {
-      card.addEventListener('click', () => {
+      const handleQuickAction = () => {
         const type = card.getAttribute('data-conv-quick');
         if (type === 'video') openFileInput('video/*,.mp4,.webm,.mov,.avi,.mkv');
         else if (type === 'audio') openFileInput('audio/*,.ogg,.opus,.m4a,.aac,.mp3,.wav');
         else if (type === 'images') openFileInput('image/*,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif');
         else if (type === 'data') openFileInput('.csv,.tsv,.json,text/csv,application/json');
+      };
+
+      card.addEventListener('click', handleQuickAction);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleQuickAction();
+        }
       });
     });
 
-    // Drag and Drop
+    // Dropzone Central
     if (this.el.dropzone) {
-      this.el.dropzone.addEventListener('click', (e) => {
-        if (!e.target.closest('button')) {
+      this.el.dropzone.addEventListener('click', () => openFileInput());
+
+      this.el.dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
           openFileInput();
         }
       });
@@ -189,34 +175,6 @@ export class ConverterController {
     this.el.targetFormatSelect?.addEventListener('change', (e) => {
       this.setTargetFormat(e.target.value);
     });
-  }
-
-  /**
-   * Altera a aba de categoria do topo
-   * @param {string} tab
-   */
-  setFilterTab(tab) {
-    this.activeFilterTab = tab;
-    this.el.categoryTabs?.forEach((t) => {
-      if (t.getAttribute('data-conv-tab') === tab) {
-        t.classList.add('is-active');
-      } else {
-        t.classList.remove('is-active');
-      }
-    });
-
-    if (this.files.length === 0 && tab !== 'all') {
-      const mimeMap = {
-        video: 'video/*,.mp4,.webm,.mov,.avi,.mkv',
-        audio: 'audio/*,.ogg,.opus,.m4a,.aac,.mp3,.wav',
-        images: 'image/*,.png,.jpg,.jpeg,.webp,.avif',
-        data: '.csv,.tsv,.json'
-      };
-      if (this.el.fileInput && mimeMap[tab]) {
-        this.el.fileInput.accept = mimeMap[tab];
-        this.el.fileInput.click();
-      }
-    }
   }
 
   /**
@@ -283,16 +241,12 @@ export class ConverterController {
       this.detectedCategory = 'mixed';
     } else if (hasVideo) {
       this.detectedCategory = 'video';
-      this.setFilterTab('video');
     } else if (hasAudio) {
       this.detectedCategory = 'audio';
-      this.setFilterTab('audio');
     } else if (hasImage) {
       this.detectedCategory = 'images';
-      this.setFilterTab('images');
     } else if (hasData) {
       this.detectedCategory = 'data';
-      this.setFilterTab('data');
     } else {
       this.detectedCategory = 'mixed';
     }
@@ -526,30 +480,11 @@ export class ConverterController {
 
     if (this.el.emptyState) this.el.emptyState.hidden = hasFiles;
     if (this.el.activeState) this.el.activeState.hidden = !hasFiles;
+    if (this.el.btnClearAll) this.el.btnClearAll.hidden = !hasFiles;
 
     if (!hasFiles) {
       if (this.el.dataPreviewBox) this.el.dataPreviewBox.hidden = true;
-      if (this.el.categoryBadge) this.el.categoryBadge.textContent = 'Universal';
-      if (this.el.summaryText) this.el.summaryText.textContent = '0 arquivos selecionados';
       return;
-    }
-
-    // Badge no cabeçalho
-    if (this.el.categoryBadge) {
-      const badges = {
-        video: '🎬 Modo Vídeo',
-        audio: '🎵 Áudio WhatsApp',
-        images: '🖼️ Imagens & WebP',
-        data: '📊 Planilhas & CSV',
-        mixed: '📁 Modo Misto'
-      };
-      this.el.categoryBadge.textContent = badges[this.detectedCategory] || 'Arquivos';
-    }
-
-    if (this.el.summaryText) {
-      const count = this.files.length;
-      const totalBytes = this.files.reduce((acc, f) => acc + f.size, 0);
-      this.el.summaryText.textContent = `${count} ${count === 1 ? 'arquivo' : 'arquivos'} na esteira • ${formatBytes(totalBytes)}`;
     }
 
     if (this.el.filesCountHeader) {

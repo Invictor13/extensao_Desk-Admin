@@ -299,6 +299,36 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/knowledge/pr-catalog.md`
 - **Resultados Verificados:** Zero erros de sintaxe (`node --check` com saída 0), preenchimento elegante e harmônico de telas widescreen (1080p+) sem espaços vazios, esteira de vídeo funcional e rica, e responsividade perfeita no Side Panel de 320px.
 
+---
+
+### PR 11.2 — Saneamento de Clichês de IA e Refinamento Ergonômico do Conversor (`refactor/pr11-2-clean-converter-and-anti-ai-cliche`)
+- **Motivação:** Resposta mandatória à diretriz de Victor registrada em `FINDING-QA-PR11-02` contra o vício de "clichês de IA" (sobrecarga de texto, badges cosméticos desnecessários, listas óbvias de formatos e duplicação redundante de botões).
+- **Implementação:**
+  1. **Cabeçalho Limpo e Rigorosamente Centralizado (Grid 1fr auto 1fr):**
+     - Exclusão total da barra de abas redundantes (`Todos`, `Vídeos`, `Áudios WhatsApp`, etc.);
+     - Remoção dos sufixos de marketing (`Pro`, `Universal`), do contador ocioso (`0 arquivos na esteira`) e do botão `Limpar Tudo` no estado inicial vazio;
+     - Layout perfeitamente simétrico com `[← Mesa]` à esquerda e `Conversor Multiformato` centralizado.
+  2. **Hub com 4 Cartões Centrados e Proeminentes:**
+     - Títulos centralizados e padronizados: `Vídeos`, `Áudios`, `Imagens e Documentos` e `Planilhas`;
+     - Ícones destacados e ampliados (60px) com elevação suave no hover;
+     - Exclusão dos sub-botões redundantes (`+ Selecionar Vídeo`, etc.) — o clique direto no cartão inteiro é o gatilho de importação filtrada;
+     - Acessibilidade completa por teclado (Enter e Espaço).
+  3. **Dropzone Direto, Amplo e Sem Poluição:**
+     - Eliminação completa de badges de clichê (`100% Client-Side`, `Aceleração por Hardware`, `Zero Envio Externo`) e da lista de formatos;
+     - Foco no essencial: ícone de importação e texto direto `Arraste qualquer arquivo aqui ou clique para selecionar.`.
+  4. **Higiene de Código e Governança REX:**
+     - Remoção de event listeners e seletores órfãos em [src/sidepanel/modules/converter/converter-controller.js](../../src/sidepanel/modules/converter/converter-controller.js);
+     - Registro formal do achado `FINDING-QA-PR11-02` e emissão do relatório pedagógico em [pr11-2-governance-audit.md](../evaluations/pr-audits/pr11-2-governance-audit.md) preparando o futuro "glow up" do projeto.
+- **Arquivos Envolvidos:**
+  - `src/sidepanel/sidepanel.html`
+  - `src/sidepanel/sidepanel.css`
+  - `src/sidepanel/modules/converter/converter-controller.js`
+  - `.antigravity/memory/open-findings-and-drift.md`
+  - `.antigravity/evaluations/pr-audits/pr11-2-governance-audit.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+  - `.antigravity/memory/active-context.md`
+- **Resultados Verificados:** Zero erros de sintaxe (validado via `node --check`), conformidade ergonômica absoluta com a visão de Victor, eliminação de 100% dos ruídos visuais e clichês de IA, e experiência limpa, sólida e corporativa.
+
 
 
 

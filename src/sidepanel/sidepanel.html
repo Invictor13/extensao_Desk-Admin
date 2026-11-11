@@ -306,64 +306,30 @@
       </section>
 
       <!-- ================================================================== -->
-      <!-- MODO 2: CONVERSOR MULTIFORMATO PRO WORKBENCH (PR 11.1)               -->
+      <!-- MODO 2: CONVERSOR MULTIFORMATO (PR 11.2 - SÓBRIO & DIRETO)           -->
       <!-- ================================================================== -->
       <section class="mode-panel conv-panel" data-mode-panel="converter" aria-label="Conversor Multiformato" hidden>
-        <!-- Cabeçalho Unificado da Bancada -->
-        <div class="doc-header-bar unified-header-grid conv-header-bar">
-          <div class="header-grid-col-left">
+        <!-- Cabeçalho Unificado e Limpo -->
+        <div class="doc-header-bar conv-header-bar">
+          <div class="doc-header-left">
             <button type="button" class="btn-return-desk" data-action="back-to-desk">
               <span class="arrow-back">←</span> Mesa
             </button>
           </div>
-          <div class="header-grid-col-center">
+          <div class="doc-header-center">
             <div class="doc-title-row">
-              <span class="doc-filename">Conversor Multiformato Pro</span>
-              <span id="conv-category-badge" class="conv-category-badge">Universal</span>
-            </div>
-            <div class="doc-submeta">
-              <span id="conv-summary-text">0 arquivos na esteira</span>
+              <span class="doc-filename">Conversor Multiformato</span>
             </div>
           </div>
-          <div class="header-grid-col-right">
-            <button type="button" id="btn-conv-clear-all" class="btn-ghost-sm" title="Limpar esteira e começar de novo">
-              Limpar Tudo
-            </button>
-          </div>
-        </div>
-
-        <!-- Seletor Rápido de Abas de Categoria no Topo -->
-        <div class="conv-category-nav-bar">
-          <div class="conv-category-nav-inner">
-            <button type="button" class="conv-nav-tab is-active" data-conv-tab="all" title="Ver todos os tipos">
-              <span class="conv-tab-icon">⚡</span>
-              <span class="conv-tab-label">Todos</span>
-            </button>
-            <button type="button" class="conv-nav-tab" data-conv-tab="video" title="Vídeos (.mp4, .webm, .mov)">
-              <span class="conv-tab-icon">🎬</span>
-              <span class="conv-tab-label">Vídeos</span>
-              <span class="conv-tab-tag">Extrair Áudio • Frames</span>
-            </button>
-            <button type="button" class="conv-nav-tab" data-conv-tab="audio" title="Áudios de WhatsApp e gravações">
-              <span class="conv-tab-icon">🎵</span>
-              <span class="conv-tab-label">Áudios WhatsApp</span>
-              <span class="conv-tab-tag">.OGG/.OPUS ➔ WAV</span>
-            </button>
-            <button type="button" class="conv-nav-tab" data-conv-tab="images" title="Imagens e fotos">
-              <span class="conv-tab-icon">🖼️</span>
-              <span class="conv-tab-label">Imagens &amp; WebP</span>
-              <span class="conv-tab-tag">Juntar PDF • PNG/JPG</span>
-            </button>
-            <button type="button" class="conv-nav-tab" data-conv-tab="data" title="Planilhas e dados tabulares">
-              <span class="conv-tab-icon">📊</span>
-              <span class="conv-tab-label">Planilhas CSV/JSON</span>
-              <span class="conv-tab-tag">Excel Brasil (;)</span>
+          <div class="doc-header-actions">
+            <button type="button" id="btn-conv-clear-all" class="btn-ghost-sm" title="Limpar esteira e começar de novo" hidden>
+              Limpar
             </button>
           </div>
         </div>
 
         <div class="conv-workbench-body">
-          <!-- ESTADO VAZIO: Hub de Boas-Vindas Imersivo (Elimina o Deserto Visual) -->
+          <!-- ESTADO VAZIO: Hub Sóbrio e Equilibrado -->
           <div id="conv-empty-state" class="conv-empty-state">
             <div class="conv-welcome-hero">
               <h2 class="conv-hero-title">Bancada de Conversão Multiformato</h2>
@@ -373,58 +339,38 @@
               </p>
             </div>
 
-            <!-- Grade de 4 Cartões de Entrada Rápidos -->
+            <!-- Grade de 4 Cartões Centrados e com Ícones em Destaque -->
             <div class="conv-hub-grid">
-              <!-- Card 1: Vídeo -->
-              <div class="conv-hub-card" data-conv-quick="video" tabindex="0" role="button">
+              <!-- Card 1: Vídeos -->
+              <div class="conv-hub-card" data-conv-quick="video" tabindex="0" role="button" title="Clique para importar vídeo">
                 <div class="conv-hub-card-icon conv-icon-video">🎬</div>
-                <div class="conv-hub-card-body">
-                  <h3 class="conv-hub-card-title">Vídeos Corporativos</h3>
-                  <p class="conv-hub-card-desc">Extraia áudio MP3/WAV, capture fotos em alta definição do momento exato ou transcodifique WebM.</p>
-                  <div class="conv-hub-card-footer">
-                    <span class="conv-card-action-btn">+ Selecionar Vídeo</span>
-                  </div>
-                </div>
+                <h3 class="conv-hub-card-title">Vídeos</h3>
+                <p class="conv-hub-card-desc">Extraia áudio MP3/WAV, capture fotos HD de quadros ou converta para WebM.</p>
               </div>
 
-              <!-- Card 2: Áudio -->
-              <div class="conv-hub-card" data-conv-quick="audio" tabindex="0" role="button">
+              <!-- Card 2: Áudios -->
+              <div class="conv-hub-card" data-conv-quick="audio" tabindex="0" role="button" title="Clique para importar áudio">
                 <div class="conv-hub-card-icon conv-icon-audio">🎵</div>
-                <div class="conv-hub-card-body">
-                  <h3 class="conv-hub-card-title">Áudios de WhatsApp</h3>
-                  <p class="conv-hub-card-desc">Ouça mensagens de voz diretamente na extensão e converta para WAV universal sem ruído.</p>
-                  <div class="conv-hub-card-footer">
-                    <span class="conv-card-action-btn">+ Selecionar Áudio</span>
-                  </div>
-                </div>
+                <h3 class="conv-hub-card-title">Áudios</h3>
+                <p class="conv-hub-card-desc">Ouça mensagens do WhatsApp e converta para WAV universal sem ruído.</p>
               </div>
 
-              <!-- Card 3: Imagens -->
-              <div class="conv-hub-card" data-conv-quick="images" tabindex="0" role="button">
+              <!-- Card 3: Imagens e Documentos -->
+              <div class="conv-hub-card" data-conv-quick="images" tabindex="0" role="button" title="Clique para importar imagens">
                 <div class="conv-hub-card-icon conv-icon-images">🖼️</div>
-                <div class="conv-hub-card-body">
-                  <h3 class="conv-hub-card-title">Imagens &amp; Documentos</h3>
-                  <p class="conv-hub-card-desc">Consolide várias fotos em 1 único PDF e converta entre WebP, PNG, JPG com fundo branco e AVIF.</p>
-                  <div class="conv-hub-card-footer">
-                    <span class="conv-card-action-btn">+ Selecionar Imagens</span>
-                  </div>
-                </div>
+                <h3 class="conv-hub-card-title">Imagens e Documentos</h3>
+                <p class="conv-hub-card-desc">Consolide fotos em 1 PDF ou converta entre WebP, PNG, JPG e AVIF.</p>
               </div>
 
-              <!-- Card 4: Dados -->
-              <div class="conv-hub-card" data-conv-quick="data" tabindex="0" role="button">
+              <!-- Card 4: Planilhas -->
+              <div class="conv-hub-card" data-conv-quick="data" tabindex="0" role="button" title="Clique para importar planilhas">
                 <div class="conv-hub-card-icon conv-icon-data">📊</div>
-                <div class="conv-hub-card-body">
-                  <h3 class="conv-hub-card-title">Planilhas CSV &amp; JSON</h3>
-                  <p class="conv-hub-card-desc">Auto-detecção de ponto-e-vírgula brasileiro (;), prévia em tabela e botão para colar no Excel.</p>
-                  <div class="conv-hub-card-footer">
-                    <span class="conv-card-action-btn">+ Selecionar Planilha</span>
-                  </div>
-                </div>
+                <h3 class="conv-hub-card-title">Planilhas</h3>
+                <p class="conv-hub-card-desc">CSV ⇄ JSON com separador Brasil (;) e cópia direta para o Excel.</p>
               </div>
             </div>
 
-            <!-- Dropzone Central Amplo de Arraste Livre -->
+            <!-- Dropzone Central Amplo, Direto e Impactante -->
             <div id="conv-dropzone" class="dropzone-box conv-dropzone-box" tabindex="0" role="button"
               aria-label="Arrastar ou selecionar arquivos para conversão">
               <input type="file" id="conv-file-input" multiple
@@ -439,17 +385,8 @@
                 </svg>
               </div>
               <p class="dropzone-primary">
-                Arraste qualquer arquivo aqui ou <button type="button" id="btn-conv-dropzone-browse"
-                  class="btn-inline-link">clique para selecionar</button>
+                Arraste qualquer arquivo aqui ou clique para selecionar.
               </p>
-              <p class="dropzone-hint">
-                Formatos aceitos: MP4, WebM, MOV, OGG, OPUS, M4A, WAV, PNG, JPG, WebP, AVIF, CSV e JSON
-              </p>
-              <div class="conv-security-badge-row">
-                <span class="conv-sec-pill">🔒 100% Client-Side</span>
-                <span class="conv-sec-pill">⚡ Aceleração por Hardware</span>
-                <span class="conv-sec-pill">🛡️ Zero Envio Externo</span>
-              </div>
             </div>
           </div>
 
