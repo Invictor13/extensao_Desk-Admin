@@ -52,8 +52,16 @@ class DeskAdminOrchestrator {
 
   async init() {
     this._bindNavigation();
-    // Inicia na Mesa de Trabalho por padrão (PR08)
-    this.switchMode('desk');
+    
+    // Detecta se foi solicitada uma bancada específica via query param (ex: transição de tela cheia)
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedView = urlParams.get('view');
+    if (requestedView && MODES.includes(requestedView)) {
+      this.switchMode(requestedView);
+    } else {
+      // Inicia na Mesa de Trabalho por padrão (PR08)
+      this.switchMode('desk');
+    }
   }
 
   _bindNavigation() {
@@ -74,12 +82,17 @@ class DeskAdminOrchestrator {
       });
     });
 
-    // Abertura em Tela Cheia / Nova Aba (PR 9.2 - Fecha Side Panel para não manter 2 instâncias)
+    // Abertura em Tela Cheia / Nova Aba (PR15 - Preserva a bancada ativa)
     const openInFullTab = () => {
       try {
+        const currentMode = this.activeMode || 'desk';
+        const targetQuery = currentMode !== 'desk'
+          ? `?mode=tab&view=${encodeURIComponent(currentMode)}`
+          : '?mode=tab';
+
         if (typeof chrome !== 'undefined' && chrome.tabs?.create && chrome.runtime?.getURL) {
           chrome.tabs.create(
-            { url: chrome.runtime.getURL('src/sidepanel/sidepanel.html?mode=tab') },
+            { url: chrome.runtime.getURL(`src/sidepanel/sidepanel.html${targetQuery}`) },
             () => {
               window.close();
             }
@@ -88,7 +101,7 @@ class DeskAdminOrchestrator {
             try { window.close(); } catch (_) { }
           }, 150);
         } else {
-          window.open(window.location.href.split('?')[0] + '?mode=tab', '_blank');
+          window.open(window.location.href.split('?')[0] + targetQuery, '_blank');
           window.close();
         }
       } catch (err) {
