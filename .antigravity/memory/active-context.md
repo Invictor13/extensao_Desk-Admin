@@ -10,7 +10,8 @@
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
 - **Última PR Integrada:** **PR08** (`feat/pr08-workbench-desk-navigation-3d` — *CONCLUÍDA / HOMOLOGADA*) — Nova Mesa de Trabalho (Hub Principal 3D tátil com textura dot-grid, cartões ampliados com badges funcionais e retorno global), eliminação da barra de abas e padronização do Design System em todos os modos operacionais.
-- **Entrega Atual:** **PR 9.1** (`fix/pr09-1-pdf-ux-cleanup-presets-fulltab` — *IMPLEMENTADA / AGUARDANDO HOMOLOGAÇÃO*) — Refatoração Ergonômica e Visual Radical da Bancada de PDF: eliminação de ruídos técnicos/textos soltos, barra unificada em 1 linha, cartões limpos estilo papel com hover actions e duplo clique para lupa, padronização de compactação (Máxima, Alta, Média, Baixa, Sem Compactação) com estimativas dinâmicas reais em bytes e suporte nativo a Tela Cheia (abertura em nova aba via `chrome.tabs.create`).
+- **Entrega Atual:** **PR 9.2** (`fix/pr09-2-fullscreen-scale-export-modal` — *IMPLEMENTADA / AGUARDANDO HOMOLOGAÇÃO*) — Escala Ergonômica Desktop Widescreen, Ciclo de Vida HUD de Instância Única (auto-fechamento do Side Panel em Tela Cheia), Extinção de Clichês Visuais/LEDs e Pop-up Modal Interativo de Exportação (Confirmação ➔ Progresso animado ➔ Concluído com botão de download destacado).
+- **PRs Imediatamente Anteriores da Fase 9:** **PR 9.1** (Refatoração Visual da Bancada PDF, Presets Padronizados e Suporte a Tela Cheia).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

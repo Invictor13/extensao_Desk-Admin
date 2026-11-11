@@ -50,6 +50,7 @@ export class PdfWorkbenchController {
     this.pendingFidelityConfirmation = false;
     this.currentPreviewItem = null;
     this.previewRenderTask = null;
+    this.lastExportResult = null; // { bytes, filename }
 
     this._cacheElements();
     this._bindEvents();
@@ -105,17 +106,44 @@ export class PdfWorkbenchController {
       // Grade de Miniaturas (Mesa de Páginas 3D)
       pagesGrid: document.getElementById('pdf-pages-grid'),
 
-      // Rodapé de Compactação e Exportação 3D
+      // Rodapé de Compactação e Exportação
       compressionModeSelect: document.getElementById('pdf-compression-mode'),
       sizeEstimatePill: document.getElementById('pdf-size-estimate-pill'),
       estimateText: document.getElementById('pdf-estimate-text'),
       presetHint: document.getElementById('pdf-preset-hint'),
-      highCompressionNotice: document.getElementById('pdf-high-compression-notice'),
-      fidelityGateBox: document.getElementById('pdf-fidelity-gate-box'),
-      fidelityGateReasons: document.getElementById('pdf-fidelity-gate-reasons'),
-      chkConfirmFidelity: document.getElementById('chk-pdf-confirm-fidelity'),
-      exportResultBanner: document.getElementById('pdf-export-result-banner'),
       btnExportPdf: document.getElementById('btn-pdf-export'),
+
+      // Modal de Compactação, Progresso e Download (PR 9.2)
+      exportModal: document.getElementById('pdf-export-modal'),
+      exportBackdrop: document.getElementById('pdf-export-backdrop'),
+      exportPhaseConfirm: document.getElementById('export-phase-confirm'),
+      exportPhaseProgress: document.getElementById('export-phase-progress'),
+      exportPhaseSuccess: document.getElementById('export-phase-success'),
+
+      // Fase 1: Confirmação
+      exportConfirmPresetName: document.getElementById('export-confirm-preset-name'),
+      exportConfirmDesc: document.getElementById('export-confirm-desc'),
+      exportConfirmReasons: document.getElementById('export-confirm-reasons'),
+      exportConfirmEstimate: document.getElementById('export-confirm-estimate'),
+      btnExportCloseConfirm: document.getElementById('btn-export-close-confirm'),
+      btnExportCancelConfirm: document.getElementById('btn-export-cancel-confirm'),
+      btnExportProceed: document.getElementById('btn-export-proceed'),
+
+      // Fase 2: Progresso
+      exportProgressDocname: document.getElementById('export-progress-docname'),
+      exportProgressMessage: document.getElementById('export-progress-message'),
+      exportProgressFill: document.getElementById('export-progress-fill'),
+      exportProgressPercent: document.getElementById('export-progress-percent'),
+      btnExportCancelWork: document.getElementById('btn-export-cancel-work'),
+
+      // Fase 3: Concluído / Download
+      exportSuccessFilename: document.getElementById('export-success-filename'),
+      exportCompOriginal: document.getElementById('export-comp-original'),
+      exportCompFinal: document.getElementById('export-comp-final'),
+      exportCompBadge: document.getElementById('export-comp-badge'),
+      btnExportDownloadFile: document.getElementById('btn-export-download-file'),
+      btnExportCloseSuccess: document.getElementById('btn-export-close-success'),
+      btnExportFinish: document.getElementById('btn-export-finish'),
 
       // Modal de Quick Preview / Lupa de Página (PR09)
       previewModal: document.getElementById('pdf-preview-modal'),
@@ -234,13 +262,9 @@ export class PdfWorkbenchController {
     this.el.btnBatchRotateRight?.addEventListener('click', () => this._handleBatchRotate(90));
     this.el.btnBatchDelete?.addEventListener('click', () => this._handleBatchDelete());
 
-    // Seletor de Modo de Compactação / Presets de Portais
+    // Seletor de Modo de Compactação / Presets
     this.el.compressionModeSelect?.addEventListener('change', () => {
       this._updateCompressionAndFidelityUi();
-    });
-
-    this.el.chkConfirmFidelity?.addEventListener('change', () => {
-      this._updateExportButtonState();
     });
 
     // Controles do Modal de Quick Preview / Lupa de Página (PR09)
@@ -251,14 +275,43 @@ export class PdfWorkbenchController {
     this.el.previewPrev?.addEventListener('click', () => this._navigatePreview(-1));
     this.el.previewNext?.addEventListener('click', () => this._navigatePreview(1));
 
-    // Tecla ESC para fechar preview modal
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.el.previewModal && !this.el.previewModal.hidden) {
-        this._closePagePreview();
+    // Controles do Modal de Compactação, Progresso e Download (PR 9.2)
+    this.el.btnExportCloseConfirm?.addEventListener('click', () => this._closeExportModal());
+    this.el.btnExportCancelConfirm?.addEventListener('click', () => this._closeExportModal());
+    this.el.btnExportProceed?.addEventListener('click', () => this._startCompressionExecution());
+    this.el.btnExportCancelWork?.addEventListener('click', () => this.cancelActiveOperation());
+    this.el.btnExportCloseSuccess?.addEventListener('click', () => this._closeExportModal());
+    this.el.btnExportFinish?.addEventListener('click', () => this._closeExportModal());
+    this.el.exportBackdrop?.addEventListener('click', () => {
+      // Impede fechar clicando no fundo se estiver no meio do progresso
+      if (this.el.exportPhaseProgress && !this.el.exportPhaseProgress.hidden) return;
+      this._closeExportModal();
+    });
+    this.el.btnExportDownloadFile?.addEventListener('click', () => {
+      if (this.lastExportResult) {
+        triggerFileDownload(
+          this.lastExportResult.bytes,
+          this.lastExportResult.filename,
+          'application/pdf'
+        );
+        this.showToast('Download do PDF iniciado!');
       }
     });
 
-    // Exportação
+    // Tecla ESC para fechar modais
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (this.el.previewModal && !this.el.previewModal.hidden) {
+          this._closePagePreview();
+        } else if (this.el.exportModal && !this.el.exportModal.hidden) {
+          if (!this.el.exportPhaseProgress || this.el.exportPhaseProgress.hidden) {
+            this._closeExportModal();
+          }
+        }
+      }
+    });
+
+    // Disparo da Compactação e Exportação
     this.el.btnExportPdf?.addEventListener('click', () => this.handleExportPdf());
   }
 
@@ -413,13 +466,6 @@ export class PdfWorkbenchController {
    */
   _renderWorkbenchReadyState() {
     if (!this.activeDoc) return;
-
-    if (this.el.exportResultBanner) {
-      this.el.exportResultBanner.hidden = true;
-    }
-    if (this.el.chkConfirmFidelity) {
-      this.el.chkConfirmFidelity.checked = false;
-    }
 
     this._updateDocSummaryBar();
     this._renderWarningsBanner();
@@ -750,10 +796,6 @@ export class PdfWorkbenchController {
       this.el.presetHint.textContent = preset.hint;
     }
 
-    if (this.el.highCompressionNotice) {
-      this.el.highCompressionNotice.hidden = !preset.rasterize;
-    }
-
     // Calcula estimativa dinâmica real baseada nos bytes dos arquivos importados e páginas ativas
     let totalBytes = 0;
     for (const doc of this.documents.values()) {
@@ -809,32 +851,11 @@ export class PdfWorkbenchController {
     );
 
     this.pendingFidelityConfirmation = gate.requiresConfirmation;
-
-    if (this.el.fidelityGateBox && this.el.fidelityGateReasons) {
-      if (gate.requiresConfirmation) {
-        this.el.fidelityGateBox.hidden = false;
-        this.el.fidelityGateReasons.innerHTML = '';
-        for (const reason of gate.reasons) {
-          const li = document.createElement('li');
-          li.textContent = reason;
-          this.el.fidelityGateReasons.appendChild(li);
-        }
-      } else {
-        this.el.fidelityGateBox.hidden = true;
-        if (this.el.chkConfirmFidelity) {
-          this.el.chkConfirmFidelity.checked = false;
-        }
-      }
-    }
-
     this._updateExportButtonState();
   }
 
   _updateExportButtonState() {
-    if (!this.el.btnExportPdf) return;
-    if (this.pendingFidelityConfirmation) {
-      this.el.btnExportPdf.disabled = !this.el.chkConfirmFidelity?.checked;
-    } else {
+    if (this.el.btnExportPdf) {
       this.el.btnExportPdf.disabled = false;
     }
   }
@@ -896,26 +917,104 @@ export class PdfWorkbenchController {
   }
 
   /**
-   * Executa a exportação/compactação do PDF preservando o original
+   * Abre o Modal de Exportação (PR 9.2) gerenciando as 3 fases do ciclo de vida:
+   *  1. Confirmação (apenas se rasterização ou fidelidade documental)
+   *  2. Progresso com animação
+   *  3. Concluído com botão de download destacado
    */
-  async handleExportPdf() {
+  handleExportPdf() {
     if (!this.activeDoc) return;
 
-    const mode = this.el.compressionModeSelect?.value || 'standard';
+    const mode = this.el.compressionModeSelect?.value || 'medium';
+    const preset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.medium;
     const exportPlan = this.pagePlanState.getExportPlan();
-    const allowFidelityLimitations = Boolean(this.el.chkConfirmFidelity?.checked);
+    const gate = evaluateExportFidelityGate(
+      this.activeDoc.fidelityReport,
+      mode,
+      exportPlan
+    );
+
+    // Se houver limitações ou o modo rasterizar, abre fase de confirmação limpa
+    if (gate.requiresConfirmation || preset.rasterize) {
+      this._openExportModal('confirm', { gate, mode, preset });
+    } else {
+      // Modo puramente estrutural: dispara diretamente no modal de progresso
+      this._startCompressionExecution();
+    }
+  }
+
+  _openExportModal(phase, data = {}) {
+    if (!this.el.exportModal) return;
+    this.el.exportModal.hidden = false;
+
+    if (phase === 'confirm') {
+      if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = false;
+      if (this.el.exportPhaseProgress) this.el.exportPhaseProgress.hidden = true;
+      if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = true;
+
+      const { gate, mode, preset } = data;
+      if (this.el.exportConfirmPresetName) {
+        this.el.exportConfirmPresetName.textContent = preset?.name || 'Otimização';
+      }
+
+      const items = this.pagePlanState.getItems();
+      let totalBytes = 0;
+      for (const doc of this.documents.values()) {
+        totalBytes += doc.size || doc.originalBytes?.byteLength || 0;
+      }
+      let totalOriginalPages = 0;
+      for (const doc of this.documents.values()) {
+        totalOriginalPages += doc.fidelityReport?.pageCount || 0;
+      }
+      if (totalOriginalPages === 0) totalOriginalPages = items.length;
+
+      const estimate = estimateOutputSize(totalBytes, items.length, totalOriginalPages, mode);
+      if (this.el.exportConfirmEstimate) {
+        this.el.exportConfirmEstimate.textContent = `~${estimate.formattedEstimate} (-${estimate.reductionPercent}%)`;
+      }
+
+      if (this.el.exportConfirmReasons) {
+        this.el.exportConfirmReasons.innerHTML = '';
+        const reasons = gate?.reasons?.length ? gate.reasons : [preset.hint];
+        for (const r of reasons) {
+          const li = document.createElement('li');
+          li.textContent = r;
+          this.el.exportConfirmReasons.appendChild(li);
+        }
+      }
+    } else if (phase === 'progress') {
+      if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = true;
+      if (this.el.exportPhaseProgress) this.el.exportPhaseProgress.hidden = false;
+      if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = true;
+    } else if (phase === 'success') {
+      if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = true;
+      if (this.el.exportPhaseProgress) this.el.exportPhaseProgress.hidden = true;
+      if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = false;
+    }
+  }
+
+  _closeExportModal() {
+    if (!this.el.exportModal) return;
+    this.el.exportModal.hidden = true;
+    if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = true;
+    if (this.el.exportPhaseProgress) this.el.exportPhaseProgress.hidden = true;
+    if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = true;
+  }
+
+  async _startCompressionExecution() {
+    if (!this.activeDoc) return;
+
+    const mode = this.el.compressionModeSelect?.value || 'medium';
+    const exportPlan = this.pagePlanState.getExportPlan();
 
     this.activeAbortController = new AbortController();
     const { signal } = this.activeAbortController;
 
-    this._setViewState('processing');
-    this._updateProcessingStatus(
-      mode === 'high'
-        ? 'Executando Alta Compactação (Rasterização Controlada)...'
-        : 'Gerando documento PDF...',
-      'Preparando páginas selecionadas localmente',
-      10
-    );
+    this._openExportModal('progress');
+    if (this.el.exportProgressDocname) {
+      this.el.exportProgressDocname.textContent = this.activeDoc.name;
+    }
+    this._updateModalProgress('Iniciando processamento do documento...', 5);
 
     try {
       let result;
@@ -925,77 +1024,75 @@ export class PdfWorkbenchController {
         result = await this._exportMultiDocumentPdf({
           mode,
           exportPlan,
-          allowFidelityLimitations,
+          allowFidelityLimitations: true,
           signal,
           onProgress: ({ percent, message }) => {
-            this._updateProcessingStatus(
-              'Mesclando e compactando PDF...',
-              message,
-              percent
-            );
+            this._updateModalProgress(message, percent);
           }
         });
       } else {
         result = await processAndExportPdf(this.activeDoc.originalBytes, exportPlan, {
           mode,
-          allowFidelityLimitations,
+          allowFidelityLimitations: true,
           fidelityReport: this.activeDoc.fidelityReport,
           signal,
           onProgress: ({ percent, message }) => {
-            this._updateProcessingStatus(
-              'Processando PDF...',
-              message,
-              percent
-            );
+            this._updateModalProgress(message, percent);
           }
         });
       }
 
-      this._setViewState('ready');
-
-      // Gera nome de arquivo preservando o documento original intacto
       const baseName = this.activeDoc.name.replace(/\.pdf$/i, '');
-      const suffix =
-      mode === 'standard'
-        ? '_otimizado'
-          : mode === 'none'
-        ? '_organizado'
-        : `_${mode}`;
+      const suffix = mode === 'none' ? '_organizado' : `_${mode}`;
       const outputFilename = `${baseName}${suffix}.pdf`;
 
-      triggerFileDownload(result.bytes, outputFilename, 'application/pdf');
+      this.lastExportResult = {
+        bytes: result.bytes,
+        filename: outputFilename
+      };
 
-      // Exibe comparativo transparente de tamanho
-      if (this.el.exportResultBanner) {
-        this.el.exportResultBanner.hidden = false;
-        const origStr = formatBytes(result.originalSize);
-        const outStr = formatBytes(result.outputSize);
-
+      if (this.el.exportSuccessFilename) {
+        this.el.exportSuccessFilename.textContent = outputFilename;
+      }
+      if (this.el.exportCompOriginal) {
+        this.el.exportCompOriginal.textContent = formatBytes(result.originalSize);
+      }
+      if (this.el.exportCompFinal) {
+        this.el.exportCompFinal.textContent = formatBytes(result.outputSize);
+      }
+      if (this.el.exportCompBadge) {
         if (result.wasReduced) {
-          this.el.exportResultBanner.textContent = `Exportado: "${outputFilename}" • Tamanho: ${origStr} → ${outStr} (-${result.reductionPercent}%) • ${result.pageCount} pág.`;
+          this.el.exportCompBadge.textContent = `-${result.reductionPercent}%`;
+          this.el.exportCompBadge.hidden = false;
         } else {
-          this.el.exportResultBanner.textContent = `Exportado: "${outputFilename}" • Tamanho final: ${outStr} (Original: ${origStr}) • ${result.pageCount} pág.`;
+          this.el.exportCompBadge.hidden = true;
         }
       }
 
-      this.showToast(`Novo PDF exportado com sucesso: ${outputFilename}`);
+      this._openExportModal('success');
+      this.showToast(`Documento pronto: ${outputFilename}`);
     } catch (err) {
-      this._setViewState('ready');
+      this._closeExportModal();
 
       if (err?.name === 'AbortError' || signal.aborted) {
-        this.showToast('Exportação cancelada pelo usuário.');
-        return;
-      }
-
-      if (err instanceof PdfFidelityError) {
-        this._updateCompressionAndFidelityUi();
-        this.showToast('Confirme ciência das limitações de fidelidade antes de exportar.');
+        this.showToast('Compactação cancelada pelo usuário.');
         return;
       }
 
       this.showToast(`Erro ao exportar PDF: ${err?.message || 'Falha inesperada'}`);
     } finally {
       this.activeAbortController = null;
+    }
+  }
+
+  _updateModalProgress(message, percent = 0) {
+    if (this.el.exportProgressMessage) this.el.exportProgressMessage.textContent = message;
+    if (this.el.exportProgressFill) {
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      this.el.exportProgressFill.style.width = `${clamped}%`;
+    }
+    if (this.el.exportProgressPercent) {
+      this.el.exportProgressPercent.textContent = `${Math.round(percent)}%`;
     }
   }
 

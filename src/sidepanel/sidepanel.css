@@ -212,47 +212,9 @@ body {
   transform: translateY(-1px);
 }
 
-.mode-header-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 99px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.mode-badge-title {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.mode-badge-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.dot-pdf {
-  background-color: #dc2626;
-  box-shadow: 0 0 6px rgba(220, 38, 38, 0.6);
-}
-
-.dot-converter {
-  background-color: #d97706;
-  box-shadow: 0 0 6px rgba(217, 119, 6, 0.6);
-}
-
-.dot-lgpd {
-  background-color: #059669;
-  box-shadow: 0 0 6px rgba(5, 150, 105, 0.6);
-}
-
-.dot-images {
-  background-color: #2563eb;
-  box-shadow: 0 0 6px rgba(37, 99, 235, 0.6);
+body.is-tab-mode .btn-open-fulltab,
+body.is-tab-mode .btn-expand-tab-inline {
+  display: none !important;
 }
 
 /* ==========================================================================
@@ -669,7 +631,7 @@ body {
 }
 
 .doc-filename {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
@@ -678,13 +640,13 @@ body {
 }
 
 .badge-sig-alert {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   background-color: #fef3c7;
   color: #92400e;
   border: 1px solid #fde68a;
   border-radius: 4px;
-  padding: 1px 5px;
+  padding: 2px 6px;
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -693,8 +655,8 @@ body {
 .doc-submeta {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
+  gap: 5px;
+  font-size: 11.5px;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -707,19 +669,19 @@ body {
 .doc-header-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 /* ==========================================================================
-   BARRA DE FERRAMENTAS UNIFICADA EM 1 LINHA (PR 9.1)
+   BARRA DE FERRAMENTAS UNIFICADA EM 1 LINHA (PR 9.1 / 9.2)
    ========================================================================== */
 .pdf-unified-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  padding: 6px 8px;
+  gap: 5px;
+  padding: 6px 10px;
   background-color: #f1f5f9;
   border-bottom: 1px solid var(--border-color);
   flex-shrink: 0;
@@ -731,22 +693,22 @@ body {
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 
 .toolbar-sep {
   width: 1px;
-  height: 18px;
+  height: 20px;
   background-color: #cbd5e1;
-  margin: 0 3px;
+  margin: 0 4px;
   flex-shrink: 0;
 }
 
 .toolbar-counter {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: #475569;
-  padding: 2px 6px;
+  color: #334155;
+  padding: 3px 7px;
   background-color: #e2e8f0;
   border-radius: 4px;
   white-space: nowrap;
@@ -756,16 +718,20 @@ body {
   appearance: none;
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 5px;
-  padding: 4px 7px;
-  font-size: 11px;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
   font-weight: 600;
-  color: #334155;
+  color: #1e293b;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
   transition: all 0.12s ease;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -1049,7 +1015,7 @@ body {
 }
 
 .dock-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
@@ -1058,8 +1024,8 @@ body {
 .select-clean {
   flex: 1;
   min-width: 0;
-  padding: 5px 8px;
-  font-size: 11.5px;
+  padding: 6px 10px;
+  font-size: 12.5px;
   font-family: inherit;
   font-weight: 600;
   color: var(--text-primary);
@@ -1078,18 +1044,18 @@ body {
 .size-estimate-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
+  gap: 5px;
+  padding: 5px 10px;
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .estimate-tag {
   color: #166534;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .estimate-val {
@@ -1098,18 +1064,18 @@ body {
 }
 
 .dock-preset-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: #475569;
   line-height: 1.35;
-  padding: 4px 7px;
+  padding: 5px 8px;
   background-color: #f8fafc;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
 }
 
 .btn-export-clean {
-  padding: 9px 12px;
-  font-size: 13px;
+  padding: 10px 16px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.2px;
   border-radius: 8px;
@@ -1769,33 +1735,261 @@ body {
 }
 
 /* ==========================================================================
-   MODO TELA CHEIA / RESPONSIVIDADE WIDESCREEN (PR 9.1)
+   MODAL DE EXPORTAÇÃO, PROGRESSO E DOWNLOAD (PR 9.2)
    ========================================================================== */
-@media (min-width: 600px) {
-  .pdf-pages-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .page-thumb-stage {
-    height: 180px;
-  }
-
-  .page-thumb-canvas {
-    max-height: 165px;
-  }
-
-  .pdf-export-dock {
-    padding: 10px 16px;
-  }
+.pdf-modal-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
-@media (min-width: 900px) {
+.pdf-modal-container[hidden] {
+  display: none !important;
+}
+
+.modal-export-window {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 20px 45px -8px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modalEnter 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.export-phase {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.export-phase[hidden] {
+  display: none !important;
+}
+
+/* Fase 1: Confirmação / Aviso */
+.export-confirm-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.export-confirm-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.export-confirm-desc {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+  margin: 0 0 10px 0;
+}
+
+.export-reasons-list {
+  padding-left: 18px;
+  margin: 0 0 12px 0;
+  font-size: 12px;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.confirm-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.confirm-stat-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.confirm-stat-val {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #16a34a;
+}
+
+.export-safe-note {
+  font-size: 11.5px;
+  color: #64748b;
+  text-align: center;
+  margin: 0;
+}
+
+/* Fase 2: Progresso com Animação */
+.export-progress-body {
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.export-spinner-large {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spinnerSpin 0.7s linear infinite;
+}
+
+.export-progress-msg {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.export-percent-badge {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2563eb;
+  background-color: #eff6ff;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.footer-center {
+  justify-content: center;
+}
+
+/* Fase 3: Sucesso com Download */
+.export-success-body {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.export-success-icon-wrap {
+  width: 64px;
+  height: 64px;
+  background-color: #dcfce7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.export-success-filename {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  word-break: break-all;
+}
+
+.export-comparison-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.comp-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.comp-label {
+  font-size: 11px;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.comp-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.comp-highlight {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.comp-arrow {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.comp-badge {
+  font-size: 12px;
+  font-weight: 800;
+  background-color: #dcfce7;
+  color: #15803d;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.btn-lg-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-lg-download:hover {
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+}
+
+/* ==========================================================================
+   MODO TELA CHEIA / RESPONSIVIDADE WIDESCREEN (PR 9.2)
+   ========================================================================== */
+@media (min-width: 600px) {
+  body {
+    font-size: 14.5px;
+  }
+
   .pdf-pages-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 16px;
-    padding: 16px 24px;
+    padding: 16px 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .page-thumb-stage {
@@ -1806,21 +2000,162 @@ body {
     max-height: 200px;
   }
 
-  .pdf-unified-toolbar {
-    padding: 8px 16px;
-    gap: 8px;
+  .doc-filename {
+    font-size: 15px;
   }
 
   .btn-tb {
-    padding: 5px 10px;
-    font-size: 12px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .pdf-export-dock {
+    padding: 12px 20px;
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    font-size: 15px;
+  }
+
+  .doc-header-bar {
+    padding: 10px 24px;
+  }
+
+  .doc-filename {
+    font-size: 17px;
+  }
+
+  .doc-submeta {
+    font-size: 13px;
+  }
+
+  .doc-header-actions .btn-ghost-sm,
+  .doc-header-actions .btn-danger-sm {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .pdf-unified-toolbar {
+    padding: 10px 24px;
+    gap: 10px;
+    background-color: #f8fafc;
+  }
+
+  .toolbar-sep {
+    height: 24px;
+    margin: 0 6px;
+  }
+
+  .toolbar-counter {
+    font-size: 12.5px;
+    padding: 4px 10px;
+  }
+
+  .btn-tb {
+    padding: 7px 14px;
+    font-size: 13.5px;
+    height: 36px;
+    border-radius: 6px;
+  }
+
+  .pdf-pages-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 24px;
+    padding: 24px 32px;
+    max-width: 1500px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .pdf-page-card {
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+  }
+
+  .page-card-header {
+    padding: 8px 12px;
+  }
+
+  .page-select-wrap {
+    font-size: 13.5px;
+    gap: 8px;
+  }
+
+  .page-select-chk {
+    width: 16px;
+    height: 16px;
+  }
+
+  .page-orig-badge,
+  .page-rot-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+
+  .page-thumb-stage {
+    height: 270px;
+    padding: 14px;
+  }
+
+  .page-thumb-canvas {
+    max-height: 245px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-card-overlay {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    border-radius: 7px;
+  }
+
+  .pdf-export-dock {
+    padding: 16px 32px;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
   }
 
   .dock-controls-row {
-    max-width: 700px;
+    max-width: 850px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .dock-label {
+    font-size: 13.5px;
+  }
+
+  .select-clean {
+    font-size: 13.5px;
+    padding: 8px 12px;
+    height: 40px;
+  }
+
+  .size-estimate-pill {
+    font-size: 13px;
+    padding: 7px 14px;
+  }
+
+  .dock-preset-hint {
+    max-width: 850px;
+    margin: 0 auto;
+    width: 100%;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    box-sizing: border-box;
   }
 
   .btn-export-clean {
-    max-width: 700px;
+    max-width: 850px;
+    margin: 0 auto;
+    width: 100%;
+    font-size: 15px;
+    padding: 12px 20px;
+    height: 46px;
   }
 }
+

@@ -75,13 +75,22 @@ class DeskAdminOrchestrator {
       });
     });
 
-    // Abertura em Tela Cheia / Nova Aba (PR 9.1 - Resolução da restrição espacial da HUD)
+    // Abertura em Tela Cheia / Nova Aba (PR 9.2 - Fecha Side Panel para não manter 2 instâncias)
     const openInFullTab = () => {
       try {
         if (typeof chrome !== 'undefined' && chrome.tabs?.create && chrome.runtime?.getURL) {
-          chrome.tabs.create({ url: chrome.runtime.getURL('src/sidepanel/sidepanel.html') });
+          chrome.tabs.create(
+            { url: chrome.runtime.getURL('src/sidepanel/sidepanel.html?mode=tab') },
+            () => {
+              window.close();
+            }
+          );
+          setTimeout(() => {
+            try { window.close(); } catch (_) { }
+          }, 150);
         } else {
-          window.open(window.location.href, '_blank');
+          window.open(window.location.href.split('?')[0] + '?mode=tab', '_blank');
+          window.close();
         }
       } catch (err) {
         console.error('Falha ao abrir em tela cheia:', err);
@@ -89,10 +98,15 @@ class DeskAdminOrchestrator {
     };
 
     document.getElementById('btn-open-fulltab')?.addEventListener('click', openInFullTab);
-    document.getElementById('btn-pdf-expand-fullscreen')?.addEventListener('click', openInFullTab);
     document.querySelectorAll('[data-action="open-fulltab"]').forEach(btn => {
       btn.addEventListener('click', openInFullTab);
     });
+
+    // Detecta se já está rodando em modo aba cheia para suprimir botões redundantes
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') === 'tab' || window.location.hash === '#tab') {
+      document.body.classList.add('is-tab-mode');
+    }
 
     this.el.btnToastClose?.addEventListener('click', () => this.hideToast());
   }

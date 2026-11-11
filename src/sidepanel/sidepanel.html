@@ -132,17 +132,10 @@
       <!-- MODO 1: BANCADA DE PDF                                             -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="pdf" aria-label="Bancada de PDF" hidden>
-        <!-- Barra de Retorno à Mesa com Identificação e Expansão de Tela -->
+        <!-- Barra de Retorno à Mesa -->
         <div class="mode-return-bar">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
-          </button>
-          <div class="mode-header-badge">
-            <span class="mode-badge-dot dot-pdf"></span>
-            <span class="mode-badge-title">Módulo PDF</span>
-          </div>
-          <button type="button" id="btn-pdf-expand-fullscreen" class="btn-expand-tab-inline" title="Abrir em Tela Cheia (Nova Aba do Navegador)">
-            ⛶ Tela Cheia
           </button>
         </div>
 
@@ -280,21 +273,8 @@
 
             <p id="pdf-preset-hint" class="dock-preset-hint">Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).</p>
 
-            <!-- Gate Bloqueante de Fidelidade (somente exibido se estritamente necessário) -->
-            <div id="pdf-fidelity-gate-box" class="fidelity-gate-box" hidden>
-              <p class="gate-title">Aviso de Fidelidade:</p>
-              <ul id="pdf-fidelity-gate-reasons" class="gate-reasons-list"></ul>
-              <label class="gate-confirm-label">
-                <input type="checkbox" id="chk-pdf-confirm-fidelity">
-                <span>Ciente das características acima para a exportação.</span>
-              </label>
-            </div>
-
-            <!-- Resultado Pós-Exportação -->
-            <div id="pdf-export-result-banner" class="export-result-banner" hidden></div>
-
             <button type="button" id="btn-pdf-export" class="btn-primary btn-block btn-export-clean">
-              Exportar Novo PDF
+              Compactar e Exportar PDF
             </button>
           </div>
         </div>
@@ -304,15 +284,11 @@
       <!-- MODO 2: CONVERSOR LOCAL                                            -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="converter" aria-label="Conversor de Arquivos" hidden>
-        <!-- Barra de Retorno à Mesa com Identificação -->
+        <!-- Barra de Retorno à Mesa -->
         <div class="mode-return-bar">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
           </button>
-          <div class="mode-header-badge">
-            <span class="mode-badge-dot dot-converter"></span>
-            <span class="mode-badge-title">Conversor de Formatos</span>
-          </div>
         </div>
         <div class="panel-pad">
           <div id="conv-dropzone" class="dropzone-box dropzone-compact" tabindex="0" role="button">
@@ -357,15 +333,11 @@
       <!-- MODO 3: TEXTO, CSV, JSON & ANONIMIZAÇÃO LGPD                       -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="text" aria-label="Ferramentas de Texto e LGPD" hidden>
-        <!-- Barra de Retorno à Mesa com Identificação -->
+        <!-- Barra de Retorno à Mesa -->
         <div class="mode-return-bar">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
           </button>
-          <div class="mode-header-badge">
-            <span class="mode-badge-dot dot-lgpd"></span>
-            <span class="mode-badge-title">Módulo LGPD &amp; Texto</span>
-          </div>
         </div>
         <div class="text-workbench">
           <div class="doc-header-bar">
@@ -442,15 +414,11 @@
       <!-- MODO 4: IMAGENS                                                    -->
       <!-- ================================================================== -->
       <section class="mode-panel" data-mode-panel="images" aria-label="Manipulação de Imagens" hidden>
-        <!-- Barra de Retorno à Mesa com Identificação -->
+        <!-- Barra de Retorno à Mesa -->
         <div class="mode-return-bar">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
           </button>
-          <div class="mode-header-badge">
-            <span class="mode-badge-dot dot-images"></span>
-            <span class="mode-badge-title">Módulo Imagens</span>
-          </div>
         </div>
         <div id="img-empty-state" class="state-container">
           <div id="img-dropzone" class="dropzone-box" tabindex="0" role="button">
@@ -531,6 +499,110 @@
             <button type="button" id="btn-pdf-preview-next" class="btn-tool-xs" title="Próxima página">▶</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal de Compactação, Progresso e Download (PR 9.2) -->
+    <div id="pdf-export-modal" class="pdf-modal-container" hidden role="dialog" aria-modal="true"
+      aria-label="Processamento e Exportação de PDF">
+      <div class="modal-backdrop" id="pdf-export-backdrop"></div>
+      <div class="modal-window modal-export-window">
+
+        <!-- Fase 1: Confirmação / Aviso de Otimização (Apenas para rasterização ou limitações) -->
+        <div id="export-phase-confirm" class="export-phase" hidden>
+          <div class="modal-header">
+            <div class="modal-title-group">
+              <h3 class="modal-title">Confirmar Otimização do PDF</h3>
+              <span id="export-confirm-preset-name" class="modal-submeta">Compactação Média</span>
+            </div>
+            <button type="button" id="btn-export-close-confirm" class="btn-modal-close" aria-label="Fechar">✕</button>
+          </div>
+          <div class="modal-body export-confirm-body">
+            <div class="export-confirm-card">
+              <div class="confirm-info">
+                <p id="export-confirm-desc" class="export-confirm-desc">
+                  O modo selecionado realiza reconstrução de alta resolução (144 DPI) para atingir redução significativa de tamanho.
+                </p>
+                <ul id="export-confirm-reasons" class="export-reasons-list"></ul>
+                <div class="confirm-stat-row">
+                  <span class="confirm-stat-label">Estimativa Calculada:</span>
+                  <span id="export-confirm-estimate" class="confirm-stat-val">~323 KB (-37%)</span>
+                </div>
+              </div>
+            </div>
+            <p class="export-safe-note">O documento original permanecerá 100% intocado no seu computador.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="btn-export-cancel-confirm" class="btn-secondary btn-sm">Cancelar</button>
+            <button type="button" id="btn-export-proceed" class="btn-primary btn-sm">Iniciar Compactação</button>
+          </div>
+        </div>
+
+        <!-- Fase 2: Progresso com Animação -->
+        <div id="export-phase-progress" class="export-phase" hidden>
+          <div class="modal-header">
+            <div class="modal-title-group">
+              <h3 class="modal-title">Compactando PDF...</h3>
+              <span id="export-progress-docname" class="modal-submeta">Processando páginas localmente</span>
+            </div>
+          </div>
+          <div class="modal-body export-progress-body">
+            <div class="export-spinner-large"></div>
+            <p id="export-progress-message" class="export-progress-msg">Processando página 1 de 5...</p>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <div id="export-progress-fill" class="progress-fill" style="width: 20%;"></div>
+            </div>
+            <span id="export-progress-percent" class="export-percent-badge">20%</span>
+          </div>
+          <div class="modal-footer footer-center">
+            <button type="button" id="btn-export-cancel-work" class="btn-secondary btn-sm">Cancelar</button>
+          </div>
+        </div>
+
+        <!-- Fase 3: Concluído com Botão de Download em Destaque -->
+        <div id="export-phase-success" class="export-phase" hidden>
+          <div class="modal-header">
+            <div class="modal-title-group">
+              <h3 class="modal-title">PDF Pronto para Download!</h3>
+              <span class="modal-submeta">Processamento local concluído</span>
+            </div>
+            <button type="button" id="btn-export-close-success" class="btn-modal-close" aria-label="Fechar">✕</button>
+          </div>
+          <div class="modal-body export-success-body">
+            <div class="export-success-icon-wrap">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h4 id="export-success-filename" class="export-success-filename">documento_otimizado.pdf</h4>
+            <div class="export-comparison-box">
+              <div class="comp-col">
+                <span class="comp-label">Original</span>
+                <span id="export-comp-original" class="comp-val">511.55 KB</span>
+              </div>
+              <div class="comp-arrow">➔</div>
+              <div class="comp-col">
+                <span class="comp-label">Otimizado</span>
+                <span id="export-comp-final" class="comp-val comp-highlight">318.40 KB</span>
+              </div>
+              <div class="comp-badge" id="export-comp-badge">-37.8%</div>
+            </div>
+            <button type="button" id="btn-export-download-file" class="btn-primary btn-block btn-lg-download">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Baixar Novo PDF</span>
+            </button>
+            <p class="export-safe-note">O arquivo original permanece intacto no seu computador.</p>
+          </div>
+          <div class="modal-footer footer-center">
+            <button type="button" id="btn-export-finish" class="btn-secondary btn-sm">Concluir</button>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
