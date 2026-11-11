@@ -38,9 +38,15 @@ class DeskParticleEngine {
     this.isActive = false;
 
     // Cores de base e interpolação (lerp)
-    this.baseRGB = { r: 148, g: 163, b: 184 }; // Slate suave padrão
+    this.baseRGB = { r: 148, g: 163, b: 184 }; // Slate neutro elegante
     this.currentRGB = { ...this.baseRGB };
     this.targetRGB = { ...this.baseRGB };
+
+    // Aura Luminosa de Fundo (PR19.2 - Visibilidade Vibrante)
+    this.currentAuraAlpha = 0;
+    this.targetAuraAlpha = 0;
+    this.auraPos = { x: 0, y: 0 };
+    this.targetAuraPos = { x: 0, y: 0 };
 
     this.width = 0;
     this.height = 0;
@@ -70,29 +76,41 @@ class DeskParticleEngine {
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.scale(this.dpr, this.dpr);
+
+    if (this.auraPos.x === 0 && this.auraPos.y === 0) {
+      this.auraPos = { x: this.width / 2, y: this.height / 2 };
+      this.targetAuraPos = { ...this.auraPos };
+    }
   }
 
   _createParticles() {
-    const count = Math.min(Math.floor(this.width / 16), 55);
+    // Densidade calibrada para alta visibilidade sem poluir
+    const count = Math.min(Math.max(Math.floor(this.width / 15), 45), 75);
     this.particles = [];
     for (let i = 0; i < count; i++) {
       this.particles.push({
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        vx: (Math.random() - 0.5) * 0.65,
-        vy: (Math.random() - 0.5) * 0.65,
-        size: Math.random() * 2.2 + 1.2,
-        alpha: Math.random() * 0.45 + 0.25
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: (Math.random() - 0.5) * 0.7,
+        size: Math.random() * 2.8 + 2.2, // 2.2px a 5.0px (claramente visíveis)
+        baseAlpha: Math.random() * 0.35 + 0.35,
+        phase: Math.random() * Math.PI * 2
       });
     }
   }
 
-  setTargetColor(r, g, b) {
+  setTargetColor(r, g, b, focalX, focalY) {
     this.targetRGB = { r, g, b };
+    this.targetAuraAlpha = 0.75; // Aura bem evidente e nítida
+    if (typeof focalX === 'number' && typeof focalY === 'number') {
+      this.targetAuraPos = { x: focalX, y: focalY };
+    }
   }
 
   resetTargetColor() {
     this.targetRGB = { ...this.baseRGB };
+    this.targetAuraAlpha = 0;
   }
 
   resume() {
@@ -116,10 +134,14 @@ class DeskParticleEngine {
   loop() {
     if (!this.isActive) return;
 
-    // Interpolação de cor fluida e orgânica
-    this.currentRGB.r += (this.targetRGB.r - this.currentRGB.r) * 0.08;
-    this.currentRGB.g += (this.targetRGB.g - this.currentRGB.g) * 0.08;
-    this.currentRGB.b += (this.targetRGB.b - this.currentRGB.b) * 0.08;
+    // Interpolação suave e responsiva de cor e aura
+    this.currentRGB.r += (this.targetRGB.r - this.currentRGB.r) * 0.09;
+    this.currentRGB.g += (this.targetRGB.g - this.currentRGB.g) * 0.09;
+    this.currentRGB.b += (this.targetRGB.b - this.currentRGB.b) * 0.09;
+
+    this.currentAuraAlpha += (this.targetAuraAlpha - this.currentAuraAlpha) * 0.08;
+    this.auraPos.x += (this.targetAuraPos.x - this.auraPos.x) * 0.1;
+    this.auraPos.y += (this.targetAuraPos.y - this.auraPos.y) * 0.1;
 
     const r = Math.round(this.currentRGB.r);
     const g = Math.round(this.currentRGB.g);
@@ -127,10 +149,26 @@ class DeskParticleEngine {
 
     this.ctx.clearRect(0, 0, this.width, this.height);
 
-    const maxDist = 95;
+    // 1. AURA AMBIENTE RADIAL EXPANSIVA (Glow atmosférico que muda de cor de forma inconfundível)
+    if (this.currentAuraAlpha > 0.01) {
+      const auraRadius = Math.max(this.width, this.height) * 0.75;
+      const auraGradient = this.ctx.createRadialGradient(
+        this.auraPos.x, this.auraPos.y, 30,
+        this.auraPos.x, this.auraPos.y, auraRadius
+      );
+      auraGradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${this.currentAuraAlpha * 0.22})`);
+      auraGradient.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${this.currentAuraAlpha * 0.11})`);
+      auraGradient.addColorStop(0.7, `rgba(${r}, ${g}, ${b}, ${this.currentAuraAlpha * 0.03})`);
+      auraGradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+      this.ctx.fillStyle = auraGradient;
+      this.ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    const maxDist = 120;
     const len = this.particles.length;
 
-    // 1. Linhas sutis entre partículas próximas
+    // 2. Linhas conectivas com brilho e espessura nítidos
     for (let i = 0; i < len; i++) {
       const p1 = this.particles[i];
       for (let j = i + 1; j < len; j++) {
@@ -140,9 +178,10 @@ class DeskParticleEngine {
         const dist = Math.sqrt(dx * dx + dy * dy);
 
         if (dist < maxDist) {
-          const lineAlpha = (1 - dist / maxDist) * 0.2;
+          const proximity = 1 - dist / maxDist;
+          const lineAlpha = proximity * (0.22 + this.currentAuraAlpha * 0.38);
           this.ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${lineAlpha})`;
-          this.ctx.lineWidth = 1;
+          this.ctx.lineWidth = 1.2 + this.currentAuraAlpha * 0.6;
           this.ctx.beginPath();
           this.ctx.moveTo(p1.x, p1.y);
           this.ctx.lineTo(p2.x, p2.y);
@@ -151,20 +190,33 @@ class DeskParticleEngine {
       }
     }
 
-    // 2. Pontos luminosos com movimento contínuo
+    // 3. Pontos luminosos com pulso orgânico e halo
+    const isThemed = this.currentAuraAlpha > 0.05;
     for (let i = 0; i < len; i++) {
       const p = this.particles[i];
       p.x += p.vx;
       p.y += p.vy;
+      p.phase += 0.035;
 
       if (p.x < 0) p.x = this.width;
       else if (p.x > this.width) p.x = 0;
       if (p.y < 0) p.y = this.height;
       else if (p.y > this.height) p.y = 0;
 
-      this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+      const pulseSize = p.size + Math.sin(p.phase) * 0.8;
+      const alpha = Math.min(1, p.baseAlpha + this.currentAuraAlpha * 0.38);
+
+      // Desenha halo suave ao redor da partícula
+      if (isThemed) {
+        this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.4})`;
+        this.ctx.beginPath();
+        this.ctx.arc(p.x, p.y, pulseSize * 1.8, 0, Math.PI * 2);
+        this.ctx.fill();
+      }
+
+      this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
       this.ctx.beginPath();
-      this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      this.ctx.arc(p.x, p.y, pulseSize, 0, Math.PI * 2);
       this.ctx.fill();
     }
 
@@ -233,10 +285,14 @@ class DeskAdminOrchestrator {
       const targetMode = card.getAttribute('data-desk-card');
       const color = CARD_COLORS[targetMode];
 
-      // Quando o mouse passa por cima, as partículas assumem a cor do ícone
+      // Quando o mouse passa por cima, as partículas e o background assumem a cor do ícone com aura focal
       card.addEventListener('mouseenter', () => {
         if (color && this.particleEngine) {
-          this.particleEngine.setTargetColor(color.r, color.g, color.b);
+          const rect = card.getBoundingClientRect();
+          const canvasRect = this.particleEngine.canvas?.getBoundingClientRect();
+          const focalX = canvasRect ? (rect.left + rect.width / 2) - canvasRect.left : rect.left + rect.width / 2;
+          const focalY = canvasRect ? (rect.top + rect.height / 2) - canvasRect.top : rect.top + rect.height / 2;
+          this.particleEngine.setTargetColor(color.r, color.g, color.b, focalX, focalY);
         }
       });
 
