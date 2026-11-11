@@ -106,7 +106,7 @@ export async function openPdfJsDocument(bytes, extraOptions = {}) {
   } catch (err) {
     try {
       await loadingTask.destroy();
-    } catch (_) {}
+    } catch (_) { }
 
     if (
       err?.name === 'PasswordException' ||
@@ -263,7 +263,7 @@ export async function inspectPdfFidelity(bytes, existingPdfLibDoc = null) {
         }
       }
     }
-  } catch (_) {}
+  } catch (_) { }
 
   // 2. Inspeção página a página: dimensões, orientação, rotação e anotações
   const COMPLEX_ANNOT_SUBTYPES = new Set([
@@ -338,7 +338,7 @@ export async function inspectPdfFidelity(bytes, existingPdfLibDoc = null) {
           }
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     pagesMeta.push({
       originalIndex: i,
@@ -470,123 +470,162 @@ export function evaluateExportFidelityGate(fidelity, compressionMode, pagePlan) 
     }
   }
 
-  // 2. Modo Alta Compactação (Rasterização): degrada texto selecionável, formulários e anotações interativas
-  if (compressionMode === 'high') {
-    reasons.push(
-      'O modo Alta Compactação reconstrói cada página como imagem otimizada: textos deixarão de ser selecionáveis/pesquisáveis.'
-    );
-    if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0) {
+    // 2. Modos de Rasterização / Compactação Agressiva: degrada texto selecionável, formulários e anotações interativas
+    const isRasterMode = ['high', 'ecac', 'pje', 'whatsapp'].includes(compressionMode);
+    if (isRasterMode) {
       reasons.push(
-        `Os ${fidelity.formFieldsCount} campo(s) de formulário interativo serão achatados em imagem estática e não poderão mais ser preenchidos.`
+      'O perfil selecionado reconstrói páginas como imagens JPEG otimizadas para atingir o limite de peso: textos deixarão de ser selecionáveis/pesquisáveis.'
+      );
+      if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0) {
+        reasons.push(
+          `Os ${fidelity.formFieldsCount} campo(s) de formulário interativo serão achatados em imagem estática e não poderão mais ser preenchidos.`
+        );
+      }
+      if (fidelity.nonWidgetAnnotationsCount > 0) {
+        reasons.push(
+          `As ${fidelity.nonWidgetAnnotationsCount} anotação(ões) deixarão de ser objetos editáveis independentes.`
+        );
+      }
+    } else {
+      // 3. Modo Estrutural: se houver AcroForm e páginas forem excluídas ou reordenadas,
+      // alertar sobre possível impacto em referências cruzadas de campos
+      const isOrderChanged = pagePlan.some((item, idx) => item.originalIndex !== idx);
+      const isPageDeleted = pagePlan.length !== fidelity.pageCount;
+
+      if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0 && (isOrderChanged || isPageDeleted)) {
+        reasons.push(
+          'O documento possui campos de formulário (AcroForm) e sofreu exclusão ou reordenação de páginas. Campos vinculados às páginas alteradas serão removidos ou reindexados.'
+        );
+      }
+    }
+
+    return {
+      requiresConfirmation: reasons.length > 0,
+      reasons
+    };
+  }
+
+  /**
+   * Executa a manipulação estrutural de páginas (exclusão, rotação, reordenação) usando pdf-lib.
+   * Preserva páginas em suas dimensões originais (MediaBox/CropBox), fontes incorporadas e anotações suportadas.
+   *
+   * @param {Uint8Array} originalBytes Bytes originais do PDF (imutáveis)
+   * @param {Array<{ originalIndex: number, rotationDelta?: number }>} pagePlan Plano de páginas
+   * @param {Object} [options]
+   * @param {boolean} [options.useObjectStreams=true] Habilita compressão de Object Streams (Modo Padrão)
+   * @param {boolean} [options.allowFidelityLimitations=false] Confirmação explícita quando houver limitação detectada
+   * @param {Object} [options.fidelityReport] Relatório pré-calculado opcional
+   * @returns {Promise<{ bytes: Uint8Array, pageCount: number, fidelityReport: Object }>}
+   */
+  export async function exportStructuralPdf(originalBytes, pagePlan, options = {}) {
+    const {
+      useObjectStreams = true,
+      allowFidelityLimitations = false,
+      fidelityReport = null
+    } = options;
+
+    if (!originalBytes || originalBytes.byteLength === 0) {
+      throw new PdfCorruptedError('Nenhum dado de PDF fornecido para exportação.');
+    }
+
+    if (!Array.isArray(pagePlan) || pagePlan.length === 0) {
+      throw new Error('O documento exportado deve conter pelo menos 1 página ativa.');
+    }
+
+    const PDFLib = await getPdfLib();
+    const { degrees } = PDFLib;
+
+    // Carrega uma instância limpa a partir de cópia dos bytes originais
+    const workingDoc = await openPdfLibDocument(originalBytes);
+    const report = fidelityReport || (await inspectPdfFidelity(originalBytes, workingDoc));
+
+    // Verifica o Gate Bloqueante de Fidelidade
+    const gate = evaluateExportFidelityGate(report, 'standard', pagePlan);
+    if (gate.requiresConfirmation && !allowFidelityLimitations) {
+      throw new PdfFidelityError(
+        'A operação requer confirmação explícita de limitações de fidelidade documental antes de exportar.',
+        gate.reasons,
+        'FIDELITY_CONFIRMATION_REQUIRED'
       );
     }
-    if (fidelity.nonWidgetAnnotationsCount > 0) {
-      reasons.push(
-        `As ${fidelity.nonWidgetAnnotationsCount} anotação(ões) deixarão de ser objetos editáveis independentes.`
-      );
+
+    const totalOriginalPages = workingDoc.getPageCount();
+    for (const step of pagePlan) {
+      if (
+        typeof step.originalIndex !== 'number' ||
+        step.originalIndex < 0 ||
+        step.originalIndex >= totalOriginalPages
+      ) {
+        throw new Error(`Índice de página inválido no plano de exportação: ${step.originalIndex}`);
+      }
     }
-  } else {
-    // 3. Modo Estrutural: se houver AcroForm e páginas forem excluídas ou reordenadas,
-    // alertar sobre possível impacto em referências cruzadas de campos
-    const isOrderChanged = pagePlan.some((item, idx) => item.originalIndex !== idx);
-    const isPageDeleted = pagePlan.length !== fidelity.pageCount;
 
-    if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0 && (isOrderChanged || isPageDeleted)) {
-      reasons.push(
-        'O documento possui campos de formulário (AcroForm) e sofreu exclusão ou reordenação de páginas. Campos vinculados às páginas alteradas serão removidos ou reindexados.'
-      );
-    }
-  }
-
-  return {
-    requiresConfirmation: reasons.length > 0,
-    reasons
-  };
-}
-
-/**
- * Executa a manipulação estrutural de páginas (exclusão, rotação, reordenação) usando pdf-lib.
- * Preserva páginas em suas dimensões originais (MediaBox/CropBox), fontes incorporadas e anotações suportadas.
- *
- * @param {Uint8Array} originalBytes Bytes originais do PDF (imutáveis)
- * @param {Array<{ originalIndex: number, rotationDelta?: number }>} pagePlan Plano de páginas
- * @param {Object} [options]
- * @param {boolean} [options.useObjectStreams=true] Habilita compressão de Object Streams (Modo Padrão)
- * @param {boolean} [options.allowFidelityLimitations=false] Confirmação explícita quando houver limitação detectada
- * @param {Object} [options.fidelityReport] Relatório pré-calculado opcional
- * @returns {Promise<{ bytes: Uint8Array, pageCount: number, fidelityReport: Object }>}
- */
-export async function exportStructuralPdf(originalBytes, pagePlan, options = {}) {
-  const {
-    useObjectStreams = true,
-    allowFidelityLimitations = false,
-    fidelityReport = null
-  } = options;
-
-  if (!originalBytes || originalBytes.byteLength === 0) {
-    throw new PdfCorruptedError('Nenhum dado de PDF fornecido para exportação.');
-  }
-
-  if (!Array.isArray(pagePlan) || pagePlan.length === 0) {
-    throw new Error('O documento exportado deve conter pelo menos 1 página ativa.');
-  }
-
-  const PDFLib = await getPdfLib();
-  const { degrees } = PDFLib;
-
-  // Carrega uma instância limpa a partir de cópia dos bytes originais
-  const workingDoc = await openPdfLibDocument(originalBytes);
-  const report = fidelityReport || (await inspectPdfFidelity(originalBytes, workingDoc));
-
-  // Verifica o Gate Bloqueante de Fidelidade
-  const gate = evaluateExportFidelityGate(report, 'standard', pagePlan);
-  if (gate.requiresConfirmation && !allowFidelityLimitations) {
-    throw new PdfFidelityError(
-      'A operação requer confirmação explícita de limitações de fidelidade documental antes de exportar.',
-      gate.reasons,
-      'FIDELITY_CONFIRMATION_REQUIRED'
-    );
-  }
-
-  const totalOriginalPages = workingDoc.getPageCount();
-  for (const step of pagePlan) {
-    if (
-      typeof step.originalIndex !== 'number' ||
-      step.originalIndex < 0 ||
-      step.originalIndex >= totalOriginalPages
-    ) {
-      throw new Error(`Índice de página inválido no plano de exportação: ${step.originalIndex}`);
-    }
-  }
-
-  // Verifica se houve apenas rotações/exclusões em ordem monotônica ou se houve reordenação
-  const isStrictlyIncreasing = pagePlan.every(
-    (item, idx) => idx === 0 || item.originalIndex > pagePlan[idx - 1].originalIndex
-  );
-
-  if (isStrictlyIncreasing) {
-    // Manipulação in-place na árvore original: preserva integralmente o catálogo (/AcroForm, /Annots, fontes)
-    const keptSet = new Set(pagePlan.map((p) => p.originalIndex));
-    const rotationByOriginalIndex = new Map(
-      pagePlan.map((p) => [p.originalIndex, p.rotationDelta || 0])
+    // Verifica se houve apenas rotações/exclusões em ordem monotônica ou se houve reordenação
+    const isStrictlyIncreasing = pagePlan.every(
+      (item, idx) => idx === 0 || item.originalIndex > pagePlan[idx - 1].originalIndex
     );
 
-    // Aplica rotações nas páginas mantidas
-    const allPages = workingDoc.getPages();
-    for (const [origIdx, delta] of rotationByOriginalIndex.entries()) {
+    if (isStrictlyIncreasing) {
+      // Manipulação in-place na árvore original: preserva integralmente o catálogo (/AcroForm, /Annots, fontes)
+      const keptSet = new Set(pagePlan.map((p) => p.originalIndex));
+      const rotationByOriginalIndex = new Map(
+        pagePlan.map((p) => [p.originalIndex, p.rotationDelta || 0])
+      );
+
+      // Aplica rotações nas páginas mantidas
+      const allPages = workingDoc.getPages();
+      for (const [origIdx, delta] of rotationByOriginalIndex.entries()) {
+        if (delta % 360 !== 0) {
+          const page = allPages[origIdx];
+          const currentAngle = page.getRotation().angle || 0;
+          const nextAngle = (((currentAngle + delta) % 360) + 360) % 360;
+          page.setRotation(degrees(nextAngle));
+        }
+      }
+
+      // Remove páginas excluídas de trás para frente para não deslocar índices anteriores
+      for (let i = totalOriginalPages - 1; i >= 0; i--) {
+        if (!keptSet.has(i)) {
+          workingDoc.removePage(i);
+        }
+      }
+
+      const savedBytes = await workingDoc.save({
+        useObjectStreams: Boolean(useObjectStreams),
+        addDefaultPage: false,
+        updateFieldAppearances: false
+      });
+
+      return {
+        bytes: new Uint8Array(savedBytes),
+        pageCount: workingDoc.getPageCount(),
+        fidelityReport: report
+      };
+    }
+
+    // Caso haja reordenação da sequência de páginas:
+    // Reordena diretamente as referências de páginas dentro do mesmo documento (ou copia páginas mantendo boxes e anotações)
+    const originalPages = workingDoc.getPages();
+
+    // Primeiro aplica as rotações necessárias nas páginas que serão utilizadas
+    // Como cada índice original na mesa é único, podemos ajustar diretamente e remontar a árvore de páginas
+    for (const item of pagePlan) {
+      const delta = item.rotationDelta || 0;
       if (delta % 360 !== 0) {
-        const page = allPages[origIdx];
+        const page = originalPages[item.originalIndex];
         const currentAngle = page.getRotation().angle || 0;
         const nextAngle = (((currentAngle + delta) % 360) + 360) % 360;
         page.setRotation(degrees(nextAngle));
       }
     }
 
-    // Remove páginas excluídas de trás para frente para não deslocar índices anteriores
+    // Reconstrói a ordem no workingDoc inserindo as páginas na sequência planejada e removendo as antigas
+    const plannedPages = pagePlan.map((item) => originalPages[item.originalIndex]);
     for (let i = totalOriginalPages - 1; i >= 0; i--) {
-      if (!keptSet.has(i)) {
-        workingDoc.removePage(i);
-      }
+      workingDoc.removePage(i);
+    }
+    for (let i = 0; i < plannedPages.length; i++) {
+      workingDoc.insertPage(i, plannedPages[i]);
     }
 
     const savedBytes = await workingDoc.save({
@@ -601,42 +640,4 @@ export async function exportStructuralPdf(originalBytes, pagePlan, options = {})
       fidelityReport: report
     };
   }
-
-  // Caso haja reordenação da sequência de páginas:
-  // Reordena diretamente as referências de páginas dentro do mesmo documento (ou copia páginas mantendo boxes e anotações)
-  const originalPages = workingDoc.getPages();
-
-  // Primeiro aplica as rotações necessárias nas páginas que serão utilizadas
-  // Como cada índice original na mesa é único, podemos ajustar diretamente e remontar a árvore de páginas
-  for (const item of pagePlan) {
-    const delta = item.rotationDelta || 0;
-    if (delta % 360 !== 0) {
-      const page = originalPages[item.originalIndex];
-      const currentAngle = page.getRotation().angle || 0;
-      const nextAngle = (((currentAngle + delta) % 360) + 360) % 360;
-      page.setRotation(degrees(nextAngle));
-    }
-  }
-
-  // Reconstrói a ordem no workingDoc inserindo as páginas na sequência planejada e removendo as antigas
-  const plannedPages = pagePlan.map((item) => originalPages[item.originalIndex]);
-  for (let i = totalOriginalPages - 1; i >= 0; i--) {
-    workingDoc.removePage(i);
-  }
-  for (let i = 0; i < plannedPages.length; i++) {
-    workingDoc.insertPage(i, plannedPages[i]);
-  }
-
-  const savedBytes = await workingDoc.save({
-    useObjectStreams: Boolean(useObjectStreams),
-    addDefaultPage: false,
-    updateFieldAppearances: false
-  });
-
-  return {
-    bytes: new Uint8Array(savedBytes),
-    pageCount: workingDoc.getPageCount(),
-    fidelityReport: report
-  };
-}
 

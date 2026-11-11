@@ -1,9 +1,9 @@
 /**
  * Desk-Admin - PDF Compressor Service (CODIUM, VISIO & LEX)
- * Implementa os dois modos homologados na PR02 (Rev. 3):
- *  1. Modo Padrão (standard): Otimização estrutural via Object Streams (preserva texto selecionável e vetores).
- *  2. Modo Alta Compactação (high): Reconstrução por rasterização controlada em Canvas (144-150 DPI, JPEG q=0.72),
- *     com indicação explícita de perda de seleção de texto e achatamento de camadas interativas.
+ * Implementa presets calibrados para as necessidades de mercado e conformidade formal:
+ *  1. Modo Padrão / Máxima Qualidade (standard): Otimização estrutural via Object Streams (preserva texto selecionável e vetores).
+ *  2. Presets de Portais Oficiais (ecac, pje, whatsapp, high): Reconstrução por rasterização controlada em Canvas com DPI e qualidade JPEG balanceadas.
+ *  3. Modo Apenas Reestruturar (none): Preserva bytes originais sem alteração de streams.
  *
  * Nunca promete redução percentual garantida e preserva sempre o documento original.
  */
@@ -17,6 +17,49 @@ import {
   PdfFidelityError
 } from './pdf-engine.js';
 import { releaseCanvasMemory } from '../../utils/file-handlers.js';
+
+export const COMPRESSION_PRESETS = {
+  standard: {
+    rasterize: false,
+    useObjectStreams: true,
+    label: '💎 Máxima Qualidade (Estrutural / Vetorial)',
+    hint: 'Preserva texto pesquisável e gráficos vetoriais intactos via Object Streams.'
+  },
+  ecac: {
+    rasterize: true,
+    targetDpi: 144,
+    jpegQuality: 0.72,
+    label: '🏛️ e-CAC & SEI (Meta < 5 MB / 10 MB)',
+    hint: 'Calibrado para sistemas federais e estaduais (Receita Federal, SEI, compras públicas).'
+  },
+  pje: {
+    rasterize: true,
+    targetDpi: 120,
+    jpegQuality: 0.65,
+    label: '⚖️ PJe & Tribunais (Meta < 3 MB)',
+    hint: 'Calibrado para peticionamento eletrônico em tribunais (PJe, ESAJ, Projudi, TRTs, STJ).'
+  },
+  whatsapp: {
+    rasterize: true,
+    targetDpi: 100,
+    jpegQuality: 0.55,
+    label: '💬 WhatsApp & E-mail (Meta < 2 MB)',
+    hint: 'Ultra compacto para envio rápido em mensagens corporativas e e-mails com anexos leves.'
+  },
+  high: {
+    rasterize: true,
+    targetDpi: 144,
+    jpegQuality: 0.72,
+    label: '⚡ Alta Compactação Geral (Raster 144 DPI)',
+    hint: 'Rasterização de páginas a 144 DPI com compressão JPEG padrão.'
+  },
+  none: {
+    rasterize: false,
+    useObjectStreams: false,
+    label: 'Apenas Reestruturar (Sem Compactar)',
+    hint: 'Preserva bytes originais o máximo possível, aplicando apenas reorganização estrutural.'
+  }
+};
 
 /**
  * Cede controle ao loop de eventos da thread principal para manter a UI responsiva
@@ -186,164 +229,169 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
     };
   }
 
-  // Modo 'high': Alta Compactação por Rasterização Controlada
-  if (mode !== 'high') {
-    throw new Error(`Modo de compactação desconhecido: ${mode}`);
-  }
-
-  const PDFLib = await getPdfLib();
-  const { PDFDocument } = PDFLib;
-
-  const { pdfDoc: pdfJsDoc } = await openPdfJsDocument(originalBytes);
-  let activeRenderTask = null;
-
-  const onAbortListener = () => {
-    if (activeRenderTask && typeof activeRenderTask.cancel === 'function') {
-      try {
-        activeRenderTask.cancel();
-      } catch (_) {}
+    // Modos de Rasterização / Presets de Portais e Mensageiros (high, ecac, pje, whatsapp)
+    const isRasterMode = ['high', 'ecac', 'pje', 'whatsapp'].includes(mode);
+    if (!isRasterMode) {
+      throw new Error(`Modo de compactação desconhecido: ${mode}`);
     }
-  };
 
-  if (signal) {
-    signal.addEventListener('abort', onAbortListener, { once: true });
-  }
+    const currentPreset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.high;
+    const effectiveDpi = options.targetDpi || currentPreset.targetDpi || 144;
+    const effectiveQuality = options.jpegQuality || currentPreset.jpegQuality || 0.72;
 
-  try {
-    const outPdfDoc = await PDFDocument.create();
-    const totalPages = pagePlan.length;
-    const baseScale = Math.max(1.0, Math.min(3.0, targetDpi / 72));
-    const MAX_CANVAS_DIMENSION = 2200; // Proteção de memória gráfica para páginas gigantes (ex.: A0/A1)
+    const PDFLib = await getPdfLib();
+    const { PDFDocument } = PDFLib;
 
-    for (let i = 0; i < totalPages; i++) {
-      checkAborted();
+    const { pdfDoc: pdfJsDoc } = await openPdfJsDocument(originalBytes);
+    let activeRenderTask = null;
 
-      const item = pagePlan[i];
-      const pageNum = item.originalIndex + 1;
-      const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
-
-      if (typeof onProgress === 'function') {
-        const percent = Math.round(((i + 0.2) / totalPages) * 100);
-        onProgress({
-          current: i + 1,
-          total: totalPages,
-          percent,
-          message: `Rasterizando e otimizando página ${i + 1} de ${totalPages}...`
-        });
+    const onAbortListener = () => {
+      if (activeRenderTask && typeof activeRenderTask.cancel === 'function') {
+        try {
+          activeRenderTask.cancel();
+        } catch (_) { }
       }
+    };
 
-      const pdfJsPage = await pdfJsDoc.getPage(pageNum);
-      const intrinsicRotation = pdfJsPage.rotate || 0;
-      const totalRotation = (((intrinsicRotation + rotationDelta) % 360) + 360) % 360;
+    if (signal) {
+      signal.addEventListener('abort', onAbortListener, { once: true });
+    }
 
-      // Viewport na escala 1.0 (72 DPI) preserva as dimensões exatas em pontos PDF (pt) da página já rotacionada
-      const ptViewport = pdfJsPage.getViewport({
-        scale: 1.0,
-        rotation: totalRotation
-      });
+    try {
+      const outPdfDoc = await PDFDocument.create();
+      const totalPages = pagePlan.length;
+      const baseScale = Math.max(1.0, Math.min(3.0, effectiveDpi / 72));
+      const MAX_CANVAS_DIMENSION = 2200; // Proteção de memória gráfica para páginas gigantes (ex.: A0/A1)
 
-      const pageWidthPt = Number(ptViewport.width.toFixed(2));
-      const pageHeightPt = Number(ptViewport.height.toFixed(2));
-
-      // Calcula escala efetiva respeitando o teto de memória gráfica sem distorcer o aspect ratio
-      const maxSideAtScale = Math.max(pageWidthPt * baseScale, pageHeightPt * baseScale);
-      const effectiveScale =
-        maxSideAtScale > MAX_CANVAS_DIMENSION
-          ? MAX_CANVAS_DIMENSION / Math.max(pageWidthPt, pageHeightPt)
-          : baseScale;
-
-      const renderViewport = pdfJsPage.getViewport({
-        scale: effectiveScale,
-        rotation: totalRotation
-      });
-
-      const canvas =
-        typeof canvasFactory === 'function'
-          ? canvasFactory(Math.ceil(renderViewport.width), Math.ceil(renderViewport.height))
-          : document.createElement('canvas');
-
-      canvas.width = Math.max(1, Math.ceil(renderViewport.width));
-      canvas.height = Math.max(1, Math.ceil(renderViewport.height));
-
-      const ctx = canvas.getContext('2d', { alpha: false });
-      // Fundo branco explícito pois JPEG não possui canal de transparência
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      try {
-        activeRenderTask = pdfJsPage.render({
-          canvasContext: ctx,
-          viewport: renderViewport
-        });
-        await activeRenderTask.promise;
-        activeRenderTask = null;
-
+      for (let i = 0; i < totalPages; i++) {
         checkAborted();
 
-        const jpegBytes = await canvasToJpegBytes(canvas, jpegQuality);
-        const embeddedJpeg = await outPdfDoc.embedJpg(jpegBytes);
+        const item = pagePlan[i];
+        const pageNum = item.originalIndex + 1;
+        const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
 
-        // Cria página com as dimensões em pontos exatas da página individual (suporta tamanhos mistos A4/A3/Carta)
-        const newPage = outPdfDoc.addPage([pageWidthPt, pageHeightPt]);
-        newPage.drawImage(embeddedJpeg, {
-          x: 0,
-          y: 0,
-          width: pageWidthPt,
-          height: pageHeightPt
+        if (typeof onProgress === 'function') {
+          const percent = Math.round(((i + 0.2) / totalPages) * 100);
+          onProgress({
+            current: i + 1,
+            total: totalPages,
+            percent,
+          message: `Otimizando página ${i + 1} de ${totalPages} (${currentPreset.label})...`
+          });
+        }
+
+        const pdfJsPage = await pdfJsDoc.getPage(pageNum);
+        const intrinsicRotation = pdfJsPage.rotate || 0;
+        const totalRotation = (((intrinsicRotation + rotationDelta) % 360) + 360) % 360;
+
+        // Viewport na escala 1.0 (72 DPI) preserva as dimensões exatas em pontos PDF (pt) da página já rotacionada
+        const ptViewport = pdfJsPage.getViewport({
+          scale: 1.0,
+          rotation: totalRotation
         });
-      } finally {
-        activeRenderTask = null;
-        releaseCanvasMemory(canvas);
+
+        const pageWidthPt = Number(ptViewport.width.toFixed(2));
+        const pageHeightPt = Number(ptViewport.height.toFixed(2));
+
+        // Calcula escala efetiva respeitando o teto de memória gráfica sem distorcer o aspect ratio
+        const maxSideAtScale = Math.max(pageWidthPt * baseScale, pageHeightPt * baseScale);
+        const effectiveScale =
+          maxSideAtScale > MAX_CANVAS_DIMENSION
+            ? MAX_CANVAS_DIMENSION / Math.max(pageWidthPt, pageHeightPt)
+            : baseScale;
+
+        const renderViewport = pdfJsPage.getViewport({
+          scale: effectiveScale,
+          rotation: totalRotation
+        });
+
+        const canvas =
+          typeof canvasFactory === 'function'
+            ? canvasFactory(Math.ceil(renderViewport.width), Math.ceil(renderViewport.height))
+            : document.createElement('canvas');
+
+        canvas.width = Math.max(1, Math.ceil(renderViewport.width));
+        canvas.height = Math.max(1, Math.ceil(renderViewport.height));
+
+        const ctx = canvas.getContext('2d', { alpha: false });
+        // Fundo branco explícito pois JPEG não possui canal de transparência
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
         try {
-          pdfJsPage.cleanup();
-        } catch (_) {}
+          activeRenderTask = pdfJsPage.render({
+            canvasContext: ctx,
+            viewport: renderViewport
+          });
+          await activeRenderTask.promise;
+          activeRenderTask = null;
+
+          checkAborted();
+
+          const jpegBytes = await canvasToJpegBytes(canvas, effectiveQuality);
+          const embeddedJpeg = await outPdfDoc.embedJpg(jpegBytes);
+
+          // Cria página com as dimensões em pontos exatas da página individual (suporta tamanhos mistos A4/A3/Carta)
+          const newPage = outPdfDoc.addPage([pageWidthPt, pageHeightPt]);
+          newPage.drawImage(embeddedJpeg, {
+            x: 0,
+            y: 0,
+            width: pageWidthPt,
+            height: pageHeightPt
+          });
+        } finally {
+          activeRenderTask = null;
+          releaseCanvasMemory(canvas);
+          try {
+            pdfJsPage.cleanup();
+          } catch (_) { }
+        }
+
+        await yieldToEventLoop();
       }
 
-      await yieldToEventLoop();
-    }
+      checkAborted();
 
-    checkAborted();
-
-    const savedBytes = await outPdfDoc.save({
-      useObjectStreams: true,
-      addDefaultPage: false
-    });
-
-    const outUint8 = new Uint8Array(savedBytes);
-    const outputSize = outUint8.byteLength;
-    const diffBytes = originalSize - outputSize;
-    const reductionPercent =
-      originalSize > 0 ? Number(((diffBytes / originalSize) * 100).toFixed(1)) : 0;
-
-    if (typeof onProgress === 'function') {
-      onProgress({
-        current: totalPages,
-        total: totalPages,
-        percent: 100,
-        message: 'Alta compactação concluída.'
+      const savedBytes = await outPdfDoc.save({
+        useObjectStreams: true,
+        addDefaultPage: false
       });
-    }
 
-    return {
-      bytes: outUint8,
-      originalSize,
-      outputSize,
-      savedBytes: diffBytes,
-      reductionPercent,
-      wasReduced: outputSize < originalSize,
-      mode: 'high',
-      pageCount: outPdfDoc.getPageCount()
-    };
-  } finally {
-    if (signal) {
-      signal.removeEventListener('abort', onAbortListener);
+      const outUint8 = new Uint8Array(savedBytes);
+      const outputSize = outUint8.byteLength;
+      const diffBytes = originalSize - outputSize;
+      const reductionPercent =
+        originalSize > 0 ? Number(((diffBytes / originalSize) * 100).toFixed(1)) : 0;
+
+      if (typeof onProgress === 'function') {
+        onProgress({
+          current: totalPages,
+          total: totalPages,
+          percent: 100,
+        message: 'Compactação concluída com sucesso.'
+        });
+      }
+
+      return {
+        bytes: outUint8,
+        originalSize,
+        outputSize,
+        savedBytes: diffBytes,
+        reductionPercent,
+        wasReduced: outputSize < originalSize,
+        mode,
+        pageCount: outPdfDoc.getPageCount()
+      };
+    } finally {
+      if (signal) {
+        signal.removeEventListener('abort', onAbortListener);
+      }
+      try {
+        await pdfJsDoc.cleanup();
+      } catch (_) { }
+      try {
+        await pdfJsDoc.destroy();
+      } catch (_) { }
     }
-    try {
-      await pdfJsDoc.cleanup();
-    } catch (_) {}
-    try {
-      await pdfJsDoc.destroy();
-    } catch (_) {}
   }
-}
 

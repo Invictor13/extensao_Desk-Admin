@@ -9,8 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Última PR Integrada em `main`:** **PR07** (`chore/pr07-controlled-legacy-cleanup` — *CONCLUÍDA / MERGED*) — Remoção física controlada dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/*`), limpeza cirúrgica de `checkPendingImports()` em [src/sidepanel/modules/text-lgpd/text-controller.js](../../src/sidepanel/modules/text-lgpd/text-controller.js) e em [src/sidepanel/main.js](../../src/sidepanel/main.js), com preservação do utilitário `src/assets/icons/generate-icons.js` (`PEND-01` resolvido).
-- **Entrega Atual:** **PR08** (`feat/pr08-workbench-desk-navigation-3d` — *EM EXECUÇÃO / DESENVOLVIMENTO*) — Nova Mesa de Trabalho (Hub Principal 3D tátil com textura dot-grid, cartões ampliados com badges funcionais e retorno global), eliminação da barra de abas e padronização do Design System em todos os modos operacionais.
+- **Última PR Integrada:** **PR08** (`feat/pr08-workbench-desk-navigation-3d` — *CONCLUÍDA / HOMOLOGADA*) — Nova Mesa de Trabalho (Hub Principal 3D tátil com textura dot-grid, cartões ampliados com badges funcionais e retorno global), eliminação da barra de abas e padronização do Design System em todos os modos operacionais.
+- **Entrega Atual:** **PR09** (`feat/pr09-tactile-pdf-workbench` — *EM EXECUÇÃO / ESPECIFICAÇÃO ATIVA*) — Bancada de PDF Tátil com organização visual interativa (reordenação por drag & drop, exclusão/rotação rápida), perfis de compressão calibrados para portais governamentais/ERPs (e-CAC, PJe, SEI) e melhorias visuais e funcionais alinhadas ao mercado.
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

@@ -29,14 +29,16 @@ export class PdfPagePlanState {
    */
   reset() {
     this.items = this.originalMeta.map((meta, idx) => ({
-      id: `page_item_${meta.originalIndex}_${idx}`,
+      id: meta.id || `page_item_${meta.originalIndex}_${idx}`,
+      docId: meta.docId || 'main',
+      docName: meta.docName || '',
       originalIndex: meta.originalIndex,
-      originalPageNumber: meta.pageNumber,
+      originalPageNumber: meta.pageNumber || meta.originalPageNumber,
       width: meta.width,
       height: meta.height,
       effectiveWidth: meta.effectiveWidth,
       effectiveHeight: meta.effectiveHeight,
-      intrinsicRotation: meta.rotation || 0,
+      intrinsicRotation: meta.intrinsicRotation ?? (meta.rotation || 0),
       rotationDelta: 0,
       aspectRatio: meta.aspectRatio || 1 / 1.414,
       orientation: meta.orientation || 'portrait',
@@ -63,13 +65,76 @@ export class PdfPagePlanState {
 
   /**
    * Retorna o plano de exportação pronto para exportStructuralPdf / processAndExportPdf
-   * @returns {Array<{ originalIndex: number, rotationDelta: number }>}
+   * @returns {Array<{ id: string, docId: string, docName: string, originalIndex: number, rotationDelta: number }>}
    */
   getExportPlan() {
     return this.items.map((item) => ({
+      id: item.id,
+      docId: item.docId || 'main',
+      docName: item.docName || '',
       originalIndex: item.originalIndex,
       rotationDelta: (((item.rotationDelta || 0) % 360) + 360) % 360
     }));
+  }
+
+  /**
+   * Inverte a ordem de todas as páginas ativas na mesa (para scans digitalizados de trás para frente)
+   * @returns {boolean}
+   */
+  reverseOrder() {
+    if (this.items.length <= 1) return false;
+    this.items.reverse();
+    this.lastSelectedIndex = null;
+    return true;
+  }
+
+  /**
+   * Anexa novas páginas à mesa a partir de outro documento (Merge contínuo)
+   * @param {Array<Object>} pagesMeta Metadados inspecionados das páginas
+   * @param {string} [docId='main'] Identificador do documento de origem
+   * @param {string} [docName=''] Nome do arquivo de origem
+   * @returns {Array<Object>} Novos itens adicionados
+   */
+  addPages(pagesMeta = [], docId = 'main', docName = '') {
+    const startIdx = this.items.length;
+    const newItems = pagesMeta.map((meta, idx) => {
+      const globalPos = startIdx + idx;
+      return {
+        id: `page_${docId}_${meta.originalIndex}_${Date.now()}_${globalPos}`,
+        docId: docId,
+        docName: docName,
+        originalIndex: meta.originalIndex,
+        originalPageNumber: meta.pageNumber,
+        width: meta.width,
+        height: meta.height,
+        effectiveWidth: meta.effectiveWidth,
+        effectiveHeight: meta.effectiveHeight,
+        intrinsicRotation: meta.rotation || 0,
+        rotationDelta: 0,
+        aspectRatio:
+          meta.aspectRatio ||
+          (meta.effectiveWidth && meta.effectiveHeight
+            ? meta.effectiveWidth / meta.effectiveHeight
+            : 1 / 1.414),
+        orientation:
+          meta.orientation ||
+          (meta.effectiveWidth > meta.effectiveHeight ? 'landscape' : 'portrait'),
+        selected: false
+      };
+    });
+
+    this.items.push(...newItems);
+    this.originalMeta.push(...newItems.map((it) => ({ ...it })));
+    return newItems;
+  }
+
+  /**
+   * Verifica se há páginas provenientes de múltiplos documentos (indica necessidade de merge)
+   * @returns {boolean}
+   */
+  hasMultipleSourceDocs() {
+    const docIds = new Set(this.items.map((it) => it.docId || 'main'));
+    return docIds.size > 1;
   }
 
   /**

@@ -32,13 +32,16 @@
   --font-mono: "Consolas", "SFMono-Regular", monospace;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   min-width: 300px;
@@ -188,10 +191,25 @@ html, body {
   border-radius: 50%;
 }
 
-.dot-pdf { background-color: #dc2626; box-shadow: 0 0 6px rgba(220, 38, 38, 0.6); }
-.dot-converter { background-color: #d97706; box-shadow: 0 0 6px rgba(217, 119, 6, 0.6); }
-.dot-lgpd { background-color: #059669; box-shadow: 0 0 6px rgba(5, 150, 105, 0.6); }
-.dot-images { background-color: #2563eb; box-shadow: 0 0 6px rgba(37, 99, 235, 0.6); }
+.dot-pdf {
+  background-color: #dc2626;
+  box-shadow: 0 0 6px rgba(220, 38, 38, 0.6);
+}
+
+.dot-converter {
+  background-color: #d97706;
+  box-shadow: 0 0 6px rgba(217, 119, 6, 0.6);
+}
+
+.dot-lgpd {
+  background-color: #059669;
+  box-shadow: 0 0 6px rgba(5, 150, 105, 0.6);
+}
+
+.dot-images {
+  background-color: #2563eb;
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.6);
+}
 
 /* ==========================================================================
    MESA DE TRABALHO (HUB PRINCIPAL - DOT-GRID & RELEVO 3D)
@@ -206,7 +224,7 @@ html, body {
   padding: 36px 24px;
   box-sizing: border-box;
   background-color: #f8fafc;
-  background-image: 
+  background-image:
     radial-gradient(rgba(148, 163, 184, 0.22) 1.2px, transparent 1.2px),
     radial-gradient(ellipse at 50% 30%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
   background-size: 22px 22px, 100% 100%;
@@ -268,7 +286,7 @@ html, body {
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  box-shadow: 
+  box-shadow:
     0 4px 6px -1px rgba(15, 23, 42, 0.05),
     0 16px 28px -4px rgba(15, 23, 42, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 1);
@@ -281,7 +299,7 @@ html, body {
   background: linear-gradient(160deg, #ffffff 0%, #ffffff 60%, #f1f5f9 100%);
   border-color: #94a3b8;
   border-bottom: 5px solid #64748b;
-  box-shadow: 
+  box-shadow:
     0 8px 12px -2px rgba(15, 23, 42, 0.08),
     0 24px 38px -4px rgba(15, 23, 42, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 1);
@@ -290,7 +308,7 @@ html, body {
 .desk-card:active {
   transform: translateY(2px);
   border-bottom-width: 2px;
-  box-shadow: 
+  box-shadow:
     0 2px 4px rgba(15, 23, 42, 0.06),
     inset 0 2px 4px rgba(15, 23, 42, 0.06);
 }
@@ -701,8 +719,32 @@ html, body {
   gap: 3px;
 }
 
+.btn-tool-accent {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.btn-tool-accent:hover {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  border-color: #60a5fa;
+}
+
+.btn-tool-action {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+  color: #047857;
+  font-weight: 700;
+}
+
+.btn-tool-action:hover {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  border-color: #6ee7b7;
+}
+
 /* ==========================================================================
-   GRADE DE MINIATURAS DE PÁGINAS (2 COLUNAS EM 320px)
+   GRADE DE MINIATURAS DE PÁGINAS (2 COLUNAS EM 320px - ESTÉTICA 3D PAPEL)
    ========================================================================== */
 .pdf-pages-grid {
   flex: 1;
@@ -718,31 +760,39 @@ html, body {
 .pdf-page-card {
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
   overflow: hidden;
   user-select: none;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.15s ease;
 }
 
 .pdf-page-card:hover {
-  border-color: var(--border-strong);
+  border-color: #94a3b8;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px -3px rgba(15, 23, 42, 0.12), 0 3px 6px -2px rgba(15, 23, 42, 0.06);
 }
 
 .pdf-page-card.selected {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 1.5px var(--accent-primary);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3), 0 6px 12px rgba(37, 99, 235, 0.15);
   background-color: #f8faff;
 }
 
 .pdf-page-card.dragging {
-  opacity: 0.45;
+  opacity: 0.65;
+  transform: scale(1.03) rotate(1.5deg);
+  box-shadow: 0 16px 28px -4px rgba(15, 23, 42, 0.25), 0 6px 10px -2px rgba(15, 23, 42, 0.15);
+  border-color: #2563eb;
+  cursor: grabbing;
+  z-index: 10;
 }
 
 .pdf-page-card.drag-target {
-  border-color: var(--accent-primary);
-  border-style: dashed;
+  border: 2px dashed #2563eb;
+  background-color: #eff6ff;
 }
 
 .page-card-header {
@@ -792,7 +842,7 @@ html, body {
 .page-thumb-stage {
   position: relative;
   height: 132px;
-  background-color: #e2e8f0;
+  background: radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 12px 12px, #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -816,7 +866,8 @@ html, body {
   width: auto;
   height: auto;
   background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  border-radius: 2px;
 }
 
 .page-thumb-placeholder {
@@ -833,7 +884,7 @@ html, body {
 
 .page-card-actions {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   border-top: 1px solid var(--border-color);
   background-color: var(--bg-surface);
 }
@@ -847,6 +898,10 @@ html, body {
   font-size: 11px;
   color: var(--text-secondary);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.1s ease, color 0.1s ease;
 }
 
 .btn-page-ctrl:last-child {
@@ -863,22 +918,41 @@ html, body {
   cursor: not-allowed;
 }
 
+.btn-page-preview:hover:not(:disabled) {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
 .btn-page-del:hover:not(:disabled) {
   background-color: var(--danger-soft);
   color: var(--danger-color);
 }
 
 /* ==========================================================================
-   RODAPÉ DE COMPACTAÇÃO E EXPORTAÇÃO (DOCK)
+   RODAPÉ DE COMPACTAÇÃO E EXPORTAÇÃO (DOCK 3D)
    ========================================================================== */
 .pdf-export-dock {
   padding: 8px 10px;
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-color);
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
   gap: 6px;
   flex-shrink: 0;
+}
+
+.dock-preset-hint {
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.35;
+  padding: 4px 7px;
+  background-color: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+flex-shrink: 0;
 }
 
 .compression-row,
@@ -1384,4 +1458,189 @@ html, body {
 .btn-tool-danger:active:not(:disabled) {
   transform: translateY(1px);
   border-bottom-width: 1px;
+}
+
+/* ==========================================================================
+   MODAL DE QUICK PREVIEW / LUPA DE PÁGINA (PR09)
+   ========================================================================== */
+.pdf-preview-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.pdf-preview-modal[hidden] {
+  display: none !important;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-window {
+  position: relative;
+  z-index: 10;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  max-height: 90vh;
+  overflow: hidden;
+  animation: modalEnter 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.modal-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.modal-submeta {
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.btn-modal-close {
+  appearance: none;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.btn-modal-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.modal-body {
+  position: relative;
+  flex: 1;
+  min-height: 180px;
+  max-height: 60vh;
+  overflow: auto;
+  background: radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 12px 12px, #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.preview-spinner-wrap {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(248, 250, 252, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #475569;
+  z-index: 5;
+}
+
+.preview-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #cbd5e1;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spinnerSpin 0.7s linear infinite;
+}
+
+@keyframes spinnerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.preview-viewport-scroll {
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-canvas-render {
+  max-width: 100%;
+  max-height: 54vh;
+  width: auto;
+  height: auto;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.3);
+  border-radius: 4px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  gap: 8px;
+}
+
+.preview-footer-actions,
+.preview-pager-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.preview-pager-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  padding: 0 4px;
 }

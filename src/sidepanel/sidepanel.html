@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Desk-Admin | Bancada Documental</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
+
 <body>
   <div class="workbench-shell">
     <!-- Cabeçalho Centralizado e Destacado -->
@@ -36,7 +38,8 @@
             <!-- Botão 1: PDF -->
             <button type="button" class="desk-card" data-desk-card="pdf" aria-label="Abrir Módulo PDF">
               <div class="desk-card-icon desk-icon-pdf">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                   <polyline points="14 2 14 8 20 8"></polyline>
                   <line x1="9" y1="13" x2="15" y2="13"></line>
@@ -57,7 +60,8 @@
             <!-- Botão 2: LGPD -->
             <button type="button" class="desk-card" data-desk-card="text" aria-label="Abrir Módulo LGPD">
               <div class="desk-card-icon desk-icon-lgpd">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                   <polyline points="9 12 11 14 15 10"></polyline>
                 </svg>
@@ -76,7 +80,8 @@
             <!-- Botão 3: Imagens -->
             <button type="button" class="desk-card" data-desk-card="images" aria-label="Abrir Módulo Imagens">
               <div class="desk-card-icon desk-icon-images">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                   <circle cx="8.5" cy="8.5" r="1.5"></circle>
                   <polyline points="21 15 16 10 5 21"></polyline>
@@ -96,7 +101,8 @@
             <!-- Botão 4: Conversor -->
             <button type="button" class="desk-card" data-desk-card="converter" aria-label="Abrir Conversor de Formatos">
               <div class="desk-card-icon desk-icon-converter">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="17 1 21 5 17 9"></polyline>
                   <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
                   <polyline points="7 23 3 19 7 15"></polyline>
@@ -134,16 +140,19 @@
 
         <!-- ESTADO 1: VAZIO (Dropzone Compacto) -->
         <div id="pdf-empty-state" class="state-container">
-          <div id="pdf-dropzone" class="dropzone-box" tabindex="0" role="button" aria-label="Selecionar ou soltar arquivo PDF">
+          <div id="pdf-dropzone" class="dropzone-box" tabindex="0" role="button"
+            aria-label="Selecionar ou soltar arquivo PDF">
             <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" class="visually-hidden">
-            <svg class="dropzone-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <svg class="dropzone-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
               <line x1="12" y1="18" x2="12" y2="12"></line>
               <polyline points="9 15 12 12 15 15"></polyline>
             </svg>
             <p class="dropzone-primary">
-              Arraste um PDF aqui ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">selecione no computador</button>
+              Arraste um PDF aqui ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">selecione no
+                computador</button>
             </p>
             <p class="dropzone-hint">Compactar, excluir, girar e reordenar páginas localmente</p>
           </div>
@@ -188,7 +197,8 @@
               </div>
             </div>
             <div class="doc-header-actions">
-              <button type="button" id="btn-pdf-reset" class="btn-ghost-sm" title="Desfazer alterações de páginas" disabled>
+              <button type="button" id="btn-pdf-reset" class="btn-ghost-sm" title="Desfazer alterações de páginas"
+                disabled>
                 Restaurar
               </button>
               <button type="button" id="btn-pdf-close" class="btn-danger-sm" title="Fechar documento e liberar memória">
@@ -205,38 +215,69 @@
             <div class="batch-row">
               <span id="pdf-selection-count" class="selection-label">Nenhuma selecionada</span>
               <div class="batch-btn-group">
-                <button type="button" id="btn-pdf-select-all" class="btn-tool-xs" title="Selecionar todas as páginas">Todas</button>
-                <button type="button" id="btn-pdf-invert-sel" class="btn-tool-xs" title="Inverter seleção">Inverter</button>
-                <button type="button" id="btn-pdf-deselect-all" class="btn-tool-xs" title="Desmarcar todas" disabled>Limpar</button>
+                <button type="button" id="btn-pdf-select-all" class="btn-tool-xs"
+                  title="Selecionar todas as páginas">Todas</button>
+                <button type="button" id="btn-pdf-invert-sel" class="btn-tool-xs"
+                  title="Inverter seleção de páginas">Inverter</button>
+                <button type="button" id="btn-pdf-deselect-all" class="btn-tool-xs" title="Desmarcar todas as páginas"
+                  disabled>Limpar</button>
               </div>
             </div>
-            <div class="batch-row">
-              <span class="batch-hint">Ações nas selecionadas:</span>
+
+            <!-- Ações Globais no Documento (Inverter Ordem e Anexar Páginas - PR09) -->
+            <div class="batch-row batch-row-global">
+              <span class="batch-hint">No documento:</span>
               <div class="batch-btn-group">
-                <button type="button" id="btn-pdf-batch-rot-left" class="btn-tool-xs" title="Girar selecionadas 90° à esquerda" disabled>↺ Girar Esq</button>
-                <button type="button" id="btn-pdf-batch-rot-right" class="btn-tool-xs" title="Girar selecionadas 90° à direita" disabled>↻ Girar Dir</button>
-                <button type="button" id="btn-pdf-batch-delete" class="btn-tool-xs btn-tool-danger" title="Excluir páginas selecionadas" disabled>✕ Excluir</button>
+                <button type="button" id="btn-pdf-reverse-order" class="btn-tool-xs btn-tool-accent"
+                  title="Inverter a sequência completa das páginas (ex: scans de trás para frente)">
+                  ⇄ Inverter Ordem
+                </button>
+                <button type="button" id="btn-pdf-add-more" class="btn-tool-xs btn-tool-action"
+                  title="Anexar mais páginas de outro PDF ou imagem à mesa ativa">
+                  + Anexar Páginas
+                </button>
+                <input type="file" id="pdf-add-file-input" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
+                  class="visually-hidden" multiple>
+              </div>
+            </div>
+
+            <div class="batch-row">
+              <span class="batch-hint">Nas selecionadas:</span>
+              <div class="batch-btn-group">
+                <button type="button" id="btn-pdf-batch-rot-left" class="btn-tool-xs"
+                  title="Girar selecionadas 90° à esquerda" disabled>↺ Girar Esq</button>
+                <button type="button" id="btn-pdf-batch-rot-right" class="btn-tool-xs"
+                  title="Girar selecionadas 90° à direita" disabled>↻ Girar Dir</button>
+                <button type="button" id="btn-pdf-batch-delete" class="btn-tool-xs btn-tool-danger"
+                  title="Excluir páginas selecionadas" disabled>✕ Excluir</button>
               </div>
             </div>
           </div>
 
-          <!-- Grade de Miniaturas (2 Colunas Responsivas em 320px, Drag & Drop) -->
+          <!-- Grade de Miniaturas (2 Colunas Responsivas em 320px, Drag & Drop Tátil 3D) -->
           <div id="pdf-pages-grid" class="pdf-pages-grid" aria-label="Grade de páginas do PDF"></div>
 
-          <!-- Painel Fixo de Compactação e Exportação -->
+          <!-- Painel Fixo de Compactação e Exportação 3D -->
           <div class="pdf-export-dock">
             <div class="compression-row">
-              <label for="pdf-compression-mode" class="dock-label">Modo de saída:</label>
+              <label for="pdf-compression-mode" class="dock-label">Perfil de saída:</label>
               <select id="pdf-compression-mode" class="select-compact">
-                <option value="standard" selected>Padrão (Otimização Estrutural)</option>
-                <option value="high">Alta Compactação (Rasterização 144 DPI)</option>
+                <option value="standard" selected>💎 Máxima Qualidade (Estrutural / Vetores)</option>
+                <option value="ecac">🏛️ e-CAC & SEI (Meta &lt; 5 MB / 10 MB)</option>
+                <option value="pje">⚖️ PJe & Tribunais (Meta &lt; 3 MB)</option>
+                <option value="whatsapp">💬 WhatsApp & E-mail (Meta &lt; 2 MB)</option>
+                <option value="high">⚡ Alta Compactação Geral (Raster 144 DPI)</option>
                 <option value="none">Apenas Reestruturar (Sem Compactar)</option>
               </select>
             </div>
 
-            <!-- Aviso Explícito de Alta Compactação -->
+            <p id="pdf-preset-hint" class="dock-preset-hint">Preserva texto pesquisável e gráficos vetoriais intactos
+              via Object Streams.</p>
+
+            <!-- Aviso Explícito de Rasterização / Alta Compactação -->
             <div id="pdf-high-compression-notice" class="dock-warning-box" hidden>
-              <strong>Aviso de Alta Compactação:</strong> As páginas serão reconstruídas como imagens JPEG otimizadas. O texto deixará de ser selecionável/pesquisável e detalhes finos podem sofrer perda de nitidez. Não há garantia de redução percentual fixa.
+              <strong>Aviso de Rasterização:</strong> As páginas serão reconstruídas como imagens JPEG otimizadas para
+              cumprir o teto de peso do portal selecionado. O texto deixará de ser selecionável/pesquisável.
             </div>
 
             <!-- Gate Bloqueante de Fidelidade Documental -->
@@ -245,7 +286,8 @@
               <ul id="pdf-fidelity-gate-reasons" class="gate-reasons-list"></ul>
               <label class="gate-confirm-label">
                 <input type="checkbox" id="chk-pdf-confirm-fidelity">
-                <span>Estou ciente das limitações acima e desejo exportar um novo arquivo (o original será preservado).</span>
+                <span>Estou ciente das limitações acima e desejo exportar um novo arquivo (o original será
+                  preservado).</span>
               </label>
             </div>
 
@@ -275,9 +317,11 @@
         </div>
         <div class="panel-pad">
           <div id="conv-dropzone" class="dropzone-box dropzone-compact" tabindex="0" role="button">
-            <input type="file" id="conv-file-input" multiple accept=".png,.jpg,.jpeg,.webp,.csv,.json" class="visually-hidden">
+            <input type="file" id="conv-file-input" multiple accept=".png,.jpg,.jpeg,.webp,.csv,.json"
+              class="visually-hidden">
             <p class="dropzone-primary">
-              Arraste arquivos ou <button type="button" id="btn-conv-browse" class="btn-inline-link">selecione no computador</button>
+              Arraste arquivos ou <button type="button" id="btn-conv-browse" class="btn-inline-link">selecione no
+                computador</button>
             </p>
             <p class="dropzone-hint">Imagens (PNG, JPG, WebP) ou Dados (CSV, JSON)</p>
           </div>
@@ -327,7 +371,8 @@
         <div class="text-workbench">
           <div class="doc-header-bar">
             <div class="doc-meta-info">
-              <input type="text" id="text-doc-name" class="input-filename" value="documento.txt" title="Nome do arquivo para download">
+              <input type="text" id="text-doc-name" class="input-filename" value="documento.txt"
+                title="Nome do arquivo para download">
               <span id="text-stat-summary" class="doc-submeta">0 Bytes • 0 lin • 0 pal</span>
             </div>
             <div class="doc-header-actions">
@@ -380,7 +425,8 @@
 
           <!-- Editor / Visualizador -->
           <div id="viewer-text-container" class="text-editor-pane">
-            <textarea id="text-editor" class="text-editor" spellcheck="false" placeholder="Cole ou abra um arquivo TXT, CSV ou JSON para higienizar ou formatar localmente..."></textarea>
+            <textarea id="text-editor" class="text-editor" spellcheck="false"
+              placeholder="Cole ou abra um arquivo TXT, CSV ou JSON para higienizar ou formatar localmente..."></textarea>
           </div>
           <div id="viewer-csv-container" class="csv-viewer-pane" hidden>
             <div id="csv-table-target" class="csv-table-wrap"></div>
@@ -411,7 +457,8 @@
           <div id="img-dropzone" class="dropzone-box" tabindex="0" role="button">
             <input type="file" id="img-file-input" accept=".png,.jpg,.jpeg,.webp" class="visually-hidden">
             <p class="dropzone-primary">
-              Arraste uma imagem ou <button type="button" id="btn-img-browse" class="btn-inline-link">selecione no computador</button>
+              Arraste uma imagem ou <button type="button" id="btn-img-browse" class="btn-inline-link">selecione no
+                computador</button>
             </p>
             <p class="dropzone-hint">Girar, aplicar filtro de digitalização P&amp;B e exportar</p>
           </div>
@@ -449,6 +496,44 @@
       </section>
 
     </main>
+
+    <!-- Modal de Quick Preview / Lupa de Página (PR09) -->
+    <div id="pdf-preview-modal" class="pdf-preview-modal" hidden role="dialog" aria-modal="true"
+      aria-label="Visualização Detalhada da Página">
+      <div class="modal-backdrop" id="pdf-preview-backdrop"></div>
+      <div class="modal-window">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h3 id="pdf-preview-title" class="modal-title">Página 1</h3>
+            <span id="pdf-preview-submeta" class="modal-submeta">Documento Principal</span>
+          </div>
+          <button type="button" id="btn-pdf-preview-close" class="btn-modal-close"
+            aria-label="Fechar visualização">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="pdf-preview-loading" class="preview-spinner-wrap" hidden>
+            <div class="preview-spinner"></div>
+            <span>Carregando alta resolução...</span>
+          </div>
+          <div class="preview-viewport-scroll">
+            <canvas id="pdf-preview-canvas" class="preview-canvas-render"></canvas>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="preview-footer-actions">
+            <button type="button" id="btn-pdf-preview-rot-left" class="btn-tool-xs" title="Girar 90° à esquerda">↺ Girar
+              Esq</button>
+            <button type="button" id="btn-pdf-preview-rot-right" class="btn-tool-xs" title="Girar 90° à direita">↻ Girar
+              Dir</button>
+          </div>
+          <div class="preview-pager-group">
+            <button type="button" id="btn-pdf-preview-prev" class="btn-tool-xs" title="Página anterior">◀</button>
+            <span id="pdf-preview-pager" class="preview-pager-text">1 / 1</span>
+            <button type="button" id="btn-pdf-preview-next" class="btn-tool-xs" title="Próxima página">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Dependência Local Fixada: pdf-lib v1.17.1 (MIT) -->
@@ -456,4 +541,5 @@
   <!-- Orquestrador Modular ES6 -->
   <script type="module" src="main.js"></script>
 </body>
+
 </html>
