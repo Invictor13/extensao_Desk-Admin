@@ -12,12 +12,15 @@
   <div class="workbench-shell">
     <!-- Cabeçalho Centralizado com Atalho de Tela Cheia -->
     <header class="workbench-header">
+      <div class="header-spacer-left" aria-hidden="true"></div>
       <div class="brand-title-wrap">
         <h1 class="brand-title">Desk-Admin</h1>
       </div>
-      <button type="button" id="btn-open-fulltab" class="btn-open-fulltab" title="Abrir Desk-Admin em Tela Cheia (Nova Aba do Navegador)">
-        ⛶ Tela Cheia
-      </button>
+      <div class="header-actions-right">
+        <button type="button" id="btn-open-fulltab" class="btn-open-fulltab" title="Abrir Desk-Admin em Tela Cheia (Nova Aba do Navegador)">
+          ⛶ Tela Cheia
+        </button>
+      </div>
     </header>
 
     <!-- Notificação Operacional Compacta (Toast Moderno Flutuante - PR18) -->
@@ -39,10 +42,6 @@
           <canvas id="desk-particles-canvas" class="desk-particles-canvas"></canvas>
 
           <div class="desk-welcome">
-            <div class="desk-pill-badge">
-              <span class="desk-pill-glow"></span>
-              <span class="desk-pill-text">Bancada Operacional Local</span>
-            </div>
             <h2 class="desk-heading">Mesa de Trabalho</h2>
             <p class="desk-subheading">
               <span class="desk-sub-dot"></span>
