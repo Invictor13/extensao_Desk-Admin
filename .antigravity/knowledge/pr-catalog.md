@@ -23,7 +23,11 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR07** | `Merge em main (branch chore/pr07-controlled-legacy-cleanup)` | `PR07 — Limpeza Controlada de Código Legado e Remoção de Órfãos` | Exclusão física dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/*`), remoção cirúrgica de `checkPendingImports()` em `text-controller.js` e `main.js`, preservação estrita de `generate-icons.js`, `manifest.json` e dependências. | Homologado |
 | **PR08** | `Homologado em main (branch feat/pr08-workbench-desk-navigation-3d)` | `PR08 — Nova Mesa de Trabalho e Padronização Visual 3D` | Reformulação completa da navegação do Side Panel com a Mesa de Trabalho 3D (textura dot-grid, cartões ampliados com badges e física de clique mecânico), eliminação da barra de abas e alinhamento do Design System em todos os módulos. | Homologado |
 | **PR09** | `feat/pr09-tactile-pdf-workbench` | `PR09 — Bancada de PDF Tátil (Organização Visual & Compressão)` | Grade de miniaturas interativas, reordenação por drag & drop, exclusão e rotação com feedback visual imediato, perfis de compressão calibrados para portais (e-CAC, PJe) e unificação visual com o Design System 3D da Mesa de Trabalho. | Concluído / Refatorado em PR 9.1 |
-| **PR 9.1** | `fix/pr09-1-pdf-ux-cleanup-presets-fulltab` | `PR 9.1 — Refatoração Visual da Bancada PDF, Presets Padronizados e Tela Cheia` | Eliminação radical de poluição visual (jargões `/Link`, caixas soltas), barra unificada em 1 linha, cartões folha de papel limpos com ações flutuantes no hover e duplo-clique para lupa, presets padronizados com estimativa real calculada sobre o arquivo importado, e suporte a Tela Cheia (`chrome.tabs.create`). | Concluído / Em Homologação |
+| **PR 9.1** | `fix/pr09-1-pdf-ux-cleanup-presets-fulltab` | `PR 9.1 — Refatoração Visual da Bancada PDF, Presets Padronizados e Tela Cheia` | Eliminação radical de poluição visual (jargões `/Link`, caixas soltas), barra unificada em 1 linha, cartões folha de papel limpos com ações flutuantes no hover e duplo-clique para lupa, presets padronizados com estimativa real calculada sobre o arquivo importado, e suporte a Tela Cheia (`chrome.tabs.create`). | Concluído |
+| **PR10** | `feat/pr10-pdf-editor-suite-and-stability` | `PR10 — Suíte Definitiva do Editor de PDF & Estabilidade` | Guarda de Não-Inflação (No-Bloat Guarantee), saneamento determinístico de páginas em branco (`invalidateRenderedPages`), extração seletiva (`✂️ Extrair`) e carimbos corporativos vetoriais com numeração de páginas. | Concluído |
+| **PR10.1** | `fix/pr10-1-compressor-syntax-hotfix` | `PR10.1 — Hotfix de Sintaxe no Compressor de PDF` | Correção imediata de `SyntaxError` (remoção de bloco duplicado com retorno órfão em `pdf-compressor.js`) e validação estática de boot. | Concluído |
+| **PR10.2** | `fix/pr10-2-clean-frontend-refinement` | `PR10.2 — Refinamento de Front-End Clean e Modais` | Limpeza total de clichês de IA, eliminação de overflow/clipping no modal de carimbo, dock despoluído e modais com fundo sólido limpo. | Homologado |
+| **PR11** | `feat/pr11-universal-local-converter` | `PR11 — Conversor Multiformato Universal Local` | Conversor 100% client-side de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, consolidação de imagens em PDF e cross-format PNG/JPG/WebP/AVIF com fundo branco para JPEG, e conversor tabular CSV ⇄ JSON com cópia direta para o Excel/Sheets. | Concluído / Em Homologação |
 
 ---
 
@@ -244,6 +248,27 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/memory/active-context.md`
   - `.antigravity/knowledge/pr-catalog.md`
 - **Resultados Verificados:** Zero erros de sintaxe e de runtime no Chrome Manifest V3, visual 100% limpo e profissional sem clichês de IA ou jargões técnicos, eliminação de overflow e cortes de texto em modais e dock inferior simétrico e conciso.
+
+---
+
+### PR11 — Conversor Multiformato Universal Local (`feat/pr11-universal-local-converter`)
+- **Motivação:** Eliminar incompatibilidades crônicas em rotinas corporativas (áudios de WhatsApp `.ogg`/`.opus`/`.m4a` que sistemas internos e judiciais rejeitam reproduzir ou anexar; imagens modernas `.webp`/`.avif` rejeitadas por cadastros legados; e relatórios CSV/JSON que quebram formatação ao serem colados no Excel).
+- **Implementação:**
+  1. **Motor de Áudio Client-Side ([src/services/audio/audio-converter.js](../../src/services/audio/audio-converter.js)):** Decodificação nativa via `Web Audio API` (`AudioContext.decodeAudioData`) e encoder RIFF WAV de 16-bit linear PCM em JavaScript puro, sem bibliotecas externas, sem violação de CSP e com descarte imediato de memória.
+  2. **Mini Player de Áudio Embutido:** Visualização e reprodução instantânea de mensagens de voz e áudios direto no card do arquivo antes da conversão.
+  3. **Motor de Imagens e Consolidação em PDF:** Suporte a conversão cruzada via `<canvas>` (PNG, JPEG com fundo branco para evitar transparência preta, WebP e AVIF) e consolidação em PDF com proporções originais preservadas via `pdf-lib`.
+  4. **Motor Tabular e Botão de Cópia para o Excel:** Conversão bidirecional CSV ⇄ JSON com auto-detecção de delimitador brasileiro (`;` vs `,`), prévia em tabela interativa das primeiras linhas e botão de cópia formatada por tabulação (`\t`) pronto para colar com `Ctrl+V` no Excel/Sheets.
+  5. **Ergonomia e Design System Clean:** Cabeçalho unificado com retorno à Mesa, detecção automática de categoria com badge visual, barra de progresso animada, card de resultado com estatísticas e responsividade total no Side Panel (320px) e em Tela Cheia (1080p+).
+- **Arquivos Envolvidos:**
+  - `src/services/audio/audio-converter.js` (novo)
+  - `src/sidepanel/modules/converter/converter-controller.js`
+  - `src/sidepanel/sidepanel.html`
+  - `src/sidepanel/sidepanel.css`
+  - `.antigravity/knowledge/architecture-map.md`
+  - `.antigravity/memory/active-context.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+  - `.antigravity/roadmap/product-and-governance-roadmap.md`
+- **Resultados Verificados:** Zero erros de sintaxe (validado via `node --check`), 100% dos requisitos de áudio, imagens e dados atendidos sem dependências de rede, conformidade rigorosa com CSP MV3 e eliminação de falhas ergonômicas de front-end.
 
 
 

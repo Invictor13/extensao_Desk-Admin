@@ -104,7 +104,7 @@
             </button>
 
             <!-- Botão 4: Conversor -->
-            <button type="button" class="desk-card" data-desk-card="converter" aria-label="Abrir Conversor de Formatos">
+            <button type="button" class="desk-card" data-desk-card="converter" aria-label="Abrir Conversor Multiformato">
               <div class="desk-card-icon desk-icon-converter">
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -115,12 +115,12 @@
                 </svg>
               </div>
               <div class="desk-card-body">
-                <span class="desk-card-title">Conversor de Formatos</span>
-                <span class="desk-card-desc">Imagens, dados e conversões locais</span>
+                <span class="desk-card-title">Conversor Multiformato</span>
+                <span class="desk-card-desc">Áudios WhatsApp, imagens e dados locais</span>
                 <div class="desk-card-badges">
+                  <span class="desk-tag">Áudios WhatsApp</span>
                   <span class="desk-tag">Imagens</span>
-                  <span class="desk-tag">Áudio</span>
-                  <span class="desk-tag">Tabelas</span>
+                  <span class="desk-tag">CSV ⇄ JSON</span>
                 </div>
               </div>
             </button>
@@ -306,51 +306,124 @@
       </section>
 
       <!-- ================================================================== -->
-      <!-- MODO 2: CONVERSOR LOCAL                                            -->
+      <!-- MODO 2: CONVERSOR MULTIFORMATO LOCAL (PR 11)                         -->
       <!-- ================================================================== -->
-      <section class="mode-panel" data-mode-panel="converter" aria-label="Conversor de Arquivos" hidden>
-        <!-- Barra de Retorno à Mesa -->
-        <div class="mode-return-bar">
-          <button type="button" class="btn-return-desk" data-action="back-to-desk">
-            <span class="arrow-back">←</span> Voltar à Mesa
-          </button>
-        </div>
-        <div class="panel-pad">
-          <div id="conv-dropzone" class="dropzone-box dropzone-compact" tabindex="0" role="button">
-            <input type="file" id="conv-file-input" multiple accept=".png,.jpg,.jpeg,.webp,.csv,.json"
-              class="visually-hidden">
-            <p class="dropzone-primary">
-              Arraste arquivos ou <button type="button" id="btn-conv-browse" class="btn-inline-link">selecione no
-                computador</button>
-            </p>
-            <p class="dropzone-hint">Imagens (PNG, JPG, WebP) ou Dados (CSV, JSON)</p>
-          </div>
-
-          <div id="conv-files-panel" class="compact-card" hidden>
-            <div class="compact-card-header">
-              <span>Arquivos selecionados (<span id="conv-files-count">0</span>)</span>
-              <button type="button" id="btn-conv-clear" class="btn-ghost-sm">Limpar</button>
-            </div>
-            <ul id="conv-files-list" class="compact-files-list"></ul>
-
-            <div class="form-row">
-              <label for="conv-target-format" class="dock-label">Converter para:</label>
-              <select id="conv-target-format" class="select-compact">
-                <option value="pdf">Documento PDF (Consolidar Imagens)</option>
-                <option value="png">Imagem PNG</option>
-                <option value="jpeg">Imagem JPG</option>
-                <option value="webp">Imagem WebP</option>
-                <option value="json">Dados JSON (a partir de CSV)</option>
-                <option value="csv">Planilha CSV (a partir de JSON)</option>
-              </select>
-            </div>
-
-            <button type="button" id="btn-conv-execute" class="btn-primary btn-block" disabled>
-              Converter e Baixar Localmente
+      <section class="mode-panel conv-panel" data-mode-panel="converter" aria-label="Conversor Multiformato" hidden>
+        <!-- Cabeçalho Unificado da Bancada (Design System PR 10.2 / PR 11) -->
+        <div class="doc-header-bar unified-header-grid conv-header-bar">
+          <div class="header-grid-col-left">
+            <button type="button" class="btn-return-desk" data-action="back-to-desk">
+              <span class="arrow-back">←</span> Mesa
             </button>
           </div>
+          <div class="header-grid-col-center">
+            <div class="doc-title-row">
+              <span class="doc-filename">Conversor Multiformato</span>
+              <span id="conv-category-badge" class="conv-category-badge">Universal</span>
+            </div>
+            <div class="doc-submeta">
+              <span id="conv-summary-text">0 arquivos selecionados</span>
+            </div>
+          </div>
+          <div class="header-grid-col-right">
+            <button type="button" id="btn-conv-clear-all" class="btn-ghost-sm" title="Limpar esteira e começar de novo">
+              Limpar
+            </button>
+          </div>
+        </div>
 
-          <div id="conv-status-box" class="status-notice" hidden></div>
+        <div class="conv-workbench-body">
+          <!-- ESTADO VAZIO: Dropzone Ampla e Informativa -->
+          <div id="conv-empty-state" class="conv-empty-state">
+            <div id="conv-dropzone" class="dropzone-box conv-dropzone-box" tabindex="0" role="button"
+              aria-label="Arrastar ou selecionar arquivos para conversão">
+              <input type="file" id="conv-file-input" multiple
+                accept=".png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.webm,.csv,.tsv,.json"
+                class="visually-hidden">
+              <svg class="dropzone-svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+              <p class="dropzone-primary">
+                Arraste arquivos aqui ou <button type="button" id="btn-conv-browse" class="btn-inline-link">selecione no
+                  computador</button>
+              </p>
+              <p class="dropzone-hint">
+                Áudios de WhatsApp (.ogg, .opus, .m4a), Imagens (.webp, .png, .jpg) ou Planilhas (.csv, .json)
+              </p>
+              <div class="conv-badge-preview-row">
+                <span class="conv-mini-badge">🎵 Áudio WhatsApp ➔ WAV</span>
+                <span class="conv-mini-badge">🖼️ Imagens ➔ PDF Consolidado</span>
+                <span class="conv-mini-badge">📊 CSV ⇄ JSON Tabular</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESTADO ATIVO: Arquivos Carregados, Configurações e Ação -->
+          <div id="conv-active-state" class="conv-active-state" hidden>
+            <!-- Lista de Arquivos Selecionados -->
+            <div class="conv-section-block">
+              <span class="conv-section-title">Arquivos Carregados na Esteira:</span>
+              <ul id="conv-files-list" class="conv-files-list"></ul>
+            </div>
+
+            <!-- Prévia Tabular (Aparece apenas quando arquivo CSV/JSON for carregado) -->
+            <div id="conv-data-preview-box" class="conv-data-preview-box" hidden>
+              <div class="conv-data-preview-header">
+                <span class="conv-section-title">Visualização Tabular (Primeiras Linhas):</span>
+                <button type="button" id="btn-conv-copy-excel" class="btn-secondary btn-sm"
+                  title="Copiar dados formatados para colar no Excel ou Google Sheets">
+                  📋 Copiar p/ Excel / Sheets
+                </button>
+              </div>
+              <div class="conv-table-scroll-wrap">
+                <table id="conv-data-preview-table" class="conv-preview-table"></table>
+              </div>
+            </div>
+
+            <!-- Barra de Progresso Animada -->
+            <div id="conv-progress-box" class="conv-progress-box" hidden>
+              <div class="conv-progress-header">
+                <span id="conv-progress-msg" class="conv-progress-msg">Processando arquivos...</span>
+                <span id="conv-progress-percent" class="conv-progress-percent">0%</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                <div id="conv-progress-fill" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Card de Resultado / Sucesso -->
+            <div id="conv-result-card" class="conv-result-card" hidden>
+              <div class="conv-result-content">
+                <span id="conv-result-title" class="conv-result-title">Conversão Concluída!</span>
+                <p id="conv-result-stats" class="conv-result-stats">Arquivos prontos para uso.</p>
+              </div>
+              <button type="button" id="btn-conv-result-dismiss" class="btn-ghost-sm" title="Fechar aviso">✕</button>
+            </div>
+
+            <!-- Dock Inferior de Ação e Configurações (Padrão 2 Colunas Limpo) -->
+            <div class="conv-dock-box">
+              <div class="conv-dock-grid">
+                <div class="conv-dock-left">
+                  <div class="conv-field-row">
+                    <label for="conv-target-format" class="dock-label">Converter para:</label>
+                    <select id="conv-target-format" class="select-clean conv-select-format"></select>
+                  </div>
+                  <button type="button" id="btn-conv-execute" class="btn-primary btn-dock-export">
+                    ⚡ Converter e Baixar
+                  </button>
+                </div>
+                <div class="conv-dock-right">
+                  <p id="conv-format-hint" class="conv-format-hint">
+                    Conversão processada 100% no seu computador com descarte imediato de memória.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 # Roadmap de Produto e Governança — Desk-Admin
 
-- **Classe Epistêmica:** `APPROVED_DECISION` (Fases Concluídas PR00–PR08 e Fase 9 / PR09 em Execução Ativa) / `HYPOTHESIS_OR_PROPOSAL` (Fases Futuras Sujeitas à Deliberação de Victor)
+- **Classe Epistêmica:** `APPROVED_DECISION` (Fases Concluídas PR00–PR10.2; PR11, PR12 e PR14 Aprovadas no Backlog por Victor) / `HYPOTHESIS_OR_PROPOSAL` (PR13 em Reavaliação de Valor Prático)
 - **Domínio:** `.antigravity/roadmap/`
 - **Fontes Primárias Vinculadas:** [pr-catalog.md](../knowledge/pr-catalog.md), [open-findings-and-drift.md](../memory/open-findings-and-drift.md), [orphan-candidates-registry.md](../knowledge/orphan-candidates-registry.md)
 
@@ -20,7 +20,8 @@
 | **Fase 7 — Limpeza Controlada de Código Legado e Remoção de Órfãos (`PR07`)** | Exclusão física dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/*`), remoção cirúrgica de `checkPendingImports()` em `text-controller.js` e `main.js`, preservação estrita de `generate-icons.js` e alinhamento documental (`PEND-01` resolvido). | Merge em `main` | **CONCLUÍDA** |
 | **Fase 8 — A Nova "Mesa de Trabalho" & Redesenho de Navegação (`PR08`)** | Reformulação completa da camada visual de entrada com Mesa de Trabalho 3D tátil (textura dot-grid, cartões táteis com badges, física mecânica de clique), eliminação da barra de abas e padronização do Design System em todos os módulos. | Implementado em `src/sidepanel/` | **CONCLUÍDA** |
 | **Fase 9 — Bancada de PDF Tátil & Layout de Alta Densidade (`PR09`)** | Bancada visual completa de PDF, ciclo de vida de 3 fases no Modal de Exportação, Lupa de visualização ampliada Full-HD fit-to-screen e novo Rodapé em 2 colunas com layout proposto por Victor. | Implementado em `src/sidepanel/` | **CONCLUÍDA** |
-| **Fase 10 — Suíte Definitiva do Editor de PDF & Estabilidade (`PR10`, `PR10.1` e `PR10.2`)** | Implementação de Guarda de Não-Inflação (No-Bloat Guarantee) na compactação, saneamento total de telas em branco, extração seletiva (`✂️ Extrair`), carimbos corporativos (`🔖 Carimbo / Pág.`), hotfix de boot PR 10.1 e refinamento ergonômico clean PR 10.2. | Implementado em `src/` | **CONCLUÍDA / EM HOMOLOGAÇÃO (PR10.2)** |
+| **Fase 10 — Suíte Definitiva do Editor de PDF & Estabilidade (`PR10`, `PR10.1` e `PR10.2`)** | Implementação de Guarda de Não-Inflação (No-Bloat Guarantee) na compactação, saneamento total de telas em branco, extração seletiva (`✂️ Extrair`), carimbos corporativos (`🔖 Carimbo / Pág.`), hotfix de boot PR 10.1 e refinamento ergonômico clean PR 10.2. | Implementado em `src/` | **CONCLUÍDA** |
+| **Fase 11 — Conversor Multiformato Universal Local (`PR11`)** | Motor de conversão de áudios de WhatsApp (`.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API) com mini-player nativo, consolidação de imagens em PDF e conversão cruzada (PNG, JPG com fundo branco, WebP, AVIF) via Canvas, e conversor tabular CSV ⇄ JSON com cópia direta para o Excel/Sheets. | Implementado em `src/` | **CONCLUÍDA / EM HOMOLOGAÇÃO (PR11)** |
 
 
 ---
@@ -45,7 +46,8 @@ O usuário corporativo (RH, compras, faturamento, administrativo) necessita de u
 
 ---
 
-### PR11 (Planejada): Conversor Multiformato Universal Local
+### PR11 (Concluída / Em Homologação): Conversor Multiformato Universal Local
+- **Status:** `APPROVED_DECISION` (Implementada sob coordenação do OKAMI com homologação do REX, VISIO e CODIUM)
 - **Objetivo:** Solução definitiva para incompatibilidades de formato em rotinas administrativas.
 - **Entregáveis:**
   - **Imagens:** Conversão bidirecional entre WEBP, PNG, JPG e AVIF via Canvas/OffscreenCanvas.
@@ -55,19 +57,22 @@ O usuário corporativo (RH, compras, faturamento, administrativo) necessita de u
 
 ---
 
-### PR12 (Planejada): Editor Ágil de Imagens para Documentos
-- **Objetivo:** Ajuste e preparo rápido de comprovantes, recibos e documentos fotográficos (RG/CNH).
+### PR12 (Planejada): Compactador de Mídia Local (Imagens e Vídeos)
+- **Status:** `APPROVED_DECISION` (Reformulado por determinação de Victor — substitui o antigo editor de imagens)
+- **Objetivo:** Compactação e redução drástica de peso de fotos e vídeos corporativos gravados em celulares ou câmeras, viabilizando o envio por e-mail (limites de 10 MB / 25 MB) e uploads em portais administrativos (e-CAC, PJe, sistemas de RH e chamados), 100% client-side sem dependência de serviços externos.
 - **Entregáveis:**
-  - Recorte inteligente (Crop com proporções predefinidas: A4, 16:9, documento).
-  - Filtros documentais para aumento de contraste, brilho e conversão P&B (transformar fotos de celular em scans legíveis).
-  - Endireitamento, rotação de 90° e aplicação de tarja de privacidade opaca sobre campos sensíveis de fotos.
-- **Critério de Aceite:** Renderização fluida, exportação local em alta resolução e revogação imediata de Blobs da memória.
+  - **Compactação de Imagens:** Redução agressiva e inteligente de fotos pesadas (JPEG, PNG, WebP) com controle tátil de qualidade, redimensionamento proporcional de resolução (ex.: 4K/Full-HD para HD/Web) e conversão para WebP de alta eficiência via Canvas/OffscreenCanvas.
+  - **Compactação de Vídeos:** Redução de resolução e bitrate de vídeos corporativos (MP4, WebM) utilizando APIs nativas do navegador (WebCodecs / MediaStream Recording / Web Workers) sem dependência de servidores externos.
+  - **Presets Administrativos Úteis:** "Limite para E-mail (10 MB / 25 MB)", "Portais Públicos (e-CAC / SEI)", "WhatsApp Web".
+- **Critério de Aceite:** Processamento 100% local no navegador, barra de progresso determinística, sem congelamento da UI (Web Workers/WebCodecs) e sem perda de integridade de áudio nos vídeos.
 
 ---
 
 ### PR13 (Planejada): Central LGPD & Higienização Avançada de Dados
+- **Status:** `HYPOTHESIS_OR_PROPOSAL` (Mantida no Roadmap sob Observação — sob escrutínio de valor prático por Victor)
+- **Nota Estratégica (OKAMI & LEX):** Victor ressaltou que a proposta atual ainda não o convenceu da dor diária no escritório. O escopo será reavaliado para focar em casos de uso práticos irrefutáveis (ex.: remoção rápida de dados bancários/CPF em contracheques ou comprovantes antes de anexar em chamados, expurgo de metadados EXIF/GPS de fotos) ou sofrer pivotagem funcional antes da especificação.
 - **Objetivo:** Proteção e descarte de dados pessoais em documentos administrativos antes do compartilhamento.
-- **Entregáveis:**
+- **Entregáveis Propostos:**
   - Tarja preta definitiva (*true redaction* que elimina o texto vetorial do PDF, não apenas adiciona um elemento gráfico por cima).
   - Dicionários determinísticos para dados brasileiros (CPF, CNPJ, dados bancários, chaves PIX, endereços, e-mails e telefones).
   - Limpeza automática de metadados invisíveis (GPS de imagens, autores, datas de criação).
@@ -75,7 +80,12 @@ O usuário corporativo (RH, compras, faturamento, administrativo) necessita de u
 
 ---
 
-### Camada Futura: RAG Local Autônomo (`.antigravity/rag/`)
-- **Status:** `HYPOTHESIS_OR_PROPOSAL` (A ser acionada após maturidade da bancada de produto).
-- **Objetivo:** Indexador determinístico 100% offline para consulta rápida de ADRs e regras pelo REX e OKAMI.
+### PR14 (Planejada): RAG Local Autônomo (`.antigravity/rag/`)
+- **Status:** `APPROVED_DECISION` (Formalizada no backlog oficial por determinação de Victor)
+- **Objetivo:** Motor de busca semântica e indexador determinístico 100% offline para consulta instantânea da base documental, regras de compliance, catálogo de PRs e ADRs por OKAMI, REX e Victor.
+- **Entregáveis:**
+  - Indexador offline determinístico de arquivos markdown e especificações em `.antigravity/`.
+  - Mecanismo local de busca e recuperação de contexto por similaridade/relevância sem envio de texto para APIs externas.
+  - Interface de consulta integrada ao Side Panel ou CLI local.
+- **Critério de Aceite:** 0 telemetria ou requisições externas, respeito à política DLP ([indexing-and-dlp-policy.md](../rag/indexing-and-dlp-policy.md)), exclusão padrão de transcripts e tempo de resposta sub-segundo.
 

@@ -9,8 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Última PR Integrada:** **PR10.2** (`fix/pr10-2-clean-frontend-refinement` — *APLICADA / EM HOMOLOGAÇÃO POR VICTOR*) — Refinamento de Front-End, despoluição de clichês de IA e eliminação de falhas ergonômicas nos modais de carimbo e compactação e no dock inferior.
-- **PRs Anteriores:** **PR10.1** (Hotfix emergencial de sintaxe no compressor), **PR10** (Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação, saneamento de telas em branco, extração seletiva `✂️ Extrair` e carimbos corporativos `🔖 Carimbo / Pág.`), **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
+- **Última PR Integrada:** **PR11** (`feat/pr11-universal-local-converter` — *APLICADA / EM HOMOLOGAÇÃO POR VICTOR*) — Conversor Multiformato Universal Local (áudios de WhatsApp `.ogg`/`.opus`/`.m4a` ➔ WAV 16-bit PCM via Web Audio API nativa com mini player embutido, consolidação de imagens em PDF e conversão cruzada PNG/JPG/WebP/AVIF com fundo branco para JPEG, e conversão tabular CSV ⇄ JSON com detecção de delimitador e cópia direta para Excel/Sheets).
+- **PRs Anteriores:** **PR10.2** (Refinamento de Front-End Clean e Modais), **PR10.1** (Hotfix emergencial de sintaxe no compressor), **PR10** (Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação, saneamento de telas em branco, extração seletiva `✂️ Extrair` e carimbos corporativos `🔖 Carimbo / Pág.`), **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)
