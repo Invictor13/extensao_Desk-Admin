@@ -62,8 +62,8 @@
               </div>
             </button>
 
-            <!-- Botão 2: LGPD -->
-            <button type="button" class="desk-card" data-desk-card="text" aria-label="Abrir Módulo LGPD">
+            <!-- Botão 2: Bancada LGPD -->
+            <button type="button" class="desk-card" data-desk-card="text" aria-label="Abrir Bancada LGPD">
               <div class="desk-card-icon desk-icon-lgpd">
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -72,12 +72,12 @@
                 </svg>
               </div>
               <div class="desk-card-body">
-                <span class="desk-card-title">Módulo LGPD</span>
-                <span class="desk-card-desc">Tarja preta e anonimização de dados</span>
+                <span class="desk-card-title">Bancada LGPD</span>
+                <span class="desk-card-desc">Higienização e anonimização de dados</span>
                 <div class="desk-card-badges">
-                  <span class="desk-tag">Dados Pessoais</span>
-                  <span class="desk-tag">Tarja Segura</span>
-                  <span class="desk-tag">Metadados</span>
+                  <span class="desk-tag">DLP Contextual</span>
+                  <span class="desk-tag">Tarja Preta</span>
+                  <span class="desk-tag">100% Local</span>
                 </div>
               </div>
             </button>
@@ -500,82 +500,219 @@
       </section>
 
       <!-- ================================================================== -->
-      <!-- MODO 3: TEXTO, CSV, JSON & ANONIMIZAÇÃO LGPD                       -->
+      <!-- MODO 3: BANCADA LGPD & HIGIENIZAÇÃO AVANÇADA (PR13)                 -->
       <!-- ================================================================== -->
-      <section class="mode-panel" data-mode-panel="text" aria-label="Ferramentas de Texto e LGPD" hidden>
-        <!-- Barra de Retorno à Mesa -->
-        <div class="mode-return-bar">
+      <section class="mode-panel" data-mode-panel="text" aria-label="Bancada LGPD e Higienização" hidden>
+        <!-- Barra de Topo Padronizada (Padrão PR 11.2) -->
+        <div class="conv-header-dock">
           <button type="button" class="btn-return-desk" data-action="back-to-desk">
             <span class="arrow-back">←</span> Voltar à Mesa
           </button>
+          <div class="conv-title-block">
+            <h2 class="conv-heading">Bancada LGPD</h2>
+          </div>
+          <div class="conv-header-right"></div>
         </div>
-        <div class="text-workbench">
-          <div class="doc-header-bar">
-            <div class="doc-meta-info">
-              <input type="text" id="text-doc-name" class="input-filename" value="documento.txt"
-                title="Nome do arquivo para download">
-              <span id="text-stat-summary" class="doc-submeta">0 Bytes • 0 lin • 0 pal</span>
-            </div>
-            <div class="doc-header-actions">
-              <input type="file" id="text-file-input" accept=".txt,.csv,.json,.md,.log,.xml" class="visually-hidden">
-              <button type="button" id="btn-text-import" class="btn-ghost-sm">Abrir</button>
-              <button type="button" id="btn-text-clear" class="btn-ghost-sm">Limpar</button>
-            </div>
+
+        <!-- ESTADO 1: VAZIO (Welcome Hub com 3 Cartões Centrados + Dropzone) -->
+        <div id="lgpd-empty-state" class="state-container">
+          <div class="conv-welcome-box">
+            <h3 class="conv-welcome-title">O que você deseja higienizar hoje?</h3>
+            <p class="conv-welcome-sub">Selecione uma opção ou solte o arquivo para anonimizar nomes, documentos, dados bancários e senhas localmente.</p>
           </div>
 
-          <!-- Controles de Anonimização LGPD -->
-          <div class="tool-section">
-            <div class="lgpd-bar">
-              <button type="button" id="btn-anonymize-lgpd" class="btn-lgpd-action">
-                Anonimizar LGPD
+          <div class="conv-hub-grid comp-hub-grid">
+            <!-- Cartão 1: E-mails e Mensagens -->
+            <button type="button" id="lgpd-cat-email" class="conv-hub-card comp-hub-card" aria-label="Higienizar E-mails e Mensagens">
+              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">E-mails e Mensagens</span>
+              <span class="conv-hub-card-desc">Chamados, E-mails e WhatsApp</span>
+            </button>
+
+            <!-- Cartão 2: Documentos Cadastrais -->
+            <button type="button" id="lgpd-cat-doc" class="conv-hub-card comp-hub-card" aria-label="Higienizar Arquivo TXT, CSV ou JSON">
+              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">Arquivos e Cadastros</span>
+              <span class="conv-hub-card-desc">TXT, CSV, JSON, Logs</span>
+            </button>
+
+            <!-- Cartão 3: Colar da Área de Transferência -->
+            <button type="button" id="lgpd-cat-paste" class="conv-hub-card comp-hub-card" aria-label="Colar do Clipboard">
+              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">Colar do Clipboard</span>
+              <span class="conv-hub-card-desc">Leitura rápida da área de transferência</span>
+            </button>
+          </div>
+
+          <!-- Dropzone Direto -->
+          <div id="lgpd-dropzone" class="dropzone-box conv-dropzone" tabindex="0" role="button" aria-label="Selecionar ou soltar arquivo para higienização LGPD">
+            <input type="file" id="lgpd-file-input" accept=".txt,.csv,.json,.log,.md,.xml" class="visually-hidden">
+            <svg class="dropzone-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <p class="dropzone-primary">
+              Arraste um documento ou clique para selecionar.
+            </p>
+          </div>
+        </div>
+
+        <!-- ESTADO 2: BANCADA DE ALTA DENSIDADE EM 2 COLUNAS -->
+        <div id="lgpd-active-container" class="conv-workbench" hidden>
+          <div class="conv-layout-container">
+            <!-- Topbar do Documento Carregado -->
+            <div class="conv-file-topbar">
+              <div class="conv-file-meta-group">
+                <span id="lgpd-doc-name-display" class="conv-file-title">documento.txt</span>
+                <span id="lgpd-doc-stats-summary" class="conv-file-submeta">0 Bytes • 0 lin • 0 omitido(s)</span>
+              </div>
+              <button type="button" id="btn-lgpd-close-doc" class="btn-ghost-sm" title="Fechar documento">
+                ✕ Fechar
               </button>
-              <div class="lgpd-checks">
-                <label><input type="checkbox" id="chk-cpf" checked> CPF</label>
-                <label><input type="checkbox" id="chk-cnpj" checked> CNPJ</label>
-                <label><input type="checkbox" id="chk-email" checked> E-mail</label>
-                <label><input type="checkbox" id="chk-phone" checked> Tel</label>
-                <label><input type="checkbox" id="chk-rg" checked> RG</label>
+            </div>
+
+            <!-- Grade em 2 Colunas -->
+            <div class="conv-dense-grid">
+              <!-- Coluna 1: Palco e Visualizador Dinâmico -->
+              <div class="conv-col-stage">
+                <div class="conv-panel-card conv-stage-panel">
+                  <div class="conv-panel-header lgpd-panel-header">
+                    <div class="lgpd-tab-group">
+                      <button type="button" id="btn-lgpd-tab-sanit" class="btn-tool-xs active" title="Visualizar texto higienizado">
+                        🛡️ Higienizado (LGPD)
+                      </button>
+                      <button type="button" id="btn-lgpd-tab-orig" class="btn-tool-xs" title="Visualizar ou editar texto original">
+                        📝 Texto Original
+                      </button>
+                    </div>
+                    <button type="button" id="btn-lgpd-quick-copy" class="btn-tool-xs btn-lgpd-copy-pill" title="Copiar texto higienizado para a Área de Transferência">
+                      📋 Copiar Higienizado
+                    </button>
+                  </div>
+                  <div class="lgpd-stage-viewport">
+                    <!-- Painel 1: Texto Higienizado -->
+                    <div id="lgpd-sanit-pane" class="lgpd-editor-wrap">
+                      <textarea id="lgpd-editor-sanit" class="lgpd-textarea lgpd-sanit-text" spellcheck="false" placeholder="O resultado higienizado aparecerá aqui em tempo real..."></textarea>
+                    </div>
+                    <!-- Painel 2: Texto Original (Editável) -->
+                    <div id="lgpd-orig-pane" class="lgpd-editor-wrap" hidden>
+                      <textarea id="lgpd-editor-orig" class="lgpd-textarea" spellcheck="false" placeholder="Digite ou cole aqui o texto com dados pessoais a serem anonimizados..."></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Coluna 2: Estação de Controle e Presets de Compliance -->
+              <div class="conv-col-controls">
+                <div class="conv-panel-card conv-controls-panel">
+                  <div class="conv-panel-header">
+                    <span class="conv-panel-title">Políticas de Higienização</span>
+                  </div>
+                  <div class="conv-controls-body">
+                    <!-- Presets Táteis em Pill Cards -->
+                    <div class="comp-presets-grid">
+                      <button type="button" class="comp-preset-pill active" data-lgpd-preset="all" aria-pressed="true">
+                        <span class="comp-preset-icon">🛡️</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Anonimização Total</span>
+                          <span class="comp-preset-sub">Todas as 5 categorias</span>
+                        </div>
+                      </button>
+                      <button type="button" class="comp-preset-pill" data-lgpd-preset="financial" aria-pressed="false">
+                        <span class="comp-preset-icon">💳</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Proteção Financeira</span>
+                          <span class="comp-preset-sub">Bancos, salários e contas</span>
+                        </div>
+                      </button>
+                      <button type="button" class="comp-preset-pill" data-lgpd-preset="credentials" aria-pressed="false">
+                        <span class="comp-preset-icon">🔒</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Expurgo de Senhas</span>
+                          <span class="comp-preset-sub">Credenciais e tokens</span>
+                        </div>
+                      </button>
+                      <button type="button" class="comp-preset-pill" data-lgpd-preset="contact" aria-pressed="false">
+                        <span class="comp-preset-icon">👤</span>
+                        <div class="comp-preset-text">
+                          <span class="comp-preset-name">Contatos &amp; Chamados</span>
+                          <span class="comp-preset-sub">Telefones, e-mails e CPFs</span>
+                        </div>
+                      </button>
+                    </div>
+
+                    <!-- Seletor de Estilo de Máscara -->
+                    <div class="lgpd-style-section">
+                      <span class="conv-diag-key">Estilo da Tarja / Máscara:</span>
+                      <div class="lgpd-style-pills">
+                        <button type="button" class="btn-tool-xs active" data-lgpd-style="labels">Tags Didáticas [OMITIDO]</button>
+                        <button type="button" class="btn-tool-xs" data-lgpd-style="blackout">Tarja Preta ████</button>
+                        <button type="button" class="btn-tool-xs" data-lgpd-style="asterisks">Asteriscos ••••</button>
+                        <button type="button" class="btn-tool-xs" data-lgpd-style="confidential">[CONFIDENCIAL]</button>
+                      </div>
+                    </div>
+
+                    <!-- Pílulas de Ativação por Domínio -->
+                    <div class="lgpd-categories-box">
+                      <span class="conv-diag-key">Domínios Ativos:</span>
+                      <div class="lgpd-cat-checks-grid">
+                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-civil" checked> Identificação Civil (Nome, CPF, RG)</label>
+                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-contact" checked> Contatos (E-mail, Tel, Data Nasc)</label>
+                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-address" checked> Endereço &amp; CEP</label>
+                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-financial" checked> Financeiro (Salário, Bancos, PIX)</label>
+                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-credentials" checked> Credenciais (Senhas de Acesso, PIN)</label>
+                      </div>
+                    </div>
+
+                    <!-- Card de Auditoria e Diagnóstico de Conformidade -->
+                    <div class="conv-diagnostic-card lgpd-audit-card">
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Dados Protegidos:</span>
+                        <span id="lgpd-diag-total-badge" class="comp-savings-badge">0 omitido(s)</span>
+                      </div>
+                      <div id="lgpd-diag-breakdown-list" class="lgpd-breakdown-wrap">
+                        <span class="lgpd-diag-empty">Nenhum dado pessoal pendente de ocultação.</span>
+                      </div>
+                      <div class="conv-diag-row">
+                        <span class="conv-diag-key">Conformidade:</span>
+                        <span class="conv-diag-val text-success">100% Offline (Sem tráfego externo)</span>
+                      </div>
+                    </div>
+
+                    <p id="lgpd-preset-desc-hint" class="conv-format-hint-box">
+                      Ativa proteção completa em todas as 5 categorias.
+                    </p>
+
+                    <!-- Botões de Ação Primários -->
+                    <div class="lgpd-actions-row">
+                      <button type="button" id="btn-lgpd-execute" class="btn-primary btn-conv-action-execute">
+                        ⚡ Anonimizar e Copiar
+                      </button>
+                      <button type="button" id="btn-lgpd-download" class="btn-secondary btn-sm" title="Baixar arquivo TXT higienizado">
+                        💾 Baixar Arquivo
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-
-            <!-- Caixa e Limpeza -->
-            <div class="tool-btn-row">
-              <button type="button" id="btn-case-upper" class="btn-tool-xs">MAIÚSCULAS</button>
-              <button type="button" id="btn-case-lower" class="btn-tool-xs">minúsculas</button>
-              <button type="button" id="btn-case-title" class="btn-tool-xs">Título</button>
-              <button type="button" id="btn-clean-spaces" class="btn-tool-xs">Limpar Espaços</button>
-            </div>
-
-            <!-- Busca e Substituição -->
-            <div class="find-replace-bar">
-              <input type="text" id="find-input" placeholder="Localizar..." class="input-compact">
-              <input type="text" id="replace-input" placeholder="Substituir..." class="input-compact">
-              <label class="regex-chk" title="Expressão Regular"><input type="checkbox" id="chk-regex"> Regex</label>
-              <button type="button" id="btn-replace-all" class="btn-tool-xs">Substituir</button>
-            </div>
-
-            <!-- Controles Específicos CSV e JSON -->
-            <div id="csv-controls" class="tool-btn-row" hidden>
-              <button type="button" id="btn-toggle-csv-view" class="btn-tool-xs">Visualizar Tabela CSV</button>
-            </div>
-            <div id="json-controls" class="tool-btn-row" hidden>
-              <button type="button" id="btn-format-json" class="btn-tool-xs">Formatar JSON</button>
-              <button type="button" id="btn-minify-json" class="btn-tool-xs">Minificar JSON</button>
-            </div>
-          </div>
-
-          <!-- Editor / Visualizador -->
-          <div id="viewer-text-container" class="text-editor-pane">
-            <textarea id="text-editor" class="text-editor" spellcheck="false"
-              placeholder="Cole ou abra um arquivo TXT, CSV ou JSON para higienizar ou formatar localmente..."></textarea>
-          </div>
-          <div id="viewer-csv-container" class="csv-viewer-pane" hidden>
-            <div id="csv-table-target" class="csv-table-wrap"></div>
-          </div>
-
-          <div class="text-footer-actions">
-            <button type="button" id="btn-text-copy" class="btn-secondary btn-sm">Copiar Texto</button>
-            <button type="button" id="btn-text-download" class="btn-primary btn-sm">Baixar Arquivo</button>
           </div>
         </div>
       </section>

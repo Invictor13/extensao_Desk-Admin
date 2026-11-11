@@ -11,7 +11,7 @@
 
 import { PdfWorkbenchController } from './modules/pdf-workbench/pdf-controller.js';
 import { ConverterController } from './modules/converter/converter-controller.js';
-import { TextLgpdController } from './modules/text-lgpd/text-controller.js';
+import { LgpdWorkbenchController } from './modules/lgpd-workbench/lgpd-controller.js';
 import { MediaCompressorController } from './modules/media-compressor/media-compressor-controller.js';
 
 const MODES = ['desk', 'pdf', 'converter', 'compressor', 'text'];
@@ -41,9 +41,8 @@ class DeskAdminOrchestrator {
       showToast: showToastBound
     });
 
-    this.textController = new TextLgpdController({
-      showToast: showToastBound,
-      onRequestModeSwitch: (mode) => this.switchMode(mode)
+    this.lgpdController = new LgpdWorkbenchController({
+      showToast: showToastBound
     });
 
     this.compressorController = new MediaCompressorController({

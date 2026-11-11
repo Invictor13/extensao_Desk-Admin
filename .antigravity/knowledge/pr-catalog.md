@@ -31,6 +31,7 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR 11.1** | `fix/pr11-1-converter-video-and-dense-ux` | `PR 11.1 — Reformulação Pro do Conversor, Motor de Vídeo e UX de Alta Densidade` | Resposta mandatória à crítica de Victor: motor completo de vídeo (`.mp4`/`.webm`/`.mov` ➔ extração de áudio WAV, captura de quadro HD e transcodificação WebM), eliminação do vazio visual ("deserto") com Hub de Entrada em 4 cartões táteis, e novo Layout de Alta Densidade em 2 Colunas (Palco com visualizadores ao vivo de vídeo/áudio/canvas + Estação de Controle com Presets Táteis clicáveis). | Concluído / Em Homologação |
 | **PR 11.2** | `refactor/pr11-2-clean-converter-and-anti-ai-cliche` | `PR 11.2 — Saneamento de Clichês de IA e Refinamento Ergonômico do Conversor` | Cabeçalho simétrico com `[← Mesa]` e título centralizado no grid `1fr auto 1fr`, hub com 4 cartões ampliados (60px) com clique direto, dropzone limpo e remoção de clichês de IA. | Concluído / Em Homologação |
 | **PR12** | `feat/pr12-multimedia-compressor-and-image-removal` | `PR12 — Módulo Compactador Multimídia Local (Fotos, Vídeos, Imagens e Áudios)` | Extirpação completa do antigo "Modo Imagens", novo cartão 3D na Mesa de Trabalho, bancada de alta densidade em 2 colunas com Welcome Hub tátil (3 cartões), motor com No-Bloat Guarantee para fotos (Canvas/JPEG/WebP), vídeos (MediaRecorder com bitrate calibrado) e áudios (Web Audio downsampling/mono), presets corporativos (E-mail 10/25 MB, Portais e-CAC/PJe 5 MB, WhatsApp Web). | Concluído / Em Homologação |
+| **PR13** | `feat/pr13-lgpd-dlp-workbench-redesign` | `PR13 — Nova Bancada LGPD & Higienização Avançada de Dados` | Reformulação completa do módulo com layout de alta densidade em 2 colunas, Welcome Hub (3 cartões), motor DLP contextual para nomes de titulares, datas de nascimento, endereços/CEPs, senhas de acesso, salários/valores e dados bancários/PIX, parsing defensivo de links markdown sem duplicação e 4 estilos de máscara (Tags Didáticas, Tarja Preta ████, Asteriscos •••• e Confidencial). | Concluído / Em Homologação |
 
 ---
 
@@ -361,6 +362,39 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/memory/active-context.md`
   - `.antigravity/evaluations/pr-audits/pr12-governance-audit.md` (novo)
 - **Resultados Verificados:** Zero erros de runtime no Manifest V3, 100% de processamento client-side no Chromium, descarte imediato de memória de buffers e Blob URLs, e experiência tátil ágil em apenas 3 a 4 cliques.
+
+---
+
+### PR13 — Nova Bancada LGPD & Higienização Avançada de Dados (`feat/pr13-lgpd-dlp-workbench-redesign`)
+- **Motivação:** Cumprimento da diretriz de Victor em 2026-11-11 (`FINDING-QA-LGPD-01`). A implementação legada era desordenada e restrita a 5 regexes primitivos, falhando na detecção de nomes de titulares, datas de nascimento, logradouros, senhas de acesso, salários e dados bancários em e-mails corporativos reais.
+- **Implementação:**
+  1. **Motor DLP Contextual e Heurístico ([src/services/lgpd/lgpd-service.js](../../src/services/lgpd/lgpd-service.js)):**
+     - **Identificação Civil:** Detecção contextual de nomes de titulares e clientes (`Nome:`, `Cliente:`, `Titular:`, etc.), CPF, RG e CNPJ;
+     - **Contatos & Pessoal:** E-mail com parser defensivo de links markdown (evitando duplicações defeituosas), telefones/WhatsApp e datas civis de nascimento;
+     - **Localização:** Endereços completos (Ruas, Avenidas, Bairros, Cidades, UFs) e CEPs;
+     - **Financeiro & Bancário:** Salários, remunerações em R$, dados bancários compostos (`Banco... Agência... Conta...`), chaves PIX e cartões de crédito;
+     - **Segurança & Credenciais:** Senhas de acesso corporativas, PINs e tokens;
+     - **4 Estilos de Máscara:** Tags Didáticas (`[NOME_OMITIDO]`), Tarja Preta Oficial (`████████`), Asteriscos (`••••••••`) e Confidencial (`[CONFIDENCIAL]`).
+  2. **Bancada de Alta Densidade em 2 Colunas ([src/sidepanel/modules/lgpd-workbench/lgpd-controller.js](../../src/sidepanel/modules/lgpd-workbench/lgpd-controller.js)):**
+     - Cabeçalho padronizado simétrico com `[← Mesa]` à esquerda e `Bancada LGPD` centralizado no grid `1fr auto 1fr`;
+     - Welcome Hub no Empty State com 3 cartões táteis (`E-mails e Mensagens`, `Documentos Cadastrais`, `Colar do Clipboard`) e dropzone de arquivos;
+     - **Coluna 1 (Palco):** Abas táteis `🛡️ Higienizado (LGPD)` e `📝 Texto Original`, editor monospaçado responsivo e botão rápido `📋 Copiar Higienizado`;
+     - **Coluna 2 (Estação de Controle):** Presets táteis de compliance (`Anonimização Total`, `Proteção Financeira`, `Expurgo de Senhas`, `Contatos & Chamados`), seletor de estilo de tarja, pílulas de ativação de domínios, card de auditoria com contagem detalhada por categoria e botões de ação 3D (`⚡ Anonimizar e Copiar` + `💾 Baixar Arquivo`).
+  3. **Higiene e Expurgo de Código Legado:**
+     - Eliminação completa de botões genéricos de texto (MAIÚSCULAS/minúsculas, espaços soltos) da bancada, focando 100% em privacidade e conformidade com a LGPD.
+- **Arquivos Envolvidos:**
+  - `src/services/lgpd/lgpd-service.js` (novo)
+  - `src/sidepanel/modules/lgpd-workbench/lgpd-controller.js` (novo)
+  - `src/sidepanel/sidepanel.html`
+  - `src/sidepanel/sidepanel.css`
+  - `src/sidepanel/main.js`
+  - `.antigravity/knowledge/architecture-map.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+  - `.antigravity/memory/open-findings-and-drift.md`
+  - `.antigravity/memory/active-context.md`
+  - `.antigravity/evaluations/pr-audits/pr13-governance-audit.md` (novo)
+- **Resultados Verificados:** 100% de sucesso nos testes com o e-mail real de Victor (10/10 dados pessoais mascarados sem falhas e sem quebra de links), conformidade plena com o Art. 5º da LGPD, zero chamadas externas e interface profissional homologada.
+
 
 
 

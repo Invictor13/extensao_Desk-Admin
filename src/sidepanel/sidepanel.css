@@ -3765,4 +3765,235 @@ body.is-tab-mode .btn-expand-tab-inline {
   border: 1px solid #bbf7d0;
 }
 
+/* ==========================================================================
+   BANCADA LGPD & HIGIENIZAÇÃO AVANÇADA — DESIGN SYSTEM (PR13 — VISIO & LEX)
+   ========================================================================== */
+.lgpd-hub-icon-wrap {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  box-shadow: 0 10px 25px -4px rgba(5, 150, 105, 0.45) !important;
+  color: #ffffff !important;
+}
+
+.lgpd-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lgpd-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lgpd-tab-group .btn-tool-xs {
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lgpd-tab-group .btn-tool-xs.active {
+  background: #ecfdf5;
+  border-color: #059669;
+  border-bottom-color: #047857;
+  color: #065f46;
+}
+
+.btn-lgpd-copy-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: #cbd5e1;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.btn-lgpd-copy-pill:hover {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.lgpd-stage-viewport {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.lgpd-editor-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  display: flex;
+  flex: 1;
+}
+
+.lgpd-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  box-sizing: border-box;
+  padding: 16px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--font-mono, 'Consolas', 'Courier New', monospace);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #0f172a;
+  background: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lgpd-sanit-text {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+/* Seletor de Estilos de Máscara */
+.lgpd-style-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.lgpd-style-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (max-width: 440px) {
+  .lgpd-style-pills {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lgpd-style-pills .btn-tool-xs {
+  text-align: center;
+  justify-content: center;
+  font-size: 11px;
+  padding: 6px 8px;
+}
+
+/* Pílulas de Ativação de Categorias */
+.lgpd-categories-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lgpd-cat-checks-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lgpd-cat-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  user-select: none;
+}
+
+.lgpd-cat-pill:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.lgpd-cat-pill input[type="checkbox"] {
+  accent-color: #059669;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+/* Card de Auditoria */
+.lgpd-audit-card {
+  gap: 8px;
+}
+
+.lgpd-breakdown-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 140px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lgpd-diag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+.lgpd-diag-label {
+  color: #475569;
+  font-weight: 500;
+}
+
+.lgpd-diag-count {
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.lgpd-diag-empty {
+  font-size: 12px;
+  color: #64748b;
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* Linha de Ações Finais */
+.lgpd-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.lgpd-actions-row .btn-conv-action-execute {
+  flex: 1;
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  border-color: #065f46 !important;
+  border-bottom-color: #022c22 !important;
+}
+
+.lgpd-actions-row .btn-conv-action-execute:hover {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+}
+
+.lgpd-actions-row .btn-secondary {
+  height: 44px;
+  white-space: nowrap;
+}
+
+
 
