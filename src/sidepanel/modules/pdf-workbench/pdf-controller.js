@@ -324,6 +324,12 @@ export class PdfWorkbenchController {
     if (this.el.processingState) this.el.processingState.hidden = viewState !== 'processing';
     if (this.el.readyState) this.el.readyState.hidden = viewState !== 'ready';
     if (this.el.errorState) this.el.errorState.hidden = viewState !== 'error';
+
+    // Oculta a barra de retorno redundante no estado pronto (substituída pelo cabeçalho unificado PR 9.4)
+    const standaloneReturnBar = document.querySelector('[data-mode-panel="pdf"] > .mode-return-bar');
+    if (standaloneReturnBar) {
+      standaloneReturnBar.hidden = (viewState === 'ready');
+    }
   }
 
   /**
@@ -453,10 +459,13 @@ export class PdfWorkbenchController {
   _updateThumbProgressIndicator(renderedCount, totalCount) {
     if (!this.el.thumbStatusBadge) return;
     if (renderedCount >= totalCount) {
-      this.el.thumbStatusBadge.textContent = `${totalCount} miniatura(s) pronta(s)`;
+      // Quando todas as miniaturas estão prontas, oculta para não poluir com texto redundante (PR 9.4)
+      this.el.thumbStatusBadge.hidden = true;
+      this.el.thumbStatusBadge.textContent = '';
       this.el.thumbStatusBadge.classList.remove('status-rendering');
     } else {
-      this.el.thumbStatusBadge.textContent = `Miniaturas: ${renderedCount}/${totalCount}`;
+      this.el.thumbStatusBadge.hidden = false;
+      this.el.thumbStatusBadge.textContent = `Carregando miniaturas: ${renderedCount}/${totalCount}...`;
       this.el.thumbStatusBadge.classList.add('status-rendering');
     }
   }
@@ -825,7 +834,7 @@ export class PdfWorkbenchController {
       }
     }
 
-    // Atualiza opções do dropdown com valores reais estimados para o documento importado
+    // Mantém o dropdown limpo apenas com o nome do tipo, sem poluir com estimativas redundantes (PR 9.4 - Sugestão Victor)
     if (this.el.compressionModeSelect) {
       const select = this.el.compressionModeSelect;
       for (let i = 0; i < select.options.length; i++) {
@@ -833,12 +842,7 @@ export class PdfWorkbenchController {
         const optMode = opt.value;
         const optPreset = COMPRESSION_PRESETS[optMode];
         if (optPreset) {
-          const optEst = estimateOutputSize(totalBytes, items.length, totalOriginalPages, optMode);
-          if (optMode === 'none') {
-            opt.textContent = `${optPreset.name} (${optEst.formattedEstimate})`;
-          } else {
-            opt.textContent = `${optPreset.name} (~${optEst.formattedEstimate})`;
-          }
+          opt.textContent = optPreset.name;
         }
       }
     }
@@ -1301,13 +1305,37 @@ export class PdfWorkbenchController {
       const intrinsicRotation = page.rotate || 0;
       const totalRotation = (((intrinsicRotation + (item.rotationDelta || 0)) % 360) + 360) % 360;
 
-      // Escala dinâmica para alta nitidez: 2.4 em widescreen/desktop para leitura real (PR 9.3)
-      const isWidescreen = typeof window !== 'undefined' && window.innerWidth >= 900;
-      const previewScale = isWidescreen ? 2.4 : 1.6;
-      const viewport = page.getViewport({ scale: previewScale, rotation: totalRotation });
+      // Fit-to-screen proporcional: 100% da folha visível sem corte e sem scrollbars (PR 9.4)
+      const unscaledViewport = page.getViewport({ scale: 1.0, rotation: totalRotation });
+      const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+
+      // Mede o container real do modal de preview para ajuste milimétrico sem cortes
+      const viewportBox = this.el.previewModal.querySelector('.preview-viewport-box') || this.el.previewModal.querySelector('.modal-body');
+      const boxRect = viewportBox ? viewportBox.getBoundingClientRect() : null;
+
+      const availableW = (boxRect && boxRect.width > 100)
+        ? boxRect.width - 20
+        : (typeof window !== 'undefined' ? Math.min(window.innerWidth * 0.85, 920) : 600);
+      const availableH = (boxRect && boxRect.height > 100)
+        ? boxRect.height - 20
+        : (typeof window !== 'undefined' ? Math.min(window.innerHeight * 0.72, 700) : 480);
+
+      const scaleW = availableW / Math.max(1, unscaledViewport.width);
+      const scaleH = availableH / Math.max(1, unscaledViewport.height);
+      const fitScale = Math.min(scaleW, scaleH);
+
+      const renderScale = Math.max(0.6, Math.min(3.0, fitScale * dpr));
+      const viewport = page.getViewport({ scale: renderScale, rotation: totalRotation });
+
       const canvas = this.el.previewCanvas;
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
+
+      canvas.style.width = 'auto';
+      canvas.style.height = 'auto';
+      canvas.style.maxWidth = '100%';
+      canvas.style.maxHeight = '100%';
+      canvas.style.objectFit = 'contain';
 
       const ctx = canvas.getContext('2d', { alpha: false });
       ctx.fillStyle = '#FFFFFF';

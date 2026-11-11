@@ -187,17 +187,21 @@
 
         <!-- ESTADO 4: MESA DE PÁGINAS ATIVA (READY - REDESENHO LIMPO PR 9.1) -->
         <div id="pdf-ready-state" class="pdf-workbench-ready" hidden>
-          <!-- Barra de Metadados do Documento Ativo (Sóbria e sem poluição) -->
+          <!-- Barra Superior Unificada do Documento (PR 9.4) -->
           <div class="doc-header-bar">
-            <div class="doc-meta-info">
-              <div class="doc-title-row">
-                <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
-                <span id="pdf-sig-badge" class="badge-sig-alert" hidden title="Assinatura digital detectada no arquivo original">🔒 Assinado</span>
-              </div>
-              <div class="doc-submeta">
-                <span id="pdf-doc-meta">0 KB • 0 pág.</span>
-                <span class="meta-sep">•</span>
-                <span id="pdf-thumb-status" class="thumb-status-badge">Pronto</span>
+            <div class="doc-header-left">
+              <button type="button" class="btn-return-desk btn-return-desk-compact" data-action="back-to-desk" title="Voltar à Mesa de Trabalho">
+                <span class="arrow-back">←</span> Mesa
+              </button>
+              <div class="header-divider-v"></div>
+              <div class="doc-meta-info">
+                <div class="doc-title-row">
+                  <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
+                  <span id="pdf-sig-badge" class="badge-sig-alert" hidden title="Assinatura digital detectada no arquivo original">🔒 Assinado</span>
+                </div>
+                <div class="doc-submeta">
+                  <span id="pdf-doc-meta">0 KB • 0 pág.</span>
+                </div>
               </div>
             </div>
             <div class="doc-header-actions">
@@ -250,32 +254,37 @@
           <!-- Grade de Miniaturas (Responsiva: 2 colunas em 320px, 4-6 colunas em Tela Cheia) -->
           <div id="pdf-pages-grid" class="pdf-pages-grid" aria-label="Grade de páginas do PDF"></div>
 
-          <!-- Dock Inferior de Compactação e Exportação (PR 9.1) -->
+          <!-- Dock Inferior de Compactação e Exportação (Redesenho 2 Colunas PR 9.4 - Layout Proposto por Victor) -->
           <div class="pdf-export-dock">
-            <div class="dock-controls-row">
-              <div class="dock-select-group">
-                <label for="pdf-compression-mode" class="dock-label">Compactação:</label>
-                <select id="pdf-compression-mode" class="select-clean">
-                  <option value="max">Compactação Máxima</option>
-                  <option value="high">Compactação Alta</option>
-                  <option value="medium" selected>Compactação Média</option>
-                  <option value="low">Compactação Baixa</option>
-                  <option value="none">Sem Compactação</option>
-                </select>
+            <div class="dock-grid-layout">
+              <!-- Coluna 1 (Esquerda): Tipo de Compactação + Botão Principal -->
+              <div class="dock-col-left">
+                <div class="dock-field-row">
+                  <label for="pdf-compression-mode" class="dock-label">Compactação:</label>
+                  <select id="pdf-compression-mode" class="select-clean">
+                    <option value="max">Compactação Máxima</option>
+                    <option value="high">Compactação Alta</option>
+                    <option value="medium" selected>Compactação Média</option>
+                    <option value="low">Compactação Baixa</option>
+                    <option value="none">Sem Compactação</option>
+                  </select>
+                </div>
+                <button type="button" id="btn-pdf-export" class="btn-primary btn-dock-export">
+                  Compactar e Exportar PDF
+                </button>
               </div>
 
-              <!-- Estimativa em Tempo Real com Valores Reais Calculados -->
-              <div id="pdf-size-estimate-pill" class="size-estimate-pill" title="Estimativa calculada com base no arquivo importado">
-                <span class="estimate-tag">Estimativa:</span>
-                <span id="pdf-estimate-text" class="estimate-val">Calculando...</span>
+              <!-- Coluna 2 (Direita): Descrição + Card com Borda da Estimativa -->
+              <div class="dock-col-right">
+                <div class="dock-hint-wrap">
+                  <p id="pdf-preset-hint" class="dock-desc-text">Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).</p>
+                </div>
+                <div id="pdf-size-estimate-pill" class="dock-estimate-card" title="Estimativa dinâmica calculada sobre o arquivo importado">
+                  <span class="estimate-card-label">Estimativa do Arquivo:</span>
+                  <span id="pdf-estimate-text" class="estimate-card-val">Calculando...</span>
+                </div>
               </div>
             </div>
-
-            <p id="pdf-preset-hint" class="dock-preset-hint">Equilíbrio ideal entre nitidez e tamanho de arquivo (144 DPI).</p>
-
-            <button type="button" id="btn-pdf-export" class="btn-primary btn-block btn-export-clean">
-              Compactar e Exportar PDF
-            </button>
           </div>
         </div>
       </section>
@@ -464,11 +473,11 @@
 
     </main>
 
-    <!-- Modal de Quick Preview / Lupa de Página (PR09) -->
-    <div id="pdf-preview-modal" class="pdf-preview-modal" hidden role="dialog" aria-modal="true"
+    <!-- Modal de Quick Preview / Lupa de Página (PR 9.4 Fit-to-Screen) -->
+    <div id="pdf-preview-modal" class="pdf-modal-container pdf-preview-modal" hidden role="dialog" aria-modal="true"
       aria-label="Visualização Detalhada da Página">
       <div class="modal-backdrop" id="pdf-preview-backdrop"></div>
-      <div class="modal-window">
+      <div class="modal-window preview-modal-window">
         <div class="modal-header">
           <div class="modal-title-group">
             <h3 id="pdf-preview-title" class="modal-title">Página 1</h3>
@@ -477,12 +486,12 @@
           <button type="button" id="btn-pdf-preview-close" class="btn-modal-close"
             aria-label="Fechar visualização">✕</button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body preview-body">
           <div id="pdf-preview-loading" class="preview-spinner-wrap" hidden>
             <div class="preview-spinner"></div>
-            <span>Carregando alta resolução...</span>
+            <span>Carregando visualização nítida...</span>
           </div>
-          <div class="preview-viewport-scroll">
+          <div class="preview-viewport-box">
             <canvas id="pdf-preview-canvas" class="preview-canvas-render"></canvas>
           </div>
         </div>
