@@ -16,10 +16,167 @@ import { MediaCompressorController } from './modules/media-compressor/media-comp
 
 const MODES = ['desk', 'pdf', 'converter', 'compressor', 'text'];
 
+const CARD_COLORS = {
+  pdf: { r: 239, g: 68, b: 68 },       // Vermelho vibrante
+  text: { r: 16, g: 185, b: 129 },     // Verde Esmeralda
+  compressor: { r: 2, g: 132, b: 199 }, // Azul Cerúleo
+  converter: { r: 245, g: 158, b: 11 }  // Âmbar Dourado
+};
+
+/**
+ * Motor de Partículas Reativas em Canvas (PR19.1 - Victor, VISIO & CODIUM)
+ * Efeito visual dinâmico com interpolação de cor em tempo real no hover dos cards.
+ * Zero impacto em background: pausa em 0% CPU quando fora da Mesa.
+ */
+class DeskParticleEngine {
+  constructor(canvas) {
+    this.canvas = canvas;
+    if (!canvas) return;
+    this.ctx = canvas.getContext('2d');
+    this.particles = [];
+    this.animId = null;
+    this.isActive = false;
+
+    // Cores de base e interpolação (lerp)
+    this.baseRGB = { r: 148, g: 163, b: 184 }; // Slate suave padrão
+    this.currentRGB = { ...this.baseRGB };
+    this.targetRGB = { ...this.baseRGB };
+
+    this.width = 0;
+    this.height = 0;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    this.resize = this.resize.bind(this);
+    this.loop = this.loop.bind(this);
+
+    this.init();
+  }
+
+  init() {
+    if (!this.canvas) return;
+    this.resize();
+    window.addEventListener('resize', this.resize);
+    this._createParticles();
+  }
+
+  resize() {
+    if (!this.canvas) return;
+    const rect = this.canvas.parentElement?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+
+    this.width = rect.width;
+    this.height = rect.height;
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.scale(this.dpr, this.dpr);
+  }
+
+  _createParticles() {
+    const count = Math.min(Math.floor(this.width / 16), 55);
+    this.particles = [];
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        vx: (Math.random() - 0.5) * 0.65,
+        vy: (Math.random() - 0.5) * 0.65,
+        size: Math.random() * 2.2 + 1.2,
+        alpha: Math.random() * 0.45 + 0.25
+      });
+    }
+  }
+
+  setTargetColor(r, g, b) {
+    this.targetRGB = { r, g, b };
+  }
+
+  resetTargetColor() {
+    this.targetRGB = { ...this.baseRGB };
+  }
+
+  resume() {
+    if (this.isActive) return;
+    this.isActive = true;
+    this.resize();
+    if (this.particles.length === 0) {
+      this._createParticles();
+    }
+    this.loop();
+  }
+
+  pause() {
+    this.isActive = false;
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = null;
+    }
+  }
+
+  loop() {
+    if (!this.isActive) return;
+
+    // Interpolação de cor fluida e orgânica
+    this.currentRGB.r += (this.targetRGB.r - this.currentRGB.r) * 0.08;
+    this.currentRGB.g += (this.targetRGB.g - this.currentRGB.g) * 0.08;
+    this.currentRGB.b += (this.targetRGB.b - this.currentRGB.b) * 0.08;
+
+    const r = Math.round(this.currentRGB.r);
+    const g = Math.round(this.currentRGB.g);
+    const b = Math.round(this.currentRGB.b);
+
+    this.ctx.clearRect(0, 0, this.width, this.height);
+
+    const maxDist = 95;
+    const len = this.particles.length;
+
+    // 1. Linhas sutis entre partículas próximas
+    for (let i = 0; i < len; i++) {
+      const p1 = this.particles[i];
+      for (let j = i + 1; j < len; j++) {
+        const p2 = this.particles[j];
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < maxDist) {
+          const lineAlpha = (1 - dist / maxDist) * 0.2;
+          this.ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${lineAlpha})`;
+          this.ctx.lineWidth = 1;
+          this.ctx.beginPath();
+          this.ctx.moveTo(p1.x, p1.y);
+          this.ctx.lineTo(p2.x, p2.y);
+          this.ctx.stroke();
+        }
+      }
+    }
+
+    // 2. Pontos luminosos com movimento contínuo
+    for (let i = 0; i < len; i++) {
+      const p = this.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0) p.x = this.width;
+      else if (p.x > this.width) p.x = 0;
+      if (p.y < 0) p.y = this.height;
+      else if (p.y > this.height) p.y = 0;
+
+      this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+      this.ctx.beginPath();
+      this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      this.ctx.fill();
+    }
+
+    this.animId = requestAnimationFrame(this.loop);
+  }
+}
+
 class DeskAdminOrchestrator {
   constructor() {
     this.activeMode = 'desk';
     this.toastTimer = null;
+    this.particleEngine = null;
 
     this.el = {
       modePanels: document.querySelectorAll('[data-mode-panel]'),
@@ -51,6 +208,12 @@ class DeskAdminOrchestrator {
   }
 
   async init() {
+    // Inicializa motor de partículas do background
+    const canvas = document.getElementById('desk-particles-canvas');
+    if (canvas) {
+      this.particleEngine = new DeskParticleEngine(canvas);
+    }
+
     this._bindNavigation();
     
     // Detecta se foi solicitada uma bancada específica via query param (ex: transição de tela cheia)
@@ -65,16 +228,28 @@ class DeskAdminOrchestrator {
   }
 
   _bindNavigation() {
-    // Botões da Mesa de Trabalho com Transição Cinemática (PR19 - VISIO & CODIUM)
+    // Botões da Mesa de Trabalho: Efeito Hover em Partículas + Zoom Portal no Clique (PR19.1)
     this.el.deskCards.forEach((card) => {
+      const targetMode = card.getAttribute('data-desk-card');
+      const color = CARD_COLORS[targetMode];
+
+      // Quando o mouse passa por cima, as partículas assumem a cor do ícone
+      card.addEventListener('mouseenter', () => {
+        if (color && this.particleEngine) {
+          this.particleEngine.setTargetColor(color.r, color.g, color.b);
+        }
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (this.particleEngine) {
+          this.particleEngine.resetTargetColor();
+        }
+      });
+
+      // Clique com transição cinemática de Zoom Portal em Tela Cheia
       card.addEventListener('click', () => {
-        const targetMode = card.getAttribute('data-desk-card');
         if (targetMode && MODES.includes(targetMode)) {
-          card.classList.add('is-launching');
-          setTimeout(() => {
-            this.switchMode(targetMode);
-            card.classList.remove('is-launching');
-          }, 280);
+          this.triggerPortalTransition(card, targetMode);
         }
       });
     });
@@ -88,7 +263,6 @@ class DeskAdminOrchestrator {
 
     // Modal Sobre o Desenvolvedor (PR20 - Victor Ladislau Viana)
     const modalAbout = document.getElementById('developer-about-modal');
-    const btnOpenAbout = document.getElementById('btn-open-about');
     const btnCloseAbout = document.getElementById('btn-about-close');
     const backdropAbout = document.getElementById('about-modal-backdrop');
     const aboutTriggers = document.querySelectorAll('[data-action="open-about"]');
@@ -105,7 +279,6 @@ class DeskAdminOrchestrator {
       }
     };
 
-    btnOpenAbout?.addEventListener('click', openAbout);
     btnCloseAbout?.addEventListener('click', closeAbout);
     backdropAbout?.addEventListener('click', closeAbout);
     aboutTriggers.forEach((trigger) => {
@@ -163,6 +336,54 @@ class DeskAdminOrchestrator {
   }
 
   /**
+   * Transição Hipnótica de Portal: O ícone gira e expande cobrindo a tela
+   * @param {HTMLElement} card
+   * @param {'pdf'|'converter'|'compressor'|'text'} targetMode
+   */
+  triggerPortalTransition(card, targetMode) {
+    const icon = card.querySelector('.desk-card-icon');
+    const overlay = document.getElementById('portal-transition-overlay');
+    const morphCircle = document.getElementById('portal-morph-circle');
+    const morphIcon = document.getElementById('portal-morph-icon');
+
+    if (!overlay || !morphCircle || !icon) {
+      this.switchMode(targetMode);
+      return;
+    }
+
+    const rect = icon.getBoundingClientRect();
+    const style = window.getComputedStyle(icon);
+
+    morphCircle.style.left = `${rect.left}px`;
+    morphCircle.style.top = `${rect.top}px`;
+    morphCircle.style.width = `${rect.width}px`;
+    morphCircle.style.height = `${rect.height}px`;
+    morphCircle.style.background = style.background || style.backgroundColor;
+    morphCircle.style.boxShadow = style.boxShadow;
+
+    if (morphIcon) {
+      morphIcon.innerHTML = icon.innerHTML;
+    }
+
+    overlay.hidden = false;
+    overlay.style.opacity = '1';
+    morphCircle.classList.remove('is-animating');
+    // Força reflow no elemento
+    void morphCircle.offsetWidth;
+    morphCircle.classList.add('is-animating');
+
+    // Ao cobrir a tela (380ms), alterna o painel no DOM e faz fade suave da cortina
+    setTimeout(() => {
+      this.switchMode(targetMode);
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.hidden = true;
+        morphCircle.classList.remove('is-animating');
+      }, 240);
+    }, 380);
+  }
+
+  /**
    * Alterna de forma imediata e previsível entre a Mesa e os modos da bancada
    * @param {'desk'|'pdf'|'converter'|'compressor'|'text'} mode
    */
@@ -175,6 +396,13 @@ class DeskAdminOrchestrator {
       panel.hidden = !isMatch;
       panel.classList.toggle('active', isMatch);
     });
+
+    // Gestão de energia: Pausa as partículas fora da Mesa para 0% de CPU
+    if (mode === 'desk') {
+      this.particleEngine?.resume();
+    } else {
+      this.particleEngine?.pause();
+    }
   }
 
   showToast(message) {

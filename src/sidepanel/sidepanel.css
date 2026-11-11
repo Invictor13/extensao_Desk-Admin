@@ -98,39 +98,6 @@ body {
   gap: 12px;
 }
 
-.header-actions-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-header-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(37, 99, 235, 0.18);
-  border: 1px solid rgba(59, 130, 246, 0.4);
-  border-radius: 7px;
-  padding: 5px 12px;
-  color: #93c5fd;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  white-space: nowrap;
-}
-
-.btn-header-action:hover {
-  background: rgba(37, 99, 235, 0.35);
-  border-color: #60a5fa;
-  color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-}
-
-.btn-header-action:active {
-  transform: translateY(0);
-}
 
 /* Modo aba cheia (Full Tab / Tela Cheia) - PR15: Preserva e enobrece o topo escuro corporativo */
 body.is-tab-mode .workbench-header {
@@ -193,62 +160,82 @@ body.is-tab-mode #btn-open-fulltab {
 }
 
 /* ==========================================================================
-   RODAPÉ CORPORATIVO DE AUTORIA (PR15 & PR19 - VICTOR LADISLAU VIANA)
-   Design System sofisticado em Slate/Navy, em perfeita harmonia com o cabeçalho.
+   RODAPÉ CORPORATIVO DE AUTORIA (PR15 & PR19.1 - VICTOR LADISLAU VIANA)
+   Design System executivo centralizado, tipografia 13.5px e presença de palco.
    ========================================================================== */
 .workbench-footer {
   flex-shrink: 0;
   width: 100%;
   background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
-  color: #94a3b8;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
-  padding: 10px 20px;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  padding: 12px 24px;
   z-index: 10;
-  text-align: center;
   user-select: none;
 }
 
 .footer-container {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  max-width: 1300px;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  max-width: 1100px;
   margin: 0 auto;
+  text-align: center;
 }
 
-.footer-ownership {
-  font-size: 13px;
-  letter-spacing: 0.2px;
-  color: #94a3b8;
+.footer-brand-author {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #94a3b8;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.footer-brand-tag {
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.footer-dot-sep {
+  color: rgba(148, 163, 184, 0.4);
+  font-size: 11px;
+}
+
+.footer-prefix {
+  color: #94a3b8;
+  font-weight: 500;
 }
 
 .footer-author-btn {
   background: none;
   border: none;
-  color: #f8fafc;
-  font-weight: 700;
-  font-size: 13px;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
   font-family: inherit;
   cursor: pointer;
   padding: 2px 6px;
-  border-radius: 5px;
-  transition: all 0.18s ease;
+  border-radius: 6px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(96, 165, 250, 0.4);
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(96, 165, 250, 0.5);
 }
 
 .footer-author-btn:hover {
   color: #60a5fa;
-  background: rgba(37, 99, 235, 0.15);
+  background: rgba(37, 99, 235, 0.2);
   text-decoration-color: #60a5fa;
   transform: translateY(-1px);
 }
@@ -257,33 +244,47 @@ body.is-tab-mode #btn-open-fulltab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  font-size: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .footer-link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: #cbd5e1;
+  gap: 7px;
+  color: #e2e8f0;
   text-decoration: none;
   font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-link-btn:hover {
   color: #ffffff;
-  background: rgba(37, 99, 235, 0.25);
-  border-color: rgba(96, 165, 250, 0.4);
-  transform: translateY(-1.5px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  background: rgba(37, 99, 235, 0.3);
+  border-color: rgba(96, 165, 250, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.footer-link-btn.footer-btn-author {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+.footer-link-btn.footer-btn-author:hover {
+  background: rgba(37, 99, 235, 0.38);
+  color: #ffffff;
+  border-color: #60a5fa;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
 }
 
 .footer-link-btn:active {
@@ -291,8 +292,8 @@ body.is-tab-mode #btn-open-fulltab {
 }
 
 .footer-svg-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
   fill: currentColor;
 }
@@ -300,14 +301,6 @@ body.is-tab-mode #btn-open-fulltab {
 .footer-divider {
   color: rgba(148, 163, 184, 0.4);
   font-size: 11px;
-}
-
-@media (min-width: 640px) {
-  .footer-container {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 2px 8px;
-  }
 }
 
 /* ==========================================================================
@@ -393,7 +386,7 @@ body.is-tab-mode .btn-expand-tab-inline {
 }
 
 /* ==========================================================================
-   MESA DE TRABALHO (HUB PRINCIPAL - DOT-GRID & RELEVO 3D)
+   MESA DE TRABALHO (HUB PRINCIPAL - CANVAS DE PARTÍCULAS E RELEVO 3D)
    ========================================================================== */
 .desk-container {
   display: flex;
@@ -410,6 +403,20 @@ body.is-tab-mode .btn-expand-tab-inline {
     radial-gradient(ellipse at 50% 30%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
   background-size: 22px 22px, 100% 100%;
   overflow-y: auto;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Canvas Interativo de Partículas Vivas Reativas (PR19.1) */
+.desk-particles-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.85;
 }
 
 .desk-welcome {
@@ -417,22 +424,64 @@ body.is-tab-mode .btn-expand-tab-inline {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
-  margin-bottom: 32px;
+  gap: 8px;
+  margin-bottom: 34px;
+  position: relative;
+  z-index: 2;
+  animation: welcomeFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes welcomeFadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .desk-heading {
-  font-size: 25px;
+  font-size: 28px;
   font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.5px;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+  letter-spacing: -0.6px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e40af 38%, #38bdf8 50%, #1e40af 62%, #0f172a 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: deskTitleShimmer 7s ease-in-out infinite, deskTitleFloat 4s ease-in-out infinite alternate;
+  display: inline-block;
+}
+
+@keyframes deskTitleShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes deskTitleFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3.5px); }
 }
 
 .desk-subheading {
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
   color: #475569;
   font-weight: 500;
+}
+
+.desk-sub-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 8px #38bdf8;
+  display: inline-block;
+  animation: dotPulse 2.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; box-shadow: 0 0 4px #2563eb; }
+  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 12px #38bdf8; }
 }
 
 .desk-grid {
@@ -441,6 +490,8 @@ body.is-tab-mode .btn-expand-tab-inline {
   gap: 24px;
   width: 100%;
   max-width: 660px;
+  position: relative;
+  z-index: 2;
 }
 
 @media (max-width: 400px) {
@@ -4690,6 +4741,81 @@ body.is-tab-mode .desk-container,
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(10, 102, 194, 0.4);
   color: #ffffff;
+}
+
+/* ==========================================================================
+   TRANSIÇÃO CINEMÁTICA DE ZOOM PORTAL EM TELA CHEIA (PR19.1 - VICTOR & VISIO)
+   ========================================================================== */
+.portal-transition-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.portal-morph-circle {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  will-change: transform, opacity, border-radius;
+  box-shadow: 0 0 100px rgba(0, 0, 0, 0.4);
+  transform: scale(1) rotate(0deg);
+  transition: none;
+}
+
+.portal-morph-circle.is-animating {
+  animation: portalMorphScale 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes portalMorphScale {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.95;
+    border-radius: 22px;
+  }
+  35% {
+    transform: scale(5) rotate(180deg);
+    opacity: 1;
+    border-radius: 50%;
+  }
+  100% {
+    transform: scale(45) rotate(540deg);
+    opacity: 1;
+    border-radius: 50%;
+  }
+}
+
+.portal-morph-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  animation: portalIconSpin 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.portal-morph-icon svg {
+  width: 36px;
+  height: 36px;
+  stroke: currentColor;
+}
+
+@keyframes portalIconSpin {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(2.2) rotate(270deg); opacity: 0.9; }
+  100% { transform: scale(6) rotate(540deg); opacity: 0; }
 }
 
 
