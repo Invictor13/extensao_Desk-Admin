@@ -1822,7 +1822,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   min-height: 180px;
   max-height: 60vh;
   overflow: auto;
-  background: radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 12px 12px, #f1f5f9;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1833,7 +1833,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   max-height: none !important;
   overflow: hidden !important;
   padding: 14px;
-  background: radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 12px 12px, #e2e8f0;
+  background: #f1f5f9;
 }
 
 .preview-spinner-wrap {
@@ -1944,63 +1944,55 @@ body.is-tab-mode .btn-expand-tab-inline {
   display: none !important;
 }
 
-/* Fase 1: Confirmação / Aviso */
+/* Fase 1: Confirmação / Resumo Limpo (PR 10.2) */
 .export-confirm-body {
-  padding: 18px 20px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  background: #ffffff !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  min-height: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box;
 }
 
 .export-confirm-card {
   background-color: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 14px 16px;
-}
-
-.export-confirm-desc {
-  font-size: 13px;
-  color: #334155;
-  line-height: 1.45;
-  margin: 0 0 10px 0;
-}
-
-.export-reasons-list {
-  padding-left: 18px;
-  margin: 0 0 12px 0;
-  font-size: 12px;
-  color: #64748b;
+  border-radius: 12px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
 }
 
 .confirm-stat-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid #e2e8f0;
 }
 
 .confirm-stat-label {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #475569;
 }
 
 .confirm-stat-val {
-  font-size: 13.5px;
+  font-size: 15.5px;
   font-weight: 800;
   color: #16a34a;
 }
 
-.export-safe-note {
-  font-size: 11.5px;
+.confirm-note-text {
+  font-size: 12.5px;
   color: #64748b;
-  text-align: center;
+  line-height: 1.45;
   margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
 }
 
 /* Fase 2: Progresso com Animação */
@@ -2145,45 +2137,71 @@ body.is-tab-mode .btn-expand-tab-inline {
   box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
 }
 
-/* Modal de Carimbo Administrativo & Numeração (PR-10) */
+/* Modal de Carimbo Administrativo & Numeração (PR-10 / PR 10.2) */
 .modal-stamp-window {
-  max-width: 480px;
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 45px -8px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
 .stamp-modal-body {
-  padding: 18px 20px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  background: #ffffff !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  min-height: auto !important;
+  max-height: 80vh;
+  overflow-y: auto;
+  overflow-x: hidden !important;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .stamp-form-section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
 }
 
 .stamp-section-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: #334155;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  color: #1e293b;
+  letter-spacing: 0.1px;
 }
 
 .stamp-input-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
 }
 
 .stamp-select {
   flex: 1.4;
-  height: 38px;
+  height: 40px;
+  min-width: 0 !important;
+  max-width: 100% !important;
 }
 
 .stamp-pos-select {
   flex: 1;
-  height: 38px;
+  height: 40px;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.modal-window .select-clean {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .stamp-custom-input-wrap {
@@ -2192,10 +2210,10 @@ body.is-tab-mode .btn-expand-tab-inline {
 
 .input-clean {
   width: 100%;
-  height: 36px;
-  padding: 6px 10px;
+  height: 38px;
+  padding: 6px 12px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 7px;
   background-color: #ffffff;
   color: #0f172a;
   font-size: 13px;
@@ -2212,24 +2230,29 @@ body.is-tab-mode .btn-expand-tab-inline {
 .stamp-scope-options {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 10px 14px;
   background-color: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 .radio-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: #334155;
   cursor: pointer;
 }
 
 .footer-space-between {
   justify-content: space-between;
+}
+
+.footer-end {
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .export-guard-notice {
@@ -2757,28 +2780,28 @@ body.is-tab-mode .btn-expand-tab-inline {
     padding: 0 10px;
   }
 
-  /* 7. Modal de Exportação / Compactação Desktop */
+  /* 7. Modal de Exportação e Carimbo Desktop (PR 10.2) */
   .modal-export-window {
-    max-width: 580px;
-    border-radius: 18px;
+    max-width: 520px;
+    border-radius: 16px;
   }
 
-  .export-confirm-desc {
-    font-size: 14.5px;
-    line-height: 1.5;
-  }
-
-  .export-reasons-list {
-    font-size: 13.5px;
+  .modal-stamp-window {
+    max-width: 540px;
+    border-radius: 16px;
   }
 
   .confirm-stat-label {
-    font-size: 14px;
+    font-size: 14.5px;
   }
 
   .confirm-stat-val {
-    font-size: 15px;
+    font-size: 16.5px;
     font-weight: 800;
+  }
+
+  .confirm-note-text {
+    font-size: 13.5px;
   }
 
   .export-spinner-large {

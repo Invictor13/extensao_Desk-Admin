@@ -22,45 +22,45 @@ import { formatBytes } from '../../utils/formatters.js';
 export const COMPRESSION_PRESETS = {
   max: {
     id: 'max',
-    name: 'Compactação Máxima',
-    label: 'Compactação Máxima',
+    name: 'Máxima',
+    label: 'Máxima',
     rasterize: true,
     targetDpi: 90,
     jpegQuality: 0.45,
     ratioEstimate: 0.25,
     targetBytesPerPage: 25 * 1024,
-    hint: 'Redução extrema para portais oficiais e e-mails com limite rígido (90 DPI).'
+    hint: 'Redução extrema para portais e e-mails com limite rígido.'
   },
   high: {
     id: 'high',
-    name: 'Compactação Alta',
-    label: 'Compactação Alta',
+    name: 'Alta',
+    label: 'Alta',
     rasterize: true,
     targetDpi: 110,
     jpegQuality: 0.60,
     ratioEstimate: 0.40,
     targetBytesPerPage: 45 * 1024,
-    hint: 'Alta redução mantendo boa legibilidade para anexos corporativos (110 DPI).'
+    hint: 'Alta redução mantendo boa legibilidade para anexos.'
   },
   medium: {
     id: 'medium',
-    name: 'Compactação Média',
-    label: 'Compactação Média',
+    name: 'Média',
+    label: 'Média',
     rasterize: true,
     targetDpi: 130,
     jpegQuality: 0.70,
     ratioEstimate: 0.60,
     targetBytesPerPage: 70 * 1024,
-    hint: 'Equilíbrio ideal entre nitidez e tamanho de arquivo (130 DPI).'
+    hint: 'Equilíbrio ideal entre nitidez e tamanho de arquivo.'
   },
   low: {
     id: 'low',
-    name: 'Compactação Baixa',
-    label: 'Compactação Baixa',
+    name: 'Baixa',
+    label: 'Baixa',
     rasterize: false,
     useObjectStreams: true,
     ratioEstimate: 0.85,
-    hint: 'Otimização estrutural leve. Preserva textos e gráficos 100% pesquisáveis e vetoriais.'
+    hint: 'Otimização estrutural leve. Preserva textos e gráficos pesquisáveis.'
   },
   none: {
     id: 'none',
@@ -116,16 +116,6 @@ export function estimateOutputSize(originalBytes, activePages, totalOriginalPage
   // Garante limite realista e nunca promete redução impossível
   estimated = Math.max(2048, Math.min(Math.round(baseSize * 0.98), estimated));
   const saved = originalBytes - estimated;
-  const reductionPercent =
-    originalBytes > 0 ? Math.max(0, Math.round((saved / originalBytes) * 100)) : 0;
-
-  return {
-    estimatedBytes: estimated,
-    reductionPercent,
-    formattedOriginal: formatBytes(originalBytes),
-    formattedEstimate: formatBytes(estimated)
-  };
-}
   const reductionPercent =
     originalBytes > 0 ? Math.max(0, Math.round((saved / originalBytes) * 100)) : 0;
 

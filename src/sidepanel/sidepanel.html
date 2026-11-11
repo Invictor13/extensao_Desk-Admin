@@ -269,12 +269,12 @@
               <!-- Coluna 1 (Esquerda): Tipo de Compactação Centralizado + Botão Principal -->
               <div class="dock-col-left">
                 <div class="dock-field-row">
-                  <label for="pdf-compression-mode" class="dock-label">Compactação:</label>
+                  <label for="pdf-compression-mode" class="dock-label">Tipo de Compactação:</label>
                   <select id="pdf-compression-mode" class="select-clean">
-                    <option value="max">Compactação Máxima</option>
-                    <option value="high">Compactação Alta</option>
-                    <option value="medium" selected>Compactação Média</option>
-                    <option value="low">Compactação Baixa</option>
+                    <option value="max">Máxima</option>
+                    <option value="high">Alta</option>
+                    <option value="medium" selected>Média</option>
+                    <option value="low">Baixa</option>
                     <option value="none">Sem Compactação</option>
                   </select>
                 </div>
@@ -533,31 +533,25 @@
       <div class="modal-backdrop" id="pdf-export-backdrop"></div>
       <div class="modal-window modal-export-window">
 
-        <!-- Fase 1: Confirmação / Aviso de Otimização (Apenas para rasterização ou limitações) -->
+        <!-- Fase 1: Confirmação / Resumo de Compactação -->
         <div id="export-phase-confirm" class="export-phase" hidden>
           <div class="modal-header">
             <div class="modal-title-group">
-              <h3 class="modal-title">Confirmar Otimização do PDF</h3>
-              <span id="export-confirm-preset-name" class="modal-submeta">Compactação Média</span>
+              <h3 class="modal-title">Confirmar Compactação</h3>
+              <span class="modal-submeta">Tipo selecionado: <strong id="export-confirm-preset-name">Média</strong></span>
             </div>
             <button type="button" id="btn-export-close-confirm" class="btn-modal-close" aria-label="Fechar">✕</button>
           </div>
           <div class="modal-body export-confirm-body">
             <div class="export-confirm-card">
-              <div class="confirm-info">
-                <p id="export-confirm-desc" class="export-confirm-desc">
-                  O modo selecionado realiza reconstrução de alta resolução (144 DPI) para atingir redução significativa de tamanho.
-                </p>
-                <ul id="export-confirm-reasons" class="export-reasons-list"></ul>
-                <div class="confirm-stat-row">
-                  <span class="confirm-stat-label">Estimativa Calculada:</span>
-                  <span id="export-confirm-estimate" class="confirm-stat-val">~323 KB (-37%)</span>
-                </div>
+              <div class="confirm-stat-row">
+                <span class="confirm-stat-label">Estimativa:</span>
+                <span id="export-confirm-estimate" class="confirm-stat-val">Calculando...</span>
               </div>
+              <p id="export-confirm-note" class="confirm-note-text" hidden></p>
             </div>
-            <p class="export-safe-note">O documento original permanecerá 100% intocado no seu computador.</p>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer footer-end">
             <button type="button" id="btn-export-cancel-confirm" class="btn-secondary btn-sm">Cancelar</button>
             <button type="button" id="btn-export-proceed" class="btn-primary btn-sm">Iniciar Compactação</button>
           </div>
@@ -622,7 +616,6 @@
               <span>Baixar Novo PDF</span>
             </button>
             <p id="export-success-guard-msg" class="export-guard-notice" hidden></p>
-            <p class="export-safe-note">O arquivo original permanece intacto no seu computador.</p>
           </div>
           <div class="modal-footer footer-center">
             <button type="button" id="btn-export-finish" class="btn-secondary btn-sm">Concluir</button>
@@ -639,8 +632,7 @@
       <div class="modal-window modal-stamp-window">
         <div class="modal-header">
           <div class="modal-title-group">
-            <h3 class="modal-title">Carimbo &amp; Numeração de Páginas</h3>
-            <span class="modal-submeta">Aplicação vetorial 100% local no documento</span>
+            <h3 class="modal-title">Carimbo e Numeração</h3>
           </div>
           <button type="button" id="btn-stamp-close" class="btn-modal-close" aria-label="Fechar">✕</button>
         </div>
@@ -648,21 +640,21 @@
         <div class="modal-body stamp-modal-body">
           <!-- Bloco 1: Carimbo Oficial de Escritório -->
           <div class="stamp-form-section">
-            <label class="stamp-section-title">Carimbo de Escritório:</label>
+            <label class="stamp-section-title">Carimbo:</label>
             <div class="stamp-input-row">
               <select id="pdf-stamp-preset" class="select-clean stamp-select">
                 <option value="none">Nenhum</option>
-                <option value="conferido" selected>✅ CONFERIDO (Azul Cobalto)</option>
-                <option value="pago">💰 PAGO (Verde Esmeralda)</option>
-                <option value="recebido">📥 RECEBIDO (Azul Petróleo)</option>
-                <option value="copia">📄 CÓPIA (Grafite)</option>
-                <option value="urgente">⚠️ URGENTE (Vermelho)</option>
-                <option value="confidencial">🔒 CONFIDENCIAL (Laranja Âmbar)</option>
-                <option value="custom">✏️ Texto Personalizado...</option>
+                <option value="conferido" selected>CONFERIDO (Azul)</option>
+                <option value="pago">PAGO (Verde)</option>
+                <option value="recebido">RECEBIDO (Azul Petróleo)</option>
+                <option value="copia">CÓPIA (Cinza)</option>
+                <option value="urgente">URGENTE (Vermelho)</option>
+                <option value="confidencial">CONFIDENCIAL (Laranja)</option>
+                <option value="custom">Texto Personalizado...</option>
               </select>
               <select id="pdf-stamp-position" class="select-clean stamp-pos-select">
-                <option value="top-right" selected>Topo Direito (Borda Oficial)</option>
-                <option value="center-diagonal">Centro (Marca d'Água 45°)</option>
+                <option value="top-right" selected>Topo Direito</option>
+                <option value="center-diagonal">Centro (Marca d'Água)</option>
               </select>
             </div>
             <div id="pdf-stamp-custom-wrap" class="stamp-custom-input-wrap" hidden>
@@ -672,7 +664,7 @@
 
           <!-- Bloco 2: Numeração de Páginas -->
           <div class="stamp-form-section">
-            <label class="stamp-section-title">Numeração de Páginas no Rodapé:</label>
+            <label class="stamp-section-title">Numeração no Rodapé:</label>
             <div class="stamp-input-row">
               <select id="pdf-numbering-format" class="select-clean stamp-select">
                 <option value="none">Nenhuma</option>
@@ -681,7 +673,7 @@
                 <option value="page_only">- X -</option>
               </select>
               <select id="pdf-numbering-position" class="select-clean stamp-pos-select">
-                <option value="bottom-center" selected>Rodapé Central</option>
+                <option value="bottom-center" selected>Rodapé Centro</option>
                 <option value="bottom-right">Rodapé Direito</option>
               </select>
             </div>
@@ -689,20 +681,18 @@
 
           <!-- Bloco 3: Escopo de Aplicação -->
           <div class="stamp-form-section">
-            <label class="stamp-section-title">Aplicar em:</label>
+            <label class="stamp-section-title">Páginas:</label>
             <div class="stamp-scope-options">
               <label class="radio-label">
                 <input type="radio" name="stamp-target-scope" value="all" checked>
-                <span>Todas as páginas do documento</span>
+                <span id="stamp-scope-all-label">Todas as páginas</span>
               </label>
               <label class="radio-label" id="stamp-scope-selected-wrap">
                 <input type="radio" name="stamp-target-scope" value="selected">
-                <span id="stamp-scope-selected-label">Apenas nas páginas selecionadas</span>
+                <span id="stamp-scope-selected-label">Apenas selecionadas</span>
               </label>
             </div>
           </div>
-
-          <p class="export-safe-note">O arquivo original permanece intacto no computador. Uma nova versão com carimbos/numeração será gerada.</p>
         </div>
 
         <div class="modal-footer footer-space-between">

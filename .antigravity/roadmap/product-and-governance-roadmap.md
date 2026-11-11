@@ -20,7 +20,8 @@
 | **Fase 7 — Limpeza Controlada de Código Legado e Remoção de Órfãos (`PR07`)** | Exclusão física dos 4 arquivos legados inativos (`src/sidepanel/sidepanel.js`, `src/popup/*`), remoção cirúrgica de `checkPendingImports()` em `text-controller.js` e `main.js`, preservação estrita de `generate-icons.js` e alinhamento documental (`PEND-01` resolvido). | Merge em `main` | **CONCLUÍDA** |
 | **Fase 8 — A Nova "Mesa de Trabalho" & Redesenho de Navegação (`PR08`)** | Reformulação completa da camada visual de entrada com Mesa de Trabalho 3D tátil (textura dot-grid, cartões táteis com badges, física mecânica de clique), eliminação da barra de abas e padronização do Design System em todos os módulos. | Implementado em `src/sidepanel/` | **CONCLUÍDA** |
 | **Fase 9 — Bancada de PDF Tátil & Layout de Alta Densidade (`PR09`)** | Bancada visual completa de PDF, ciclo de vida de 3 fases no Modal de Exportação, Lupa de visualização ampliada Full-HD fit-to-screen e novo Rodapé em 2 colunas com layout proposto por Victor. | Implementado em `src/sidepanel/` | **CONCLUÍDA** |
-| **Fase 10 — Suíte Definitiva do Editor de PDF & Estabilidade (`PR10`)** | Implementação de Guarda de Não-Inflação (No-Bloat Guarantee) na compactação, saneamento total de telas em branco na restauração e merge incremental, extração seletiva de páginas (`✂️ Extrair`) e carimbos administrativos com numeração de páginas (`🔖 Carimbo / Pág.`). | Implementado em `src/` | **CONCLUÍDA** |
+| **Fase 10 — Suíte Definitiva do Editor de PDF & Estabilidade (`PR10`, `PR10.1` e `PR10.2`)** | Implementação de Guarda de Não-Inflação (No-Bloat Guarantee) na compactação, saneamento total de telas em branco, extração seletiva (`✂️ Extrair`), carimbos corporativos (`🔖 Carimbo / Pág.`), hotfix de boot PR 10.1 e refinamento ergonômico clean PR 10.2. | Implementado em `src/` | **CONCLUÍDA / EM HOMOLOGAÇÃO (PR10.2)** |
+
 
 ---
 

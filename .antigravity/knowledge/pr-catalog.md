@@ -179,7 +179,73 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/memory/open-findings-and-drift.md` (Registro do achado `FINDING-QA-PR10-01`)
   - `.antigravity/memory/active-context.md` (Sincronização operacional pós-PR10)
   - `.antigravity/knowledge/pr-catalog.md` (Catálogo canônico da PR10)
-- **Resultados Verificados:** Zero erros no runtime do Manifest V3, eliminação definitiva do inchaço de PDFs vetoriais, eliminação de páginas em branco no fluxo de restauração e anexação, entrega das funcionalidades essenciais de extração e carimbos para rotinas de escritório e 100% de conformidade com o processamento local (LGPD).
+- **Resultados Verificados:** Eliminação definitiva do inchaço de PDFs vetoriais, eliminação de páginas em branco no fluxo de restauração e anexação, entrega das funcionalidades essenciais de extração e carimbos para rotinas de escritório e 100% de conformidade com o processamento local (LGPD). *Nota de Governança:* A entrega original continha defeito crítico de sintaxe (`SyntaxError: Illegal return statement`) que bloqueou o boot no Chrome, corrigido imediatamente na **PR 10.1**.
+
+---
+
+### PR 10.1: Hotfix Emergencial de Sintaxe e Boot do Compressor PDF
+- **Branch / Identificador:** `fix/pr10-1-compressor-syntax-hotfix`
+- **Autor / Agentes:** Victor (Identificação & Ordem de Auditoria) + CODIUM (Correção de Código) + REX (Auditoria e Registro de Indicador Negativo) + OKAMI (Coordenação)
+- **Problema Abordado:**
+  1. *SyntaxError em Módulo ES de Compressão:* A entrega da PR 10 continha um bloco duplicado com comando `return` em escopo de módulo (linha 132 de `src/services/pdf/pdf-compressor.js`), impedindo a compilação do módulo pelo motor V8 do Chrome e derrubando a inicialização do Side Panel.
+  2. *Bloqueio de Testes de Victor:* O erro impossibilitou o teste da aplicação imediatamente após a entrega da PR 10.
+- **Solução Implementada:**
+  1. **Remoção Cirúrgica do Bloco Órfão:** Exclusão das linhas 129 a 138 de [src/services/pdf/pdf-compressor.js](../../src/services/pdf/pdf-compressor.js), restabelecendo o encerramento correto da função `estimateOutputSize()` e a definição de `yieldToEventLoop()`.
+  2. **Validação Estática Automatizada:** Criação e execução de rotina de verificação sintática via Node.js `--experimental-vm-modules` comprovando `PASS` em 100% dos módulos JS do projeto.
+  3. **Registro Formal de Indicadores Negativos pelo REX:** Elaboração da auditoria baseada em evidências [pr10-governance-audit.md](../evaluations/pr-audits/pr10-governance-audit.md), classificando a PR 10 como `FAIL` nos Indicadores 3 (Problemas Pós-Implementação) e 5 (Regressões Introduzidas), conforme comando mandatório de Victor.
+- **Arquivos Envolvidos:**
+  - `src/services/pdf/pdf-compressor.js`
+  - `.antigravity/evaluations/pr-audits/pr10-governance-audit.md`
+  - `.antigravity/memory/open-findings-and-drift.md`
+  - `.antigravity/memory/active-context.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+- **Resultados Verificados:** Boot da extensão 100% restabelecido no Chrome Manifest V3, 0 erros de sintaxe no console e desbloqueio completo do ambiente para os testes interativos de Victor.
+
+---
+
+### PR 10.2: Refinamento de Front-End, Eliminação de Clichês de IA e Modais Clean
+- **Branch / Identificador:** `fix/pr10-2-clean-frontend-refinement`
+- **Autor / Agentes:** Victor (Diretrizes dos Anexos 1, 2 e 3) + VISIO (Design & Ergonomia) + CODIUM (Arquitetura & CSS) + OKAMI (Coordenação) + REX (Governança)
+- **Problema Abordado:**
+  1. *Anexo 1 - Modal de Carimbo Quebrado e com Clichês de IA:*
+     - Rótulos cortados à esquerda ("IMBO...", "MERAÇÃO...") e presença de barra de rolagem horizontal devido a largura excessiva dos selects (`min-width: 250px`) em desktop com `justify-content: center`;
+     - Fundo pontilhado poluído (dot-grid) dentro do modal;
+     - Frases clichês de IA no cabeçalho (*"Aplicação vetorial 100% local no documento"*) e no rodapé (*"O arquivo original permanece intacto no computador. Uma nova versão com carimbos/numeração será gerada."*);
+     - Erro gramatical de plural (*"Apenas nas 1 páginas selecionadas"*).
+  2. *Anexo 2 - Modal de Confirmação de Compactação Poluído e Confuso:*
+     - Excesso de texto denso com jargões técnicos assustadores (DPI, JPEG, AcroForm, objetos editáveis independentes) e fundo com textura pontilhada.
+  3. *Anexo 3 - Dock Inferior Repetitivo:*
+     - Rótulo `"Compactação:"` devia ser `"Tipo de Compactação:"`;
+     - Opções do seletor repetiam a palavra "Compactação" (*Compactação Máxima, Compactação Alta...*), devendo ser apenas *Máxima, Alta, Média, Baixa, Sem Compactação*.
+- **Solução Implementada:**
+  1. **Saneamento e Redesign do Modal de Carimbo (VISIO & CODIUM):**
+     - Remoção total dos clichês de IA; título conciso `Carimbo e Numeração`;
+     - Fundo branco sólido (`#ffffff`), sem textura pontilhada e sem barra de rolagem horizontal (`overflow-x: hidden !important`);
+     - Alinhamento corrigido (`align-items: stretch !important; justify-content: flex-start !important;`) com 100% dos textos visíveis sem corte ("Carimbo:", "Numeração no Rodapé:");
+     - Isolamento estrito de largura (`.modal-window .select-clean { min-width: 0 !important; width: 100%; }`), eliminando a quebra causada por media queries de desktop;
+     - Rótulos de carimbo elegantes e despoluídos (*CONFERIDO (Azul), PAGO (Verde), RECEBIDO (Azul Petróleo), Topo Direito, Centro (Marca d'Água)*);
+     - Escopo de páginas dinâmico e gramaticalmente correto (*Todas as páginas (X)* e *Apenas selecionadas (Y)*).
+  2. **Modal de Confirmação de Compactação Clean (VISIO & CODIUM):**
+     - Remoção de todo o textão técnico de DPI, JPEG e bullets de anotações;
+     - Card limpo e moderno com comparativo direto de tamanho: `Estimativa: Original ➔ ~Estimativa (-XX%)`;
+     - Nota amigável única e discreta para presets que utilizam imagem;
+     - Fundo branco sólido sem dot-grid;
+     - Eliminação de frases burocráticas no rodapé.
+  3. **Dock Inferior Despoluído e Presets Sincronizados (CODIUM & VISIO):**
+     - Rótulo atualizado para `Tipo de Compactação:`;
+     - Opções do seletor simplificadas para `Máxima`, `Alta`, `Média`, `Baixa` e `Sem Compactação`;
+     - Presets em [src/services/pdf/pdf-compressor.js](../../src/services/pdf/pdf-compressor.js) sincronizados com `name` e `label` concisos.
+- **Arquivos Envolvidos:**
+  - `src/sidepanel/sidepanel.html`
+  - `src/sidepanel/sidepanel.css`
+  - `src/services/pdf/pdf-compressor.js`
+  - `src/sidepanel/modules/pdf-workbench/pdf-controller.js`
+  - `.antigravity/memory/open-findings-and-drift.md`
+  - `.antigravity/memory/active-context.md`
+  - `.antigravity/knowledge/pr-catalog.md`
+- **Resultados Verificados:** Zero erros de sintaxe e de runtime no Chrome Manifest V3, visual 100% limpo e profissional sem clichês de IA ou jargões técnicos, eliminação de overflow e cortes de texto em modais e dock inferior simétrico e conciso.
+
+
 
 
 

@@ -9,8 +9,8 @@
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Última PR Integrada:** **PR10** (`feat/pr10-pdf-editor-suite-and-stability` — *CONCLUÍDA / HOMOLOGADA*) — Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação (No-Bloat Guarantee) na compactação inteligente, saneamento de telas em branco na restauração e merge incremental via scheduler, extração seletiva de páginas (`✂️ Extrair`) com download estrutural imediato, e carimbos administrativos oficiais com numeração de páginas no rodapé (`🔖 Carimbo / Pág.`).
-- **PRs Anteriores:** **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
+- **Última PR Integrada:** **PR10.2** (`fix/pr10-2-clean-frontend-refinement` — *APLICADA / EM HOMOLOGAÇÃO POR VICTOR*) — Refinamento de Front-End, despoluição de clichês de IA e eliminação de falhas ergonômicas nos modais de carimbo e compactação e no dock inferior.
+- **PRs Anteriores:** **PR10.1** (Hotfix emergencial de sintaxe no compressor), **PR10** (Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação, saneamento de telas em branco, extração seletiva `✂️ Extrair` e carimbos corporativos `🔖 Carimbo / Pág.`), **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)

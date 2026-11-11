@@ -129,9 +129,8 @@ export class PdfWorkbenchController {
 
       // Fase 1: Confirmação
       exportConfirmPresetName: document.getElementById('export-confirm-preset-name'),
-      exportConfirmDesc: document.getElementById('export-confirm-desc'),
-      exportConfirmReasons: document.getElementById('export-confirm-reasons'),
       exportConfirmEstimate: document.getElementById('export-confirm-estimate'),
+      exportConfirmNote: document.getElementById('export-confirm-note'),
       btnExportCloseConfirm: document.getElementById('btn-export-close-confirm'),
       btnExportCancelConfirm: document.getElementById('btn-export-cancel-confirm'),
       btnExportProceed: document.getElementById('btn-export-proceed'),
@@ -179,6 +178,7 @@ export class PdfWorkbenchController {
       stampCustomText: document.getElementById('pdf-stamp-custom-text'),
       numberingFormatSelect: document.getElementById('pdf-numbering-format'),
       numberingPositionSelect: document.getElementById('pdf-numbering-position'),
+      stampScopeAllLabel: document.getElementById('stamp-scope-all-label'),
       stampScopeSelectedWrap: document.getElementById('stamp-scope-selected-wrap'),
       stampScopeSelectedLabel: document.getElementById('stamp-scope-selected-label')
     };
@@ -847,7 +847,13 @@ export class PdfWorkbenchController {
       this.el.stampScopeSelectedWrap.hidden = !hasSelection;
     }
     if (this.el.stampScopeSelectedLabel) {
-      this.el.stampScopeSelectedLabel.textContent = `Apenas nas ${selectedCount} páginas selecionadas`;
+      this.el.stampScopeSelectedLabel.textContent =
+        selectedCount === 1
+          ? 'Apenas na selecionada (1)'
+          : `Apenas selecionadas (${selectedCount})`;
+    }
+    if (this.el.stampScopeAllLabel) {
+      this.el.stampScopeAllLabel.textContent = `Todas as páginas (${items.length})`;
     }
 
     this._updateCompressionAndFidelityUi();
@@ -1024,7 +1030,7 @@ export class PdfWorkbenchController {
 
       const { gate, mode, preset } = data;
       if (this.el.exportConfirmPresetName) {
-        this.el.exportConfirmPresetName.textContent = preset?.name || 'Otimização';
+        this.el.exportConfirmPresetName.textContent = preset?.name || 'Média';
       }
 
       const items = this.pagePlanState.getItems();
@@ -1040,16 +1046,20 @@ export class PdfWorkbenchController {
 
       const estimate = estimateOutputSize(totalBytes, items.length, totalOriginalPages, mode);
       if (this.el.exportConfirmEstimate) {
-        this.el.exportConfirmEstimate.textContent = `~${estimate.formattedEstimate} (-${estimate.reductionPercent}%)`;
+        this.el.exportConfirmEstimate.textContent = `${estimate.formattedOriginal} ➔ ~${estimate.formattedEstimate} (-${estimate.reductionPercent}%)`;
       }
 
-      if (this.el.exportConfirmReasons) {
-        this.el.exportConfirmReasons.innerHTML = '';
-        const reasons = gate?.reasons?.length ? gate.reasons : [preset.hint];
-        for (const r of reasons) {
-          const li = document.createElement('li');
-          li.textContent = r;
-          this.el.exportConfirmReasons.appendChild(li);
+      if (this.el.exportConfirmNote) {
+        if (preset?.rasterize) {
+          let note = 'As páginas serão otimizadas para garantir a máxima redução de tamanho.';
+          if (gate?.reasons?.some((r) => /formulário|anotação/i.test(r))) {
+            note += ' Formulários e anotações serão fixados no documento.';
+          }
+          this.el.exportConfirmNote.textContent = note;
+          this.el.exportConfirmNote.hidden = false;
+        } else {
+          this.el.exportConfirmNote.hidden = true;
+          this.el.exportConfirmNote.textContent = '';
         }
       }
     } else if (phase === 'progress') {
@@ -1759,11 +1769,18 @@ export class PdfWorkbenchController {
   _openStampModal() {
     if (!this.activeDoc || !this.el.stampModal) return;
     const selectedCount = this.pagePlanState.getSelectedCount();
+    const totalCount = this.pagePlanState.getItems().length;
     if (this.el.stampScopeSelectedWrap) {
       this.el.stampScopeSelectedWrap.hidden = selectedCount === 0;
     }
     if (this.el.stampScopeSelectedLabel) {
-      this.el.stampScopeSelectedLabel.textContent = `Apenas nas ${selectedCount} páginas selecionadas`;
+      this.el.stampScopeSelectedLabel.textContent =
+        selectedCount === 1
+          ? 'Apenas na selecionada (1)'
+          : `Apenas selecionadas (${selectedCount})`;
+    }
+    if (this.el.stampScopeAllLabel) {
+      this.el.stampScopeAllLabel.textContent = `Todas as páginas (${totalCount})`;
     }
     this.el.stampModal.hidden = false;
   }
