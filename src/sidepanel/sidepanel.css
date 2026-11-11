@@ -4186,5 +4186,143 @@ body.is-tab-mode .desk-container,
   white-space: nowrap;
 }
 
+/* ==========================================================================
+   PR17 — REDESENHO ERGONÔMICO E VISUAL DO COMPACTADOR & BANCADA LGPD
+   (Eliminação do Vazio Desértico e Padronização do Header Dock Unificado)
+   ========================================================================== */
+.conv-header-dock {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 12px 24px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.conv-title-block {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.conv-heading {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+.conv-header-right {
+  min-width: 80px;
+}
+
+/* Estados Vazios Centrados e Acolhedores (Fim do Deserto de 1900px) */
+#lgpd-empty-state,
+#comp-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  animation: panelFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.conv-welcome-box {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 28px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conv-welcome-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.4px;
+}
+
+.conv-welcome-sub {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+/* Dropzones Imersivas com Presença de Palco */
+.dropzone-box.conv-dropzone,
+#lgpd-dropzone,
+#comp-dropzone {
+  width: 100% !important;
+  max-width: 920px !important;
+  min-height: 160px !important;
+  margin: 0 auto !important;
+  border: 2px dashed #94a3b8 !important;
+  border-radius: 20px !important;
+  padding: 32px 24px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-sizing: border-box !important;
+}
+
+.dropzone-box.conv-dropzone:hover,
+.dropzone-box.conv-dropzone.dragover,
+#comp-dropzone:hover,
+#comp-dropzone.dragover {
+  border-color: #0284c7 !important;
+  background: #f0f9ff !important;
+  transform: translateY(-2px) scale(1.005) !important;
+  box-shadow: 0 12px 32px rgba(2, 132, 199, 0.15) !important;
+}
+
+#lgpd-dropzone:hover,
+#lgpd-dropzone.dragover {
+  border-color: #059669 !important;
+  background: #f0fdf4 !important;
+  transform: translateY(-2px) scale(1.005) !important;
+  box-shadow: 0 12px 32px rgba(5, 150, 105, 0.15) !important;
+}
+
+.dropzone-svg {
+  margin-bottom: 12px;
+  color: #64748b;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+#comp-dropzone:hover .dropzone-svg {
+  transform: scale(1.15) translateY(-2px);
+  color: #0284c7;
+}
+
+#lgpd-dropzone:hover .dropzone-svg {
+  transform: scale(1.15) translateY(-2px);
+  color: #059669;
+}
+
+.dropzone-primary {
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+  margin: 0 !important;
+}
+
 
 
