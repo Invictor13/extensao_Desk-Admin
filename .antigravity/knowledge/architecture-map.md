@@ -57,4 +57,17 @@ O arquivo [src/sidepanel/main.js](../../src/sidepanel/main.js) define a classe `
 - **Histórico de Arquivos Legados da PR01 (Auditados na PR06 e Excluídos na PR07 — ver [orphan-candidates-registry.md](orphan-candidates-registry.md)):**
   - Os 4 artefatos inativos da `PR01` (`src/sidepanel/sidepanel.js`, `src/popup/popup.html`, `src/popup/popup.css` e `src/popup/popup.js`) foram removidos do repositório na `PR07` sob autorização de Victor, eliminando código morto e dependências de DOM obsoletas.
 
+---
+
+## 5. Ferramental de Governança e RAG Local (`.antigravity/rag/` — PR14)
+
+Os utilitários abaixo operam 100% offline em Node.js no ambiente de desenvolvimento/governança, sem empacotamento ou injeção em `manifest.json`:
+
+| Arquivo | Símbolos Exportados | Função Arquitetural | Status |
+| :--- | :--- | :--- | :---: |
+| [.antigravity/rag/indexer.js](../../.antigravity/rag/indexer.js) | `findRepoRoot`, `tokenize`, `buildIndex` | Indexador determinístico que varre a allowlist de governança (`.antigravity/**/*.md`, `AGENTS.md`), aplica filtro DLP estrito (bloqueio de transcripts, `.git` e dados de teste), divide documentos por seções com linhas de início/fim e compila o `knowledge-index.json`. | **ATIVO** |
+| [.antigravity/rag/search.js](../../.antigravity/rag/search.js) | `loadOrBuildIndex`, `searchKnowledge`, `formatResultsCli` | Motor de busca e CLI de alta densidade baseado no algoritmo Okapi BM25 com ponderação contextual por títulos/breadcrumbs e geração de links clicáveis formatados (`file:///...#L`). | **ATIVO** |
+| [.antigravity/rag/knowledge-index.json](../../.antigravity/rag/knowledge-index.json) | Estrutura JSON (`RECONSTRUCTIBLE_INDEX`) | Índice compilado com metadados, frequências de documento (`docFreq`), vocabulário e blocos estruturados de conhecimento. | **ATIVO** |
+
+
 

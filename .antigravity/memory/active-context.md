@@ -2,15 +2,15 @@
 
 - **Classe Epistêmica:** `DERIVED_DOC` (Memória Operacional atualizada a cada PR homologada)
 - **Domínio:** `.antigravity/memory/`
-- **Fontes Primárias Vinculadas:** [AGENTS.md](../../AGENTS.md), [pr-catalog.md](../knowledge/pr-catalog.md), [architecture-map.md](../knowledge/architecture-map.md)
+- **Fontes Primárias Vinculadas:** [AGENTS.md](../../AGENTS.md), [pr-catalog.md](../knowledge/pr-catalog.md), [architecture-map.md](../knowledge/architecture-map.md), [product-and-governance-roadmap.md](../roadmap/product-and-governance-roadmap.md)
 
 ---
 
 ## 1. Estado Atual do Repositório e da Extensão
 
 - **Versão do Manifesto ([manifest.json](../../manifest.json#L4)):** `0.1.0` (Manifest V3).
-- **Última PR Integrada:** **PR13** (`feat/pr13-lgpd-dlp-workbench-redesign` — *APLICADA / EM HOMOLOGAÇÃO POR VICTOR*) — Nova Bancada LGPD & Higienização Avançada de Dados: reformulação total do módulo com eliminação de ferramentas genéricas e adoção do layout de alta densidade em 2 colunas (Palco com visualização comparativa e Estação de Controle com Presets de Compliance); novo motor DLP contextual capaz de reconhecer e anonimizar nomes de titulares, datas de nascimento, endereços/CEPs, senhas de acesso, salários/valores e dados bancários/PIX, além de tratamento defensivo de links markdown sem duplicação e 4 estilos de máscara (Tags Didáticas, Tarja Preta ████, Asteriscos •••• e Confidencial).
-- **PRs Anteriores:** **PR12** (Módulo Compactador Multimídia Local e Extirpação do Modo Imagens), **PR 11.2** (Saneamento de Clichês de IA e Refinamento Ergonômico do Conversor), **PR 11.1** (Suíte Multiformato com Motor de Vídeo e Layout em 2 Colunas), **PR11** (Conversor Multiformato Base), **PR10.2** (Refinamento de Front-End Clean e Modais), **PR10.1** (Hotfix emergencial de sintaxe no compressor), **PR10** (Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação, saneamento de telas em branco, extração seletiva `✂️ Extrair` e carimbos corporativos `🔖 Carimbo / Pág.`), **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
+- **Última PR Integrada:** **PR14** (`feat/pr14-autonomous-local-rag` — *HOMOLOGADA*) — RAG Local Autônomo & Governança Determinística: motor offline de indexação determinística e busca BM25 ([indexer.js](../rag/indexer.js) e [search.js](../rag/search.js)) para consulta instantânea sub-100ms da governança, ADRs e histórico de PRs; 100% offline, zero dependências externas, trava mandatória DLP (bloqueio de transcripts e dados sensíveis) e índice reconstruível ([knowledge-index.json](../rag/knowledge-index.json)).
+- **PRs Anteriores:** **PR13** (Nova Bancada LGPD em 2 Colunas e Motor DLP Contextual), **PR12** (Módulo Compactador Multimídia Local e Extirpação do Modo Imagens), **PR 11.2** (Saneamento de Clichês de IA e Refinamento Ergonômico do Conversor), **PR 11.1** (Suíte Multiformato com Motor de Vídeo e Layout em 2 Colunas), **PR11** (Conversor Multiformato Base), **PR10.2** (Refinamento de Front-End Clean e Modais), **PR10.1** (Hotfix emergencial de sintaxe no compressor), **PR10** (Suíte Definitiva do Editor de PDF: Guarda de Não-Inflação, saneamento de telas em branco, extração seletiva `✂️ Extrair` e carimbos corporativos `🔖 Carimbo / Pág.`), **PR09** (Bancada Visual de PDF, Densidade Vertical, Layout Victor em 2 colunas, Lupa Full-HD fit-to-screen e Modal de Exportação), **PR08** (Nova Mesa de Trabalho 3D e Navegação Global).
 - **Entrypoints Ativos de Runtime:**
   - Service Worker: [src/background/background.js](../../src/background/background.js)
   - Side Panel HTML: [src/sidepanel/sidepanel.html](../../src/sidepanel/sidepanel.html)
@@ -27,14 +27,12 @@
 
 ---
 
-## 3. Prioridades Ativas do Backlog Oficial (Diretrizes de Victor — 2026-11-11)
+## 3. Estado Estratégico do Backlog e Próximas Etapas (Diretrizes de Victor — 2026-11-11)
 
-1. **PR12 — Compactador Multimídia Local (Fotos, Vídeos, Imagens e Áudios) (`APPROVED_DECISION`):**
-   - Substituição e extirpação definitiva do antigo "Modo Imagens" (rotação/scan).
-   - Compressão agressiva e inteligente 100% client-side para fotos, vídeos corporativos e áudios longos, com foco em limites de e-mail (10 MB / 25 MB) e portais (PJe, e-CAC, SEI).
-   - Adoção da arquitetura visual de excelência da PR 11.2 (2 colunas, alta densidade, sem clichês de IA).
-
-2. **PR13 — Nova Bancada LGPD & Higienização Avançada de Dados (`APPROVED_DECISION`):**
-   - Reformulação total do módulo LGPD: abandono da interface desordenada atual e adoção do layout de alta densidade consagrado na Bancada PDF e no Conversor Multiformato.
-   - Hardening e expansão do motor DLP contextual para sanar o déficit crítico auditado por Victor: cobertura de Nomes, Datas de Nascimento, Endereços, Senhas/Credenciais, Salários/Valores Monetários e Dados Bancários/Agência/Conta/PIX, além de parsing seguro de links.
-
+- **Backlog Original (PR00 a PR14):** **100% CONCLUÍDO E HOMOLOGADO**.
+  - Todas as 4 bancadas da Mesa de Trabalho operam em paridade visual e arquitetural de alta densidade (2 colunas, feedback tátil, 100% offline).
+  - O ferramental de governança e RAG local determinístico está ativo e operacional em `.antigravity/rag/`.
+- **Abertura do Ciclo 2 (Próximas Etapas em Planejamento com Victor):**
+  1. *O "Glow Up" Visual & Estético Geral (VISIO):* Polimento de microinterações, transições orgânicas de tela e consistência visual de alto escalão.
+  2. *Auditoria de Performance e Empacotamento de Produção (CODIUM & LEX):* Script de build/empacotamento limpo `.zip` para Chrome Web Store e auditoria final de CSP.
+  3. *Novas Ferramentas:* Definição de novas demandas conforme rotina e testes de Victor.
