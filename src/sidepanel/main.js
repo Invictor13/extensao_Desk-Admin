@@ -13,6 +13,7 @@ import { PdfWorkbenchController } from './modules/pdf-workbench/pdf-controller.j
 import { ConverterController } from './modules/converter/converter-controller.js';
 import { LgpdWorkbenchController } from './modules/lgpd-workbench/lgpd-controller.js';
 import { MediaCompressorController } from './modules/media-compressor/media-compressor-controller.js';
+import { soundFx } from '../utils/sound-fx.js';
 
 const MODES = ['desk', 'pdf', 'converter', 'compressor', 'text'];
 
@@ -287,6 +288,7 @@ class DeskAdminOrchestrator {
 
       // Quando o mouse passa por cima, as partículas e o background assumem a cor do ícone com aura focal
       card.addEventListener('mouseenter', () => {
+        soundFx.playHover();
         if (color && this.particleEngine) {
           const rect = card.getBoundingClientRect();
           const canvasRect = this.particleEngine.canvas?.getBoundingClientRect();
@@ -304,6 +306,7 @@ class DeskAdminOrchestrator {
 
       // Clique com transição cinemática de Zoom Portal em Tela Cheia
       card.addEventListener('click', () => {
+        soundFx.playClick();
         if (targetMode && MODES.includes(targetMode)) {
           this.triggerPortalTransition(card, targetMode);
         }
@@ -313,8 +316,39 @@ class DeskAdminOrchestrator {
     // Botões de retorno à Mesa
     this.el.backToDeskBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        soundFx.playClick();
         this.switchMode('desk');
       });
+    });
+
+    // Controle Global de Áudio Sintetizado (PR 26 - Sound FX System)
+    const btnSoundToggle = document.getElementById('btn-sound-toggle');
+    const soundIcon = document.getElementById('sound-icon');
+    btnSoundToggle?.addEventListener('click', () => {
+      const isEnabled = soundFx.toggleSound();
+      if (soundIcon) {
+        soundIcon.textContent = isEnabled ? '🔊' : '🔇';
+      }
+      btnSoundToggle.title = isEnabled ? 'Desativar Efeitos Sonoros' : 'Ativar Efeitos Sonoros';
+      btnSoundToggle.setAttribute('aria-label', btnSoundToggle.title);
+      if (isEnabled) soundFx.playSuccess();
+    });
+
+    // Motor Global de Efeitos Sonoros Táteis por Delegação (PR 26 — Todas as Páginas e Botões)
+    let lastHoveredEl = null;
+    document.addEventListener('mouseover', (e) => {
+      const target = e.target.closest(
+        'button, [role="button"], .desk-card, .conv-hub-card, .comp-hub-card, .comp-preset-pill, .lgpd-matrix-btn, .btn-segment, .btn-tb, .footer-link-btn, .footer-author-btn, .conv-preset-card, .btn-tool-xs, .btn-return-desk, .btn-open-fulltab, .doc-header-actions button, .lgpd-stage-actions button'
+      );
+      if (target && target !== lastHoveredEl) {
+        lastHoveredEl = target;
+        soundFx.playHover();
+      }
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (lastHoveredEl && !lastHoveredEl.contains(e.relatedTarget)) {
+        lastHoveredEl = null;
+      }
     });
 
     // Modal Sobre o Desenvolvedor (PR20 - Victor Ladislau Viana)
@@ -454,11 +488,17 @@ class DeskAdminOrchestrator {
       panel.classList.toggle('active', isMatch);
     });
 
-    // Gestão de energia: Pausa as partículas fora da Mesa para 0% de CPU
-    if (mode === 'desk') {
-      this.particleEngine?.resume();
-    } else {
-      this.particleEngine?.pause();
+    // Motor de partículas vivo em todos os modos com a paleta temática de cada bancada
+    if (this.particleEngine) {
+      this.particleEngine.resume();
+      if (mode === 'desk') {
+        this.particleEngine.resetTargetColor();
+      } else if (CARD_COLORS[mode]) {
+        const c = CARD_COLORS[mode];
+        const focalX = this.particleEngine.width ? this.particleEngine.width / 2 : 200;
+        const focalY = this.particleEngine.height ? this.particleEngine.height / 3 : 150;
+        this.particleEngine.setTargetColor(c.r, c.g, c.b, focalX, focalY);
+      }
     }
   }
 

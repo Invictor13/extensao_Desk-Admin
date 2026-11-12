@@ -216,8 +216,8 @@ body[data-active-mode="compressor"] .workbench-header::after {
   background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
   color: #cbd5e1;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
-  padding: 12px 24px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35);
+  padding: 6px 14px;
   z-index: 10;
   user-select: none;
 }
@@ -227,7 +227,7 @@ body[data-active-mode="compressor"] .workbench-header::after {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
+  gap: 3px !important;
   max-width: 1000px;
   margin: 0 auto;
   text-align: center;
@@ -237,8 +237,8 @@ body[data-active-mode="compressor"] .workbench-header::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 5px;
+  font-size: 11.5px;
   color: #94a3b8;
   flex-wrap: wrap;
 }
@@ -247,7 +247,7 @@ body[data-active-mode="compressor"] .workbench-header::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -261,14 +261,14 @@ body[data-active-mode="compressor"] .workbench-header::after {
   border: none;
   color: #ffffff;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 12px;
   font-family: inherit;
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 1px 4px;
+  border-radius: 4px;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
   text-decoration-color: rgba(96, 165, 250, 0.5);
 }
 
@@ -283,20 +283,20 @@ body[data-active-mode="compressor"] .workbench-header::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .footer-link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   color: #e2e8f0;
   text-decoration: none;
   font-weight: 600;
-  font-size: 13px;
-  padding: 5px 12px;
-  border-radius: 8px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.05);
   cursor: pointer;
@@ -432,18 +432,18 @@ body.is-tab-mode .btn-expand-tab-inline {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 100%;
+  height: 100% !important;
+  max-height: 100% !important;
   width: 100%;
-  padding: 24px 20px;
+  padding: clamp(10px, 2.5vh, 26px) clamp(16px, 3vw, 32px);
   box-sizing: border-box;
-  background-color: #f8fafc;
+  background-color: transparent;
   background-image:
     radial-gradient(rgba(148, 163, 184, 0.22) 1.2px, transparent 1.2px),
-    radial-gradient(ellipse at 50% 30%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.78) 0%, rgba(241, 245, 249, 0.88) 65%, rgba(226, 232, 240, 0.94) 100%);
   background-size: 22px 22px, 100% 100%;
-  overflow-y: auto;
+  overflow: hidden !important;
   position: relative;
-  overflow-x: hidden;
 }
 
 /* Cone Atmosférico Superior que Conecta o Topo Escuro à Mesa com Suavidade (PR20) */
@@ -469,7 +469,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
   opacity: 0.95;
 }
 
@@ -478,11 +478,12 @@ body.is-tab-mode .btn-expand-tab-inline {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
-  margin-bottom: 22px;
+  gap: 6px;
+  margin-bottom: clamp(8px, 1.8vh, 20px);
   position: relative;
   z-index: 2;
   animation: welcomeFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
 }
 
 @keyframes welcomeFadeIn {
@@ -491,7 +492,7 @@ body.is-tab-mode .btn-expand-tab-inline {
 }
 
 .desk-heading {
-  font-size: 30px;
+  font-size: clamp(22px, 3.2vh, 32px);
   font-weight: 800;
   letter-spacing: -0.6px;
   background: linear-gradient(135deg, #0f172a 15%, #1e3a8a 55%, #0284c7 95%);
@@ -511,7 +512,7 @@ body.is-tab-mode .btn-expand-tab-inline {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14.5px;
+  font-size: clamp(12px, 1.6vh, 15px);
   color: #475569;
   font-weight: 500;
   margin: 0;
@@ -536,17 +537,18 @@ body.is-tab-mode .btn-expand-tab-inline {
 .desk-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
+  gap: clamp(12px, 2vh, 24px);
   width: 100%;
-  max-width: 660px;
+  max-width: 780px;
   position: relative;
   z-index: 2;
+  flex-shrink: 0;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   .desk-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 10px;
   }
 }
 
@@ -554,38 +556,38 @@ body.is-tab-mode .btn-expand-tab-inline {
 body.is-tab-mode .desk-container,
 @media (min-width: 768px) {
   .desk-container {
-    padding: 24px 32px;
+    padding: clamp(14px, 3vh, 32px) clamp(20px, 4vw, 40px);
   }
 
   .desk-welcome {
-    margin-bottom: 24px;
+    margin-bottom: clamp(10px, 2.2vh, 24px);
   }
 
   .desk-heading {
-    font-size: 34px;
+    font-size: clamp(26px, 3.8vh, 36px);
     letter-spacing: -0.6px;
   }
 
   .desk-subheading {
-    font-size: 16.5px;
+    font-size: clamp(13px, 1.8vh, 16.5px);
   }
 
   .desk-grid {
     max-width: 980px;
-    gap: 32px;
+    gap: clamp(14px, 2.4vh, 28px);
   }
 
   .desk-card {
-    padding: 42px 32px 34px 32px;
-    border-radius: 26px;
+    padding: clamp(18px, 2.8vh, 34px) clamp(18px, 2.5vw, 30px) !important;
+    border-radius: 22px !important;
   }
 
   .desk-card-title {
-    font-size: 22px;
+    font-size: clamp(17px, 2.4vh, 22px) !important;
   }
 
   .desk-card-desc {
-    font-size: 15px;
+    font-size: clamp(12px, 1.5vh, 14.5px) !important;
     max-width: 360px;
   }
 }
@@ -640,9 +642,9 @@ body.is-tab-mode .desk-container,
   appearance: none;
   background: linear-gradient(160deg, #ffffff 0%, #ffffff 55%, #f8fafc 100%);
   border: 1px solid rgba(203, 213, 225, 0.85);
-  border-bottom: 4px solid #cbd5e1;
-  border-radius: 22px;
-  padding: 32px 24px 26px 24px;
+  border-bottom: 3px solid #cbd5e1;
+  border-radius: clamp(14px, 2vh, 22px);
+  padding: clamp(14px, 2.2vh, 28px) clamp(14px, 2vw, 24px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -662,10 +664,10 @@ body.is-tab-mode .desk-container,
 }
 
 .desk-card:hover {
-  transform: translateY(-8px);
+  transform: translateY(-6px);
   background: #ffffff;
   border-color: #60a5fa;
-  border-bottom: 5px solid #2563eb;
+  border-bottom: 4px solid #2563eb;
   box-shadow:
     0 14px 28px -4px rgba(37, 99, 235, 0.16),
     0 30px 48px -6px rgba(15, 23, 42, 0.16),
@@ -687,13 +689,13 @@ body.is-tab-mode .desk-container,
 
 /* Caixas de Ícones 3D com Efeito de Levitação e Giro de Portal */
 .desk-card-icon {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
+  width: clamp(48px, 6.5vh, 72px);
+  height: clamp(48px, 6.5vh, 72px);
+  border-radius: clamp(12px, 1.8vh, 20px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: clamp(6px, 1.2vh, 14px);
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   flex-shrink: 0;
   will-change: transform, box-shadow;
@@ -769,7 +771,7 @@ body.is-tab-mode .desk-container,
 }
 
 .desk-card-title {
-  font-size: 19px;
+  font-size: clamp(15px, 2.2vh, 19px);
   font-weight: 800;
   color: #0f172a;
   display: block;
@@ -777,40 +779,34 @@ body.is-tab-mode .desk-container,
 }
 
 .desk-card-desc {
-  font-size: 14px;
+  font-size: clamp(11px, 1.3vh, 13px);
   color: #475569;
-  max-width: 290px;
-  line-height: 1.45;
-}
-
-.desk-card-desc {
-  font-size: 12.5px;
-  color: #475569;
-  line-height: 1.4;
+  line-height: 1.35;
   display: block;
-  max-width: 240px;
+  max-width: 250px;
 }
 
 .desk-card-badges {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  margin-top: 14px;
+  gap: 5px;
+  margin-top: clamp(6px, 1vh, 12px);
   width: 100%;
 }
 
 .desk-tag {
-  font-size: 10.5px;
+  font-size: clamp(9px, 1.1vh, 10.5px);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 5px;
   background-color: #f1f5f9;
   color: #475569;
   border: 1px solid #e2e8f0;
   transition: all 0.15s ease;
+}
 }
 
 .desk-card:hover .desk-tag {
@@ -886,19 +882,26 @@ body.is-tab-mode .desk-container,
    ÁREA PRINCIPAL E PAINÉIS DE MODO
    ========================================================================== */
 .workbench-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
 }
 
 .mode-panel {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
+  z-index: 1 !important;
 }
 
 .mode-panel.active {
@@ -4979,134 +4982,284 @@ body.is-tab-mode .desk-container,
   min-width: 80px;
 }
 
-/* Estados Vazios Centrados e Acolhedores (Fim do Deserto de 1900px) */
+/* Estados Vazios Centrados, Vivos e 100% Viewport-Locked (Zero Scroll Mandate) */
 #lgpd-empty-state,
-#comp-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
-  max-width: 1040px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
+#comp-empty-state,
+#pdf-empty-state,
+#conv-empty-state {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(8px, 1.8vh, 20px) 16px !important;
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
   animation: panelFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.conv-welcome-box {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 28px auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.conv-welcome-box,
+.conv-welcome-hero {
+  text-align: center !important;
+  max-width: 680px !important;
+  margin: 0 auto clamp(6px, 1.2vh, 16px) auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
 }
 
-.conv-welcome-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.4px;
+.conv-welcome-title,
+.conv-hero-title {
+  font-size: clamp(17px, 2.4vh, 23px) !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  letter-spacing: -0.3px !important;
+  margin: 0 !important;
 }
 
-.conv-welcome-sub {
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: #475569;
+.conv-welcome-sub,
+.conv-hero-desc {
+  font-size: clamp(11.5px, 1.4vh, 13.5px) !important;
+  line-height: 1.4 !important;
+  color: #94a3b8 !important;
+  margin: 0 !important;
 }
 
-/* Dropzones Imersivas com Presença de Palco */
-.dropzone-box.conv-dropzone,
-#lgpd-dropzone,
-#comp-dropzone {
+/* Grade de Cartões do Hub nos Estados Vazios */
+.conv-hub-grid,
+.comp-hub-grid,
+.lgpd-hub-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: clamp(6px, 1.2vh, 12px) !important;
   width: 100% !important;
-  max-width: 920px !important;
-  min-height: 160px !important;
-  margin: 0 auto !important;
-  border: 2px dashed #94a3b8 !important;
-  border-radius: 20px !important;
-  padding: 32px 24px !important;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  max-width: 860px !important;
+  margin: 0 auto clamp(6px, 1.2vh, 14px) auto !important;
+  flex-shrink: 0 !important;
+}
+
+.comp-hub-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+  max-width: 720px !important;
+}
+
+@media (max-width: 580px) {
+  .conv-hub-grid,
+  .lgpd-hub-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+  .comp-hub-grid {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+}
+
+.conv-hub-card,
+.comp-hub-card {
+  background: rgba(15, 23, 42, 0.75) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: clamp(10px, 1.4vh, 16px) !important;
+  padding: clamp(10px, 1.6vh, 18px) clamp(8px, 1.2vw, 14px) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
   cursor: pointer !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  user-select: none !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  color: #f8fafc !important;
+  font-family: inherit !important;
+}
+
+.conv-hub-card:hover,
+.comp-hub-card:hover {
+  transform: translateY(-3px) scale(1.01) !important;
+}
+
+.conv-hub-card:active,
+.comp-hub-card:active {
+  transform: scale(0.97) !important;
+}
+
+/* Ícones dos Cartões do Hub */
+.conv-hub-icon-wrap,
+.conv-hub-card-icon {
+  width: clamp(38px, 5vh, 52px) !important;
+  height: clamp(38px, 5vh, 52px) !important;
+  border-radius: clamp(8px, 1.2vh, 14px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: clamp(4px, 0.8vh, 10px) !important;
+  font-size: clamp(18px, 2.5vh, 24px) !important;
+  flex-shrink: 0 !important;
+}
+
+.conv-hub-card-title {
+  font-size: clamp(11.5px, 1.5vh, 13.5px) !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  margin-bottom: 2px !important;
+}
+
+.conv-hub-card-desc {
+  font-size: clamp(9.5px, 1.2vh, 11px) !important;
+  color: #94a3b8 !important;
+  line-height: 1.3 !important;
+}
+
+/* Personalização Cromática dos Hubs por Modo */
+/* LGPD (Esmeralda) */
+.lgpd-hub-grid .conv-hub-card {
+  border-bottom: 3px solid #10b981 !important;
+}
+.lgpd-hub-grid .conv-hub-card:hover {
+  border-color: #34d399 !important;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25) !important;
+}
+.lgpd-hub-icon-wrap {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+/* Compactador (Cerúleo) */
+.comp-hub-grid .comp-hub-card {
+  border-bottom: 3px solid #0284c7 !important;
+}
+.comp-hub-grid .comp-hub-card:hover {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25) !important;
+}
+.comp-hub-grid .conv-hub-icon-wrap {
+  background: rgba(2, 132, 199, 0.15) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(2, 132, 199, 0.35) !important;
+}
+
+/* Conversor (Âmbar) */
+.conv-hub-grid .conv-hub-card {
+  border-bottom: 3px solid #f59e0b !important;
+}
+.conv-hub-grid .conv-hub-card:hover {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25) !important;
+}
+.conv-hub-card-icon {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+
+/* Dropzones Imersivas com Presença de Palco e Zero Scroll */
+.dropzone-box.conv-dropzone,
+#lgpd-dropzone,
+#comp-dropzone,
+#pdf-dropzone {
+  width: 100% !important;
+  max-width: 860px !important;
+  min-height: clamp(75px, 11vh, 115px) !important;
+  max-height: clamp(85px, 13vh, 125px) !important;
+  margin: 0 auto !important;
+  border: 2px dashed rgba(255, 255, 255, 0.2) !important;
+  border-radius: 14px !important;
+  padding: clamp(8px, 1.4vh, 16px) 16px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
   box-sizing: border-box !important;
-}
-
-.dropzone-box.conv-dropzone:hover,
-.dropzone-box.conv-dropzone.dragover,
-#comp-dropzone:hover,
-#comp-dropzone.dragover {
-  border-color: #0284c7 !important;
-  background: #f0f9ff !important;
-  transform: translateY(-2px) scale(1.005) !important;
-  box-shadow: 0 12px 32px rgba(2, 132, 199, 0.15) !important;
-}
-
-#lgpd-dropzone:hover,
-#lgpd-dropzone.dragover {
-  border-color: #059669 !important;
-  background: #f0fdf4 !important;
-  transform: translateY(-2px) scale(1.005) !important;
-  box-shadow: 0 12px 32px rgba(5, 150, 105, 0.15) !important;
+  flex-shrink: 0 !important;
 }
 
 .dropzone-svg {
-  margin-bottom: 12px;
-  color: #64748b;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-#comp-dropzone:hover .dropzone-svg {
-  transform: scale(1.15) translateY(-2px);
-  color: #0284c7;
-}
-
-#lgpd-dropzone:hover .dropzone-svg {
-  transform: scale(1.15) translateY(-2px);
-  color: #059669;
+  margin-bottom: 6px !important;
+  width: clamp(24px, 3vh, 32px) !important;
+  height: clamp(24px, 3vh, 32px) !important;
+  transition: transform 0.2s ease, color 0.2s ease !important;
 }
 
 .dropzone-primary {
-  font-size: 15.5px !important;
+  font-size: clamp(12px, 1.5vh, 14px) !important;
   font-weight: 700 !important;
-  color: #1e293b !important;
+  color: #f8fafc !important;
   margin: 0 !important;
 }
 
-/* ==========================================================================
-   PR18 — HARMONIZAÇÃO DO MÓDULO PDF E POLIMENTO COMERCIAL v1.0
-   ========================================================================== */
-#pdf-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
-  max-width: 1040px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-  animation: panelFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.dropzone-hint {
+  font-size: clamp(10px, 1.2vh, 11.5px) !important;
+  color: #94a3b8 !important;
+  margin-top: 2px !important;
 }
 
+/* Hover em Dropzones */
+#lgpd-dropzone {
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+#lgpd-dropzone:hover,
+#lgpd-dropzone.dragover {
+  border-color: #34d399 !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.25) !important;
+}
+#lgpd-dropzone .dropzone-svg {
+  color: #34d399 !important;
+}
+
+#comp-dropzone {
+  border-color: rgba(2, 132, 199, 0.4) !important;
+}
+#comp-dropzone:hover,
+#comp-dropzone.dragover {
+  border-color: #38bdf8 !important;
+  background: rgba(2, 132, 199, 0.12) !important;
+  box-shadow: 0 0 20px rgba(2, 132, 199, 0.25) !important;
+}
+#comp-dropzone .dropzone-svg {
+  color: #38bdf8 !important;
+}
+
+#conv-dropzone {
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+#conv-dropzone:hover,
+#conv-dropzone.dragover {
+  border-color: #fbbf24 !important;
+  background: rgba(245, 158, 11, 0.12) !important;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.25) !important;
+}
+#conv-dropzone .dropzone-svg,
+.conv-dropzone-icon-circle {
+  color: #fbbf24 !important;
+}
+
+#pdf-dropzone {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
 #pdf-dropzone:hover,
 #pdf-dropzone.dragover {
-  border-color: #ef4444 !important;
-  background: #fef2f2 !important;
-  transform: translateY(-2px) scale(1.005) !important;
-  box-shadow: 0 12px 32px rgba(239, 68, 68, 0.15) !important;
+  border-color: #f87171 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.25) !important;
 }
-
-#pdf-dropzone:hover .dropzone-svg {
-  transform: scale(1.15) translateY(-2px);
-  color: #ef4444;
+#pdf-dropzone .dropzone-svg {
+  color: #f87171 !important;
 }
 
 /* Quando um documento PDF estiver ativo (Ready), oculta a barra isolada de retorno */
@@ -5392,6 +5545,1547 @@ body.is-tab-mode .desk-container,
   50% { transform: scale(2.2) rotate(270deg); opacity: 0.9; }
   100% { transform: scale(6) rotate(540deg); opacity: 0; }
 }
+
+/* ==========================================================================
+   PR 26 — BANCADA LGPD CYBER-COMPLIANCE & SOUND FX SYSTEM (ZERO SCROLL Mandate)
+   100% Viewport-Locked, Dark Cyber Glassmorphism, SVG Radar Gauge & Laser Scan
+   ========================================================================== */
+
+/* Botão de Toggle de Efeitos Sonoros no Cabeçalho */
+.btn-sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #f8fafc;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-right: 8px;
+}
+
+.btn-sound-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.08);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+.btn-sound-toggle:active {
+  transform: scale(0.94);
+}
+
+/* Painel Geral do Modo Texto / LGPD com Trava de Viewport (Zero Scroll Global) */
+[data-mode-panel="text"] {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: radial-gradient(ellipse at 50% 15%, rgba(13, 30, 24, 0.78) 0%, rgba(9, 13, 22, 0.88) 65%, rgba(5, 8, 15, 0.95) 100%) !important;
+}
+
+.lgpd-header-dock {
+  background: rgba(9, 13, 22, 0.85) !important;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.3) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.lgpd-shield-badge {
+  font-size: 16px;
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.5));
+}
+
+/* Container de Bancada Ativa (100% Viewport-Locked) */
+.lgpd-workbench-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.lgpd-dense-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .lgpd-dense-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1.1fr 1fr;
+    gap: 8px;
+  }
+}
+
+.lgpd-stage-col,
+.lgpd-console-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lgpd-stage-card,
+.lgpd-console-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+/* Topbar do Palco */
+.lgpd-stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.lgpd-stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Viewport do Editor com Laser Beam de Varredura */
+.lgpd-editor-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #06090f;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.lgpd-pane-view {
+  width: 100%;
+  height: 100%;
+}
+
+.lgpd-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  color: #34d399;
+  font-family: var(--font-mono, 'Consolas', monospace);
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  resize: none;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.lgpd-textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lgpd-textarea::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.lgpd-textarea::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.35);
+  border-radius: 3px;
+}
+
+.lgpd-textarea::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.6);
+}
+
+.lgpd-orig-textarea {
+  color: #e2e8f0;
+}
+
+/* Modo Split Diff View */
+.lgpd-split-view {
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  width: 100%;
+  height: 100%;
+  gap: 4px;
+}
+
+.lgpd-split-subcol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.lgpd-split-subtag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 4px 8px;
+  background: rgba(15, 23, 42, 0.8);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lgpd-split-divider {
+  background: rgba(16, 185, 129, 0.25);
+  height: 100%;
+}
+
+.lgpd-split-textarea {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Feixe Laser de Varredura */
+.lgpd-scan-beam {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, #10b981 30%, #34d399 50%, #10b981 70%, transparent 100%);
+  box-shadow: 0 0 12px #10b981, 0 0 24px #34d399;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+}
+
+.lgpd-scan-beam.is-scanning {
+  animation: lgpdScanBeamAnim 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes lgpdScanBeamAnim {
+  0% { top: 0%; opacity: 1; }
+  50% { top: 96%; opacity: 1; }
+  100% { top: 0%; opacity: 0; }
+}
+
+/* Linha de Status do Rodapé do Palco */
+.lgpd-stage-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+.lgpd-stats-text {
+  color: #94a3b8;
+  font-family: var(--font-mono);
+}
+
+.lgpd-offline-shield {
+  color: #34d399;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 1. HUD Radar de Risco Circular */
+.lgpd-hud-gauge-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(2, 44, 34, 0.4);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.lgpd-gauge-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lgpd-gauge-svg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+
+.lgpd-gauge-bg {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 7;
+  fill: none;
+}
+
+.lgpd-gauge-fill {
+  stroke: #10b981;
+  stroke-width: 7;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+.lgpd-gauge-center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lgpd-gauge-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #10b981;
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.lgpd-gauge-sub {
+  font-size: 8px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.lgpd-hud-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lgpd-hud-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.lgpd-hud-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+.lgpd-hud-badge.is-protected {
+  background: rgba(16, 185, 129, 0.25);
+  color: #34d399;
+  border: 1px solid #10b981;
+}
+
+.lgpd-hud-badge.is-safe {
+  background: rgba(56, 189, 248, 0.25);
+  color: #7dd3fc;
+  border: 1px solid #38bdf8;
+}
+
+.lgpd-hud-badge.is-neutral {
+  background: rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  border: 1px solid #64748b;
+}
+
+.lgpd-hud-count {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* 2. Matriz 2x3 de Domínios Sensíveis */
+.lgpd-matrix-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lgpd-section-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.lgpd-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.lgpd-matrix-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.lgpd-matrix-btn:hover {
+  border-color: rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.lgpd-matrix-btn.is-active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: #10b981;
+  color: #34d399;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+}
+
+.matrix-btn-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.matrix-btn-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  text-align: left;
+}
+
+.matrix-btn-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #94a3b8;
+}
+
+.lgpd-matrix-btn.is-active .matrix-btn-badge {
+  background: #10b981;
+  color: #022c22;
+}
+
+/* 3. Seletor Segmentado de Estilo da Máscara */
+.lgpd-style-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lgpd-segmented-control {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: rgba(2, 6, 23, 0.6);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.btn-segment {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.btn-segment:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-segment.active {
+  background: #10b981;
+  color: #022c22;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+}
+
+/* 4. Ações Ancoradas na Base */
+.lgpd-actions-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.btn-lgpd-execute-pulse {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  border: 1px solid #34d399 !important;
+  border-radius: 8px !important;
+  padding: 9px !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+  animation: lgpdPulseGlow 3s infinite alternate;
+}
+
+@keyframes lgpdPulseGlow {
+  0% { box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
+  100% { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.65); }
+}
+
+.lgpd-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.lgpd-secondary-actions .btn-secondary {
+  font-size: 11px;
+  padding: 6px 8px;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   PR 27 — COMPACTADOR MULTIMÍDIA CONSOLE CINEMA PRO (ZERO SCROLL MANDATE)
+   100% Viewport-Locked, Dark Studio Cinema Glassmorphism, Slider Manual MB & Snapshot
+   ========================================================================== */
+
+/* Painel Geral do Compactador Multimídia (Zero Scroll Global) */
+[data-mode-panel="compressor"] {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: radial-gradient(ellipse at 50% 15%, rgba(8, 32, 50, 0.78) 0%, rgba(9, 13, 22, 0.88) 65%, rgba(3, 7, 18, 0.95) 100%) !important;
+}
+
+.comp-workbench-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.comp-dense-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .comp-dense-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1.15fr;
+    gap: 8px;
+  }
+}
+
+.comp-stage-col,
+.comp-console-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.comp-stage-card,
+.comp-console-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(2, 132, 199, 0.32);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+/* Topbar do Palco */
+.comp-stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.comp-file-meta-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.comp-file-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 170px;
+}
+
+.comp-file-submeta {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.comp-stage-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comp-badge-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(2, 132, 199, 0.2);
+  border: 1px solid rgba(2, 132, 199, 0.5);
+  color: #38bdf8;
+}
+
+/* Viewport Cinema com Flash de Snapshot */
+.comp-cinema-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp-video-render {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+
+.comp-img-render {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.comp-audio-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0f172a 0%, #030712 100%);
+}
+
+.comp-audio-glow-icon {
+  font-size: 40px;
+  filter: drop-shadow(0 0 14px #0284c7);
+}
+
+.comp-snapshot-flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+}
+
+.comp-snapshot-flash.is-flashing {
+  animation: compFlashAnim 0.35s ease-out forwards;
+}
+
+@keyframes compFlashAnim {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* Dock de Ações Rápidas do Palco */
+.comp-stage-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.comp-quick-btn {
+  background: rgba(30, 41, 59, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.comp-quick-btn:hover {
+  background: rgba(2, 132, 199, 0.25) !important;
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+  transform: translateY(-1px) !important;
+}
+
+.comp-offline-pill {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+/* 1. Medidor Gráfico de Peso */
+.comp-weight-meter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(2, 132, 199, 0.12);
+  border: 1px solid rgba(2, 132, 199, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.comp-weight-meter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.comp-weight-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.comp-savings-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(2, 132, 199, 0.3);
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+}
+
+.comp-weight-track {
+  height: 7px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.comp-weight-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+  border-radius: 4px;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.comp-weight-comparison-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: var(--font-mono, monospace);
+}
+
+/* 2. Presets Táteis em Grade 2x2 */
+.comp-presets-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.comp-section-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.comp-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.comp-preset-pill {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.comp-preset-pill:hover {
+  border-color: rgba(2, 132, 199, 0.5);
+  transform: translateY(-1px);
+}
+
+.comp-preset-pill.active {
+  background: rgba(2, 132, 199, 0.22);
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.25);
+}
+
+.comp-preset-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.comp-preset-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.comp-preset-sub {
+  display: block;
+  font-size: 9.5px;
+  color: #94a3b8;
+}
+
+/* 3. Controle Manual de Peso / Slider de MB */
+.comp-manual-slider-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(2, 6, 23, 0.6);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.comp-slider-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.comp-slider-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #38bdf8;
+  font-family: var(--font-mono, monospace);
+}
+
+.comp-range-slider {
+  width: 100%;
+  accent-color: #0284c7;
+  cursor: pointer;
+  height: 5px;
+}
+
+/* 4. Diagnóstico Mini */
+.comp-diag-mini {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+
+.text-cerulean {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+/* 5. Progresso Animado */
+.comp-progress-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.comp-progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.comp-progress-track {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.comp-progress-fill-bar {
+  height: 100%;
+  background: #38bdf8;
+  transition: width 0.2s ease;
+}
+
+/* 6. Card de Sucesso */
+.comp-result-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(2, 44, 34, 0.6);
+  border: 1px solid #10b981;
+  border-radius: 8px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+.comp-result-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #34d399;
+}
+
+.comp-result-stats {
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+/* 7. Botão Primário Ancorado */
+.comp-actions-dock {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.btn-comp-execute-pulse {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  border: 1px solid #38bdf8 !important;
+  border-radius: 8px !important;
+  padding: 9px !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+  animation: compPulseGlow 3s infinite alternate;
+}
+
+@keyframes compPulseGlow {
+  0% { box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); }
+  100% { box-shadow: 0 6px 20px rgba(2, 132, 199, 0.65); }
+}
+
+/* ==========================================================================
+   PR 28 — CONVERSOR MULTIFORMATO ESTEIRA INDUSTRIAL & DATA-GRID DARK (ZERO SCROLL MANDATE)
+   100% Viewport-Locked, Grade 2x2 de Presets Sem Scroll, Data-Grid Escuro & Amber Glow
+   ========================================================================== */
+
+/* Painel Geral do Conversor Multiformato com Trava de Viewport */
+[data-mode-panel="converter"] {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: radial-gradient(ellipse at 50% 15%, rgba(41, 24, 4, 0.78) 0%, rgba(9, 13, 22, 0.88) 65%, rgba(2, 4, 10, 0.95) 100%) !important;
+}
+
+.conv-header-bar {
+  background: rgba(9, 13, 22, 0.85) !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.3) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.conv-workbench-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.conv-active-state {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.conv-active-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .conv-active-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1.15fr;
+    gap: 8px;
+  }
+}
+
+.conv-stage-col,
+.conv-station-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Palco da Esteira (Coluna Esquerda) */
+.conv-stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.conv-stage-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.conv-files-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.conv-files-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.conv-files-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.conv-files-list::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.35);
+  border-radius: 3px;
+}
+
+.conv-files-list > li {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.conv-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.conv-card-filename {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.conv-card-submeta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.conv-video-player {
+  width: 100%;
+  max-height: 180px;
+  border-radius: 8px;
+  background: #000000;
+  margin-top: 6px;
+}
+
+.conv-video-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conv-video-meta-badge {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-family: var(--font-mono, monospace);
+}
+
+/* Estação de Controle (Coluna Direita) */
+.conv-control-station {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.conv-station-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.conv-station-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.conv-station-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+}
+
+.conv-station-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+}
+
+.conv-label-bold {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+/* Grade 2x2 Compacta de Presets (Zero Scroll) */
+.conv-preset-pills-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 5px !important;
+  flex-shrink: 0 !important;
+}
+
+.conv-preset-card {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  user-select: none !important;
+  width: 100% !important;
+}
+
+.conv-preset-card:hover {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  transform: translateY(-1px) !important;
+}
+
+.conv-preset-card.is-selected {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: #f59e0b !important;
+  color: #fbbf24 !important;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25) !important;
+}
+
+.conv-preset-icon {
+  font-size: 14px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+.conv-preset-info {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+.conv-preset-title {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.conv-preset-card.is-selected .conv-preset-title {
+  color: #fbbf24 !important;
+}
+
+.conv-preset-desc {
+  display: none !important;
+}
+
+/* Card de Diagnóstico Técnico */
+.conv-diagnostic-card {
+  background: rgba(2, 6, 23, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 7px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  flex-shrink: 0 !important;
+}
+
+.conv-diag-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  font-size: 10.5px !important;
+  color: #94a3b8 !important;
+}
+
+.conv-diag-val {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+  font-family: var(--font-mono, monospace) !important;
+}
+
+.conv-format-hint-box {
+  font-size: 10.5px !important;
+  color: #94a3b8 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  flex-shrink: 0 !important;
+}
+
+/* Botão de Execução */
+.btn-conv-action-execute {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  border: 1px solid #fbbf24 !important;
+  border-radius: 8px !important;
+  padding: 9px !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+  animation: convPulseGlow 3s infinite alternate;
+  flex-shrink: 0 !important;
+}
+
+@keyframes convPulseGlow {
+  0% { box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); }
+  100% { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.65); }
+}
+
+/* Data-Grid Dark para Planilhas (CSV / JSON) */
+.conv-data-preview-box {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  margin-top: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: 200px !important;
+}
+
+.conv-data-preview-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 6px 10px !important;
+  background: rgba(2, 6, 23, 0.7) !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25) !important;
+}
+
+.conv-section-title {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #fbbf24 !important;
+}
+
+.conv-delim-badge {
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fde68a !important;
+}
+
+.conv-table-scroll-wrap {
+  flex: 1 !important;
+  min-height: 0 !important;
+  overflow: auto !important;
+}
+
+.conv-preview-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 11px !important;
+  font-family: var(--font-mono, monospace) !important;
+  color: #cbd5e1 !important;
+}
+
+.conv-preview-table th {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.3) !important;
+  padding: 4px 8px !important;
+  position: sticky !important;
+  top: 0 !important;
+  font-weight: 700 !important;
+}
+
+.conv-preview-table td {
+  padding: 4px 8px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   PR 29 — BANCADA DE PDF MESA DE LUZ EDITORIAL & ILHA FLUTUANTE (ZERO SCROLL MANDATE)
+   100% Viewport-Locked, Dark Crimson Lightbox Glassmorphism, Zero Window Scrolling
+   ========================================================================== */
+
+/* Painel Geral de PDF com Trava de Viewport */
+[data-mode-panel="pdf"] {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: radial-gradient(ellipse at 50% 15%, rgba(42, 8, 8, 0.78) 0%, rgba(9, 13, 22, 0.88) 65%, rgba(3, 4, 8, 0.95) 100%) !important;
+}
+
+.pdf-workbench-ready {
+  flex: 1 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Cabeçalho Unificado do Documento Ativo */
+.pdf-workbench-ready .doc-header-bar {
+  background: rgba(9, 13, 22, 0.85) !important;
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+.pdf-workbench-ready .doc-filename {
+  color: #f8fafc !important;
+}
+
+/* Barra de Ferramentas Unificada em 1 Linha (Ilha Flutuante) */
+.pdf-workbench-ready .pdf-unified-toolbar {
+  background: rgba(15, 23, 42, 0.85) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(239, 68, 68, 0.22) !important;
+  padding: 6px 12px !important;
+}
+
+.pdf-workbench-ready .btn-tb {
+  background: rgba(30, 41, 59, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+}
+
+.pdf-workbench-ready .btn-tb:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+  transform: translateY(-1px) !important;
+}
+
+.pdf-workbench-ready .toolbar-counter {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+}
+
+/* Mesa de Luz de Miniaturas (Grade com Scroll Apenas Interno) */
+.pdf-workbench-ready .pdf-pages-grid {
+  flex: 1 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 12px 16px !important;
+}
+
+.pdf-workbench-ready .pdf-pages-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pdf-workbench-ready .pdf-pages-grid::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.pdf-workbench-ready .pdf-pages-grid::-webkit-scrollbar-thumb {
+  background: rgba(239, 68, 68, 0.35);
+  border-radius: 3px;
+}
+
+.pdf-workbench-ready .pdf-page-card {
+  background: rgba(15, 23, 42, 0.75) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4) !important;
+}
+
+.pdf-workbench-ready .pdf-page-card:hover {
+  border-color: rgba(239, 68, 68, 0.6) !important;
+  transform: translateY(-3px) scale(1.01) !important;
+  box-shadow: 0 10px 24px rgba(239, 68, 68, 0.2) !important;
+}
+
+.pdf-workbench-ready .pdf-page-card.selected {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4), 0 8px 24px rgba(239, 68, 68, 0.25) !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+.pdf-workbench-ready .page-card-header {
+  background: rgba(9, 13, 22, 0.8) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.pdf-workbench-ready .page-select-wrap {
+  color: #f8fafc !important;
+}
+
+/* Dock Inferior de Compactação e Exportação Ancorado */
+.pdf-workbench-ready .pdf-export-dock {
+  background: rgba(9, 13, 22, 0.9) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-top: 1px solid rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4) !important;
+  padding: 8px 16px !important;
+  flex-shrink: 0 !important;
+}
+
+.pdf-workbench-ready .dock-estimate-card {
+  background: rgba(15, 23, 42, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+}
+
+.pdf-workbench-ready .btn-dock-export {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  border: 1px solid #f87171 !important;
+  border-radius: 8px !important;
+  animation: pdfPulseGlow 3s infinite alternate !important;
+}
+
+@keyframes pdfPulseGlow {
+  0% { box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35); }
+  100% { box-shadow: 0 6px 20px rgba(239, 68, 68, 0.65); }
+}
+
+
+
+
 
 
 

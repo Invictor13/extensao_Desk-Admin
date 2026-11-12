@@ -19,6 +19,7 @@ import {
 } from '../../../services/media/media-compressor.js';
 import { formatBytes } from '../../../utils/formatters.js';
 import { triggerFileDownload } from '../../../utils/file-handlers.js';
+import { soundFx } from '../../../utils/sound-fx.js';
 
 export class MediaCompressorController {
   constructor(options = {}) {
@@ -87,7 +88,12 @@ export class MediaCompressorController {
       resultStats: document.getElementById('comp-result-stats'),
       btnResultDismiss: document.getElementById('btn-comp-result-dismiss'),
 
-      btnExecute: document.getElementById('btn-comp-execute')
+      btnExecute: document.getElementById('btn-comp-execute'),
+
+      // Console Cinema Pro (PR 27)
+      snapshotFlash: document.getElementById('comp-snapshot-flash'),
+      sliderTargetMb: document.getElementById('comp-slider-target-mb'),
+      sliderValMb: document.getElementById('comp-slider-val-mb')
     };
   }
 
@@ -95,6 +101,7 @@ export class MediaCompressorController {
     // Dropzone e Navegação de Arquivos
     if (this.el.dropzone) {
       this.el.dropzone.addEventListener('click', () => {
+        soundFx.playClick();
         this._openFileDialog('*/*');
       });
 
@@ -116,16 +123,19 @@ export class MediaCompressorController {
       });
     }
 
-    // Clique direto nos 3 cartões de categoria
+    // Clique direto nos 3 cartões de categoria com Som Tátil
     this.el.catImages?.addEventListener('click', () => {
+      soundFx.playClick();
       this._openFileDialog('image/*,.jpg,.jpeg,.png,.webp,.avif');
     });
 
     this.el.catVideos?.addEventListener('click', () => {
+      soundFx.playClick();
       this._openFileDialog('video/*,.mp4,.webm,.mov,.mkv');
     });
 
     this.el.catAudios?.addEventListener('click', () => {
+      soundFx.playClick();
       this._openFileDialog('audio/*,.wav,.mp3,.ogg,.m4a,.aac');
     });
 
@@ -137,6 +147,7 @@ export class MediaCompressorController {
     });
 
     this.el.btnCloseFile?.addEventListener('click', () => {
+      soundFx.playTrash();
       this.closeFile();
     });
 
@@ -147,6 +158,17 @@ export class MediaCompressorController {
 
     this.el.btnExtractAudio?.addEventListener('click', () => {
       this._extractAudio();
+    });
+
+    // Slider Manual de Alvo MB (PR 27)
+    this.el.sliderTargetMb?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (this.el.sliderValMb) {
+        this.el.sliderValMb.textContent = `Alvo: ${val} MB`;
+      }
+      this.manualTargetMb = val;
+      soundFx.playHover();
+      this._updateEstimate();
     });
 
     // Detecta resolução real de vídeo assim que carregar metadados
@@ -167,6 +189,7 @@ export class MediaCompressorController {
     // Seleção de Presets Táteis
     this.el.presetBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
+        soundFx.playToggle();
         const presetId = btn.getAttribute('data-comp-preset');
         if (presetId) {
           this.setPreset(presetId);
@@ -270,6 +293,21 @@ export class MediaCompressorController {
       return;
     }
 
+    // Efeito Sonoro Mecânico e Flash Visual de Snapshot
+    soundFx.playSnapshot();
+    if (this.el.snapshotFlash) {
+      this.el.snapshotFlash.hidden = false;
+      this.el.snapshotFlash.classList.remove('is-flashing');
+      void this.el.snapshotFlash.offsetWidth;
+      this.el.snapshotFlash.classList.add('is-flashing');
+      setTimeout(() => {
+        if (this.el.snapshotFlash) {
+          this.el.snapshotFlash.hidden = true;
+          this.el.snapshotFlash.classList.remove('is-flashing');
+        }
+      }, 350);
+    }
+
     const canvas = document.createElement('canvas');
     canvas.width = v.videoWidth;
     canvas.height = v.videoHeight;
@@ -290,6 +328,7 @@ export class MediaCompressorController {
 
   async _extractAudio() {
     if (!this.currentFile) return;
+    soundFx.playClick();
     try {
       this.showToast('Extraindo trilha de áudio em WAV...');
       const result = await compressAudioFile(this.currentFile, { sampleRate: 44100, channels: 2 });
@@ -297,6 +336,7 @@ export class MediaCompressorController {
       const baseName = dotIdx > 0 ? this.currentFile.name.slice(0, dotIdx) : this.currentFile.name;
       const downloadName = `${baseName}_audio_extraido.wav`;
       triggerFileDownload(result.blob, downloadName);
+      soundFx.playSuccess();
       this.showToast(`Áudio extraído com sucesso: ${downloadName}`);
     } catch (err) {
       this.showToast(`Erro ao extrair áudio: ${err.message}`);
@@ -367,6 +407,7 @@ export class MediaCompressorController {
 
     this.isProcessing = true;
     this._setButtonState(true);
+    soundFx.playScan();
 
     if (this.el.progressBox) this.el.progressBox.hidden = false;
     if (this.el.resultCard) this.el.resultCard.hidden = true;
@@ -408,6 +449,7 @@ export class MediaCompressorController {
 
       const downloadName = `${baseName}_compactado${extension}`;
       triggerFileDownload(result.blob, downloadName);
+      soundFx.playSuccess();
 
       // Exibe card de resultado com diagnóstico detalhado
       if (this.el.resultCard) {

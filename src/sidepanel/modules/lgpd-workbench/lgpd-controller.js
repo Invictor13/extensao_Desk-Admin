@@ -24,6 +24,7 @@ import {
   triggerFileDownload,
   copyToClipboard
 } from '../../../utils/file-handlers.js';
+import { soundFx } from '../../../utils/sound-fx.js';
 
 export const LGPD_SAMPLE_EMAIL = `Prezado Carlos Eduardo Moreira da Silva,
 
@@ -126,17 +127,29 @@ export class LgpdWorkbenchController {
 
       btnExecute: document.getElementById('btn-lgpd-execute'),
       btnReport: document.getElementById('btn-lgpd-report'),
-      btnDownload: document.getElementById('btn-lgpd-download')
+      btnDownload: document.getElementById('btn-lgpd-download'),
+
+      // Cyber HUD Radar & Laser Scan (PR 26)
+      scanBeam: document.getElementById('lgpd-scan-beam'),
+      radarCircle: document.getElementById('lgpd-radar-circle'),
+      gaugePercent: document.getElementById('lgpd-gauge-percent'),
+      hudRiskTag: document.getElementById('lgpd-hud-risk-tag'),
+      cntTotal: document.getElementById('lgpd-cnt-total'),
+      chkAll: document.getElementById('chk-lgpd-all'),
+      matrixBtns: document.querySelectorAll('.lgpd-matrix-btn'),
+      segmentedBtns: document.querySelectorAll('.btn-segment')
     };
   }
 
   _bindEvents() {
     // Welcome Hub & Dropzone
     this.el.catDoc?.addEventListener('click', () => {
+      soundFx.playClick();
       this.el.fileInput?.click();
     });
 
     this.el.catEmail?.addEventListener('click', () => {
+      soundFx.playClick();
       this.loadTextContent('', 'email_ou_chamado.txt');
       if (this.el.editorOrig) {
         this.el.editorOrig.placeholder = 'Cole aqui o corpo do e-mail, chamado ou mensagem a ser higienizada...';
@@ -145,6 +158,7 @@ export class LgpdWorkbenchController {
     });
 
     this.el.catPaste?.addEventListener('click', async () => {
+      soundFx.playClick();
       try {
         if (navigator.clipboard?.readText) {
           const clipText = await navigator.clipboard.readText();
@@ -161,6 +175,8 @@ export class LgpdWorkbenchController {
 
     // Testar com E-mail de Exemplo Corporativo (Welcome Hub & Topbar)
     const loadSample = () => {
+      soundFx.playSuccess();
+      this.triggerLaserScan();
       this.loadTextContent(LGPD_SAMPLE_EMAIL, 'email_corporativo_exemplo.txt');
       this.showToast('E-mail corporativo de exemplo carregado com 10+ dados sensíveis!');
     };
@@ -169,6 +185,7 @@ export class LgpdWorkbenchController {
 
     if (this.el.dropzone) {
       this.el.dropzone.addEventListener('click', () => {
+        soundFx.playClick();
         this.el.fileInput?.click();
       });
 
@@ -197,7 +214,10 @@ export class LgpdWorkbenchController {
       }
     });
 
-    this.el.btnCloseDoc?.addEventListener('click', () => this.closeDocument());
+    this.el.btnCloseDoc?.addEventListener('click', () => {
+      soundFx.playTrash();
+      this.closeDocument();
+    });
 
     // Edição do texto original (reativo)
     this.el.editorOrig?.addEventListener('input', () => {
@@ -206,9 +226,18 @@ export class LgpdWorkbenchController {
     });
 
     // Abas: Higienizado, Original e Split (Lado a Lado)
-    this.el.btnTabOrig?.addEventListener('click', () => this.switchTab('original'));
-    this.el.btnTabSanit?.addEventListener('click', () => this.switchTab('sanitized'));
-    this.el.btnTabSplit?.addEventListener('click', () => this.switchTab('split'));
+    this.el.btnTabOrig?.addEventListener('click', () => {
+      soundFx.playClick();
+      this.switchTab('original');
+    });
+    this.el.btnTabSanit?.addEventListener('click', () => {
+      soundFx.playClick();
+      this.switchTab('sanitized');
+    });
+    this.el.btnTabSplit?.addEventListener('click', () => {
+      soundFx.playClick();
+      this.switchTab('split');
+    });
 
     // Sincronização de rolagem no modo Split
     if (this.el.splitOrig && this.el.splitSanit) {
@@ -224,48 +253,86 @@ export class LgpdWorkbenchController {
       });
     }
 
-    // Presets Táteis
-    this.el.presetBtns?.forEach((btn) => {
+    // Matriz 2x3 de Domínios Sensíveis (PR 26 - Botões Táteis)
+    this.el.matrixBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const presetId = btn.getAttribute('data-lgpd-preset');
-        if (presetId) this.applyPreset(presetId);
-      });
-    });
+        soundFx.playToggle();
+        const cat = btn.getAttribute('data-cat');
+        if (cat === 'all') {
+          const newState = !btn.classList.contains('is-active');
+          btn.classList.toggle('is-active', newState);
+          btn.setAttribute('aria-pressed', String(newState));
+          Object.keys(this.categories).forEach((k) => {
+            this.categories[k] = newState;
+          });
+          this.el.matrixBtns.forEach((other) => {
+            other.classList.toggle('is-active', newState);
+            other.setAttribute('aria-pressed', String(newState));
+          });
+        } else if (this.categories[cat] !== undefined) {
+          const newState = !this.categories[cat];
+          this.categories[cat] = newState;
+          btn.classList.toggle('is-active', newState);
+          btn.setAttribute('aria-pressed', String(newState));
 
-    // Estilos de Máscara (Tags, Tarja Preta, Asteriscos, Confidencial)
-    this.el.styleBtns?.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const styleId = btn.getAttribute('data-lgpd-style');
-        if (styleId) this.setStyle(styleId);
-      });
-    });
-
-    // Checkboxes / Pílulas de Categoria Individuais
-    const categoryInputs = [
-      { el: this.el.chkCivil, key: 'civil' },
-      { el: this.el.chkContact, key: 'contact' },
-      { el: this.el.chkAddress, key: 'address' },
-      { el: this.el.chkFinancial, key: 'financial' },
-      { el: this.el.chkCredentials, key: 'credentials' }
-    ];
-
-    categoryInputs.forEach(({ el, key }) => {
-      el?.addEventListener('change', () => {
-        this.categories[key] = Boolean(el.checked);
-        this.selectedPreset = 'custom';
-        this._updatePresetButtons();
+          const allActive = Object.values(this.categories).every(Boolean);
+          const chkAll = document.getElementById('chk-lgpd-all');
+          if (chkAll) {
+            chkAll.classList.toggle('is-active', allActive);
+            chkAll.setAttribute('aria-pressed', String(allActive));
+          }
+        }
         this._runSanitization(false);
       });
     });
 
+    // Seletor Segmentado de Estilo da Máscara (PR 26)
+    this.el.segmentedBtns?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundFx.playToggle();
+        const styleId = btn.getAttribute('data-lgpd-style');
+        if (styleId) {
+          this.el.segmentedBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.setStyle(styleId);
+        }
+      });
+    });
+
     // Ações Finais
-    this.el.btnQuickCopy?.addEventListener('click', () => this.copySanitized());
+    this.el.btnQuickCopy?.addEventListener('click', () => {
+      soundFx.playSuccess();
+      this.copySanitized();
+    });
     this.el.btnExecute?.addEventListener('click', () => {
+      this.triggerLaserScan();
       this._runSanitization(true);
       this.copySanitized();
     });
-    this.el.btnReport?.addEventListener('click', () => this.generateComplianceReport());
-    this.el.btnDownload?.addEventListener('click', () => this.downloadSanitized());
+    this.el.btnReport?.addEventListener('click', () => {
+      soundFx.playSuccess();
+      this.generateComplianceReport();
+    });
+    this.el.btnDownload?.addEventListener('click', () => {
+      soundFx.playSuccess();
+      this.downloadSanitized();
+    });
+  }
+
+  triggerLaserScan() {
+    soundFx.playScan();
+    if (this.el.scanBeam) {
+      this.el.scanBeam.hidden = false;
+      this.el.scanBeam.classList.remove('is-scanning');
+      void this.el.scanBeam.offsetWidth;
+      this.el.scanBeam.classList.add('is-scanning');
+      setTimeout(() => {
+        if (this.el.scanBeam) {
+          this.el.scanBeam.hidden = true;
+          this.el.scanBeam.classList.remove('is-scanning');
+        }
+      }, 1200);
+    }
   }
 
   async loadFile(file) {
@@ -403,11 +470,39 @@ export class LgpdWorkbenchController {
     const financialCount = (this.lastStats['Salário / Remuneração'] || 0) + (this.lastStats['Dados Bancários'] || 0) + (this.lastStats['Chave PIX'] || 0);
     const credentialsCount = (this.lastStats['Senha de Acesso'] || 0);
 
+    const totalCount = civilCount + contactCount + addressCount + financialCount + credentialsCount;
     if (this.el.cntCivil) this.el.cntCivil.textContent = String(civilCount);
     if (this.el.cntContact) this.el.cntContact.textContent = String(contactCount);
     if (this.el.cntAddress) this.el.cntAddress.textContent = String(addressCount);
     if (this.el.cntFinancial) this.el.cntFinancial.textContent = String(financialCount);
     if (this.el.cntCredentials) this.el.cntCredentials.textContent = String(credentialsCount);
+    if (this.el.cntTotal) this.el.cntTotal.textContent = String(totalCount);
+
+    // Atualiza HUD Radar Circular de Conformidade (PR 26)
+    if (this.el.radarCircle && this.el.gaugePercent && this.el.hudRiskTag) {
+      const circumference = 238.76; // 2 * PI * 38
+      this.el.radarCircle.style.strokeDasharray = `${circumference}`;
+      
+      if (this.totalRedacted > 0) {
+        this.el.radarCircle.style.strokeDashoffset = '0';
+        this.el.radarCircle.style.stroke = '#10b981'; // Esmeralda vibrante
+        this.el.gaugePercent.textContent = '100%';
+        this.el.hudRiskTag.textContent = 'Proteção Ativa (LGPD)';
+        this.el.hudRiskTag.className = 'lgpd-hud-badge is-protected';
+      } else if (this.originalText.trim().length > 0) {
+        this.el.radarCircle.style.strokeDashoffset = '0';
+        this.el.radarCircle.style.stroke = '#38bdf8'; // Azul seguro
+        this.el.gaugePercent.textContent = '100%';
+        this.el.hudRiskTag.textContent = 'Risco Residual Zero';
+        this.el.hudRiskTag.className = 'lgpd-hud-badge is-safe';
+      } else {
+        this.el.radarCircle.style.strokeDashoffset = `${circumference}`;
+        this.el.radarCircle.style.stroke = '#64748b';
+        this.el.gaugePercent.textContent = '0%';
+        this.el.hudRiskTag.textContent = 'Aguardando Texto';
+        this.el.hudRiskTag.className = 'lgpd-hud-badge is-neutral';
+      }
+    }
 
     // Atualiza Termômetro de Privacidade LGPD
     if (this.el.scoreBar && this.el.scoreBadge && this.el.riskBadge) {

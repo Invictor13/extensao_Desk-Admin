@@ -44,6 +44,10 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR23** | `feat/pr23-converter-zero-scroll-speed-controls` | `PR23 (OS-03) — Conversor Multiformato: Eliminação de Rolagem Interna e Controles de Velocidade` | Eliminação radical da barra de rolagem interna vertical em presets (`max-height: none`), compactação ergonômica de cards com 100% de visibilidade simultânea das 4 opções e botões de velocidade (1x, 1.25x, 1.5x, 2x) para vídeos e áudios de WhatsApp. | Homologado |
 | **PR24** | `feat/pr24-pdf-tactile-3d-spring-fit-to-screen` | `PR24 (OS-04) — Bancada de PDF: Física Tátil 3D, Spring Flip e Lupa Fit-to-Screen` | Microinterações táteis nos cartões de página com spring physics elástico, transição fluida de rotação (`will-change: transform`), contenção rigorosa da Lupa sem scrollbars e grid adaptativo. | Homologado |
 | **PR25** | `feat/pr25-atmospheric-aura-global-design-system` | `PR25 (OS-05) — Design System Unificado & Aura Atmosférica Reativa do Topo` | Header com aura de luz fotônica reativa ao modo ativo (`data-active-mode`: PDF vermelho, Conversor âmbar, LGPD esmeralda, Compactador azul cerúleo), rodapé executivo imutável de Victor Ladislau Viana ancorado com estabilidade e padrão premium unificado. | Homologado |
+| **PR26** | `feat/pr26-lgpd-cyber-compliance-sound-fx` | `PR26 — Bancada LGPD Cyber-Compliance, HUD Radar SVG & Sistema Global de Sound FX` | Reformulação completa da Bancada LGPD em Cyber Studio escuro (`#0f172a`), HUD circular SVG de conformidade com animação de radar, feixe laser animado de varredura (*scan beam*), matriz tátil 2x3 de domínios sensíveis com badges numéricos vivos, seletor de máscara em 1 linha e motor Web Audio API sintetizado (`src/utils/sound-fx.js`) com microinterações sonoras em toda a extensão e partículas ativas com paleta dinâmica em todos os modos. Trava absoluta de viewport 100vh sem rolagem de janela. | Homologado |
+| **PR27** | `feat/pr27-multimedia-compressor-cinema-pro` | `PR27 — Compactador Multimídia Console Cinema Pro, Slider Manual MB & Snapshot Flash` | Trava total de viewport 100vh com zero scrolling de janela. Console Cinema Pro com preview 16:9 contido tipo letterbox escuro, flash fotográfico visual e mecânico na captura de snapshots HD, extração rápida de áudio WAV, medidor gráfico "Weight Loss", grade 2x2 de presets corporativos táteis e controle manual de peso via Slider de MB em tempo real com feedback sonoro sintetizado. | Homologado |
+| **PR28** | `feat/pr28-converter-industrial-pipeline-dark-grid` | `PR28 — Conversor Multiformato Esteira Industrial, Grade 2x2 Sem Scroll & Data-Grid Dark` | Eliminação definitiva da rolagem interna no seletor de opções com grade 2x2 compacta com 100% dos formatos e ações visíveis simultaneamente na tela, Data-Grid escuro amber glow para planilhas CSV/JSON com separador Brasil (;) e cópia em 1 clique para Excel/Sheets, controles de velocidade (1x a 2x) para vídeos e áudios de WhatsApp, captura de quadro em tempo real e sound effects em todas as ações. Trava de 100vh sem scrollbar externa. | Homologado |
+| **PR29** | `feat/pr29-pdf-editorial-lightbox-zero-scroll` | `PR29 — Bancada de PDF Mesa de Luz Editorial, Ilha Flutuante & Zero Scrolling` | Mesa de luz editorial com física 3D em papel, halo carmesim de seleção, barra de ferramentas flutuante em 1 linha com ações em lote imediatas (Todas, Inverter, Limpar, Inverter Ordem, Girar 90°, Excluir e Extrair), dock de exportação inferior com comparativo de tamanho e estimativa de arquivo, som mecânico e sonoro em cada interação e contenção 100vh com rolagem permitida estritamente dentro da grade de páginas. | Homologado |
 
 ---
 
@@ -487,6 +491,57 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   2. Aura de luz fotônica reativa na borda inferior do cabeçalho corporativo (`.workbench-header::after`) correspondente à cor temática de cada bancada.
   3. Ancoragem firme e estável do rodapé corporativo de Victor Ladislau Viana em todos os modos e resoluções.
 - **Arquivos:** `src/sidepanel/main.js`, `src/sidepanel/sidepanel.css`.
+
+---
+
+### PR26 — Bancada LGPD Cyber-Compliance Studio, HUD Radar SVG & Global Sound FX (`feat/pr26-lgpd-cyber-compliance-sound-fx`)
+- **Motivação:** Reformular radicalmente a Bancada LGPD em resposta direta à exigência de Victor de eliminar o visual genérico e claro, extinguir o scrolling vertical da janela e instituir uma central de cyber-compliance executiva de alta densidade com efeitos sonoros sintéticos táteis e ambientação viva.
+- **Implementação:**
+  1. **Cyber-Compliance Studio:** Layout em 2 colunas com dark glassmorphism (`rgba(15, 23, 42, 0.75)`), bordas esmeralda e fundo temático vivo com partículas ativas no canvas subjacente.
+  2. **HUD Radar Circular SVG:** Termômetro circular vetorial animado com cálculo dinâmico de `stroke-dashoffset`, indicador de percentual e badge de risco contextual em tempo real.
+  3. **Matriz 2x3 de Domínios Sensíveis:** Grade tátil de botões de controle direto (Civil/CPF, Contatos/Nasc, Endereço/CEP, Financeiro/PIX, Senhas/Tokens e Regra Global) com contadores vivos integrados.
+  4. **Seletor de Máscara em 1 Linha:** Segmented control compacto (Tags Didáticas, Tarja ████, Asteriscos •••• e [CONFIDENCIAL]) eliminando desperdício vertical.
+  5. **Laser Scan Beam Visual e Acústico:** Animação de varredura laser sincronizada com feedback sonoro sintetizado via Web Audio API (`soundFx.playScan()`).
+  6. **Trava Viewport 100vh:** Eliminação completa de rolagem externa da janela; rolagem restrita estritamente ao conteúdo do textarea de texto.
+- **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/lgpd-workbench/lgpd-controller.js`, `src/utils/sound-fx.js`.
+
+---
+
+### PR27 — Compactador Multimídia Console Cinema Pro, Slider Manual MB & Snapshot Flash (`feat/pr27-multimedia-compressor-cinema-pro`)
+- **Motivação:** Resolver definitivamente o colapso visual do vídeo esticado que empurrava controles para baixo da dobra (Screenshot 1 de Victor), fornecendo um console dark de estúdio de alta densidade, controle manual fino de peso e captura fotográfica instantânea com efeitos audiovisuais.
+- **Implementação:**
+  1. **Palco Cinema Letterbox Contido:** Viewport de vídeo 16:9 contido tipo letterbox com `object-fit: contain` impedindo expansão vertical indevida.
+  2. **Flash Visual & Shutter Sound:** Overlay visual branco com animação de disparo (`compFlashAnim`) sincronizado ao som mecânico sintetizado de obturador (`soundFx.playSnapshot()`) na captura de frames HD.
+  3. **Barra de Quick Tools:** Botões de alta densidade para Snapshot HD PNG e extração de áudio limpo WAV 16-bit PCM sem perda.
+  4. **Medidor Gráfico "Weight Loss":** Barra dinâmica de progresso com economia percentual em tempo real e comparativo Original ➔ Estimativa.
+  5. **Grade 2x2 de Presets Táteis:** 4 perfis calibrados (E-mail 25 MB, Portais 5 MB, WhatsApp Web, Equilibrado Master) com alternância tátil e som `playToggle()`.
+  6. **Slider Manual de Megabytes:** Controle contínuo de 1 a 50 MB com feedback tátil de hover e badge em tempo real.
+  7. **Trava Viewport 100vh:** Zero rolagem na janela do sidepanel e tela cheia; 100% dos controles visíveis simultaneamente na tela.
+- **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/media-compressor/media-compressor-controller.js`.
+
+---
+
+### PR28 — Conversor Multiformato Esteira Industrial, Grade 2x2 Sem Scroll & Data-Grid Dark (`feat/pr28-converter-industrial-pipeline-dark-grid`)
+- **Motivação:** Extirpar a rolagem interna vertical no seletor de presets do conversor que ocultava opções do usuário (Screenshot 3 de Victor) e fornecer visualização tabular avançada de planilhas com atmosfera industrial dark amber glow.
+- **Implementação:**
+  1. **Grade 2x2 Compacta de Presets:** Eliminação definitiva de qualquer barra de rolagem interna através de grid 2x2 com títulos de linha única, exibindo 100% dos formatos e ações disponíveis na tela simultaneamente.
+  2. **Data-Grid Dark para CSV / JSON:** Tabela com cabeçalhos fixos, formatação monospaçada, detecção de delimitador brasileiro (;) e botão em 1 clique para colar diretamente no Excel e Google Sheets.
+  3. **Player de Vídeo e Áudio Otimizado:** Controles de velocidade de reprodução (1x a 2x) para checagem rápida de áudios e vídeos.
+  4. **Efeitos Sonoros Integrados:** Sons sintetizados para anexação, limpeza de esteira (`playTrash()`), execução (`playScan()`) e cópia tabular (`playSuccess()`).
+  5. **Trava Viewport 100vh:** 100% contido sem rolagem da página.
+- **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/converter/converter-controller.js`.
+
+---
+
+### PR29 — Bancada de PDF Mesa de Luz Editorial, Ilha Flutuante & Zero Scrolling (`feat/pr29-pdf-editorial-lightbox-zero-scroll`)
+- **Motivação:** Elevar a bancada prioritária de PDF ao mesmo patamar visual e sensorial das demais ferramentas, instituindo física de mesa de luz editorial com halo carmesim, barra flutuante unificada em 1 linha e feedback sonoro mecânico em cada ação.
+- **Implementação:**
+  1. **Mesa de Luz Editorial:** Atmosfera dark crimson com partículas ativas, cartões 3D tipo folha de papel com elevação tátil e halo de seleção carmesim vibrante.
+  2. **Ilha de Ferramentas Flutuante em 1 Linha:** Barra unificada de alta densidade integrando seleção em lote (Todas, Inverter, Limpar), Inverter Ordem do documento (scans invertidos), rotação contínua (↺ ↻), exclusão (🗑️), extração seletiva (✂️ Extrair) e modal de carimbo/numeração (🔖).
+  3. **Dock Inferior Ancorado de Exportação:** Painel inferior com seletor de compressão, comparativo de tamanho com estimativa calculada em tempo real e botão pulsante de exportação.
+  4. **Efeitos Sonoros Sintetizados:** Microinterações acústicas em rotações, seleções, exclusões, extrações e carimbos.
+  5. **Trava Viewport 100vh:** Rolagem permitida estritamente dentro da grade de páginas (`#pdf-pages-grid`); zero rolagem na janela do sidepanel e tela cheia.
+- **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/pdf-workbench/pdf-controller.js`.
 
 
 

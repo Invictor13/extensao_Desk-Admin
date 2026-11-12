@@ -31,6 +31,7 @@ import {
   releaseCanvasMemory
 } from '../../../utils/file-handlers.js';
 import { formatBytes } from '../../../utils/formatters.js';
+import { soundFx } from '../../../utils/sound-fx.js';
 
 export class PdfWorkbenchController {
   /**
@@ -238,30 +239,43 @@ export class PdfWorkbenchController {
 
     // Cancelamento e Recuperação de Erro
     this.el.btnCancelOperation?.addEventListener('click', () => this.cancelActiveOperation());
-    this.el.btnErrorRetry?.addEventListener('click', () => this.closeActiveDocument());
+    this.el.btnErrorRetry?.addEventListener('click', () => {
+      soundFx.playClick();
+      this.closeActiveDocument();
+    });
 
     // Ações de Topo do Documento
-    this.el.btnCloseDoc?.addEventListener('click', () => this.closeActiveDocument());
-    this.el.btnResetChanges?.addEventListener('click', () => this.resetPageModifications());
+    this.el.btnCloseDoc?.addEventListener('click', () => {
+      soundFx.playTrash();
+      this.closeActiveDocument();
+    });
+    this.el.btnResetChanges?.addEventListener('click', () => {
+      soundFx.playClick();
+      this.resetPageModifications();
+    });
 
-    // Seleção e Ações em Lote
+    // Seleção e Ações em Lote com Efeitos Sonoros Táteis
     this.el.btnSelectAll?.addEventListener('click', () => {
+      soundFx.playClick();
       this.pagePlanState.selectAll();
       this._syncGridDomOrderAndState();
     });
 
     this.el.btnInvertSelection?.addEventListener('click', () => {
+      soundFx.playClick();
       this.pagePlanState.invertSelection();
       this._syncGridDomOrderAndState();
     });
 
     this.el.btnDeselectAll?.addEventListener('click', () => {
+      soundFx.playClick();
       this.pagePlanState.deselectAll();
       this._syncGridDomOrderAndState();
     });
 
     // Inverter Ordem Completa do Documento (PR09 - para digitalizações de trás para frente)
     this.el.btnReverseOrder?.addEventListener('click', () => {
+      soundFx.playToggle();
       if (this.pagePlanState.reverseOrder()) {
         this._syncGridDomOrderAndState();
         this.showToast('Ordem do documento invertida com sucesso!');
@@ -270,6 +284,7 @@ export class PdfWorkbenchController {
 
     // Anexar Mais Páginas / Merge Contínuo (PR09)
     this.el.btnAddMore?.addEventListener('click', () => {
+      soundFx.playClick();
       this.el.fileInputAdd?.click();
     });
 
@@ -281,27 +296,47 @@ export class PdfWorkbenchController {
       }
     });
 
-    this.el.btnBatchRotateLeft?.addEventListener('click', () => this._handleBatchRotate(-90));
-    this.el.btnBatchRotateRight?.addEventListener('click', () => this._handleBatchRotate(90));
-    this.el.btnBatchDelete?.addEventListener('click', () => this._handleBatchDelete());
+    this.el.btnBatchRotateLeft?.addEventListener('click', () => {
+      soundFx.playToggle();
+      this._handleBatchRotate(-90);
+    });
+    this.el.btnBatchRotateRight?.addEventListener('click', () => {
+      soundFx.playToggle();
+      this._handleBatchRotate(90);
+    });
+    this.el.btnBatchDelete?.addEventListener('click', () => {
+      soundFx.playTrash();
+      this._handleBatchDelete();
+    });
 
     // Extração Seletiva de Páginas (PR-10)
-    this.el.btnExtractSelection?.addEventListener('click', () => this.handleExtractSelectedPages());
+    this.el.btnExtractSelection?.addEventListener('click', () => {
+      soundFx.playScan();
+      this.handleExtractSelectedPages();
+    });
 
     // Carimbo Administrativo e Numeração (PR-10)
-    this.el.btnStampDialog?.addEventListener('click', () => this._openStampModal());
+    this.el.btnStampDialog?.addEventListener('click', () => {
+      soundFx.playClick();
+      this._openStampModal();
+    });
     this.el.btnStampClose?.addEventListener('click', () => this._closeStampModal());
     this.el.btnStampCancel?.addEventListener('click', () => this._closeStampModal());
     this.el.stampBackdrop?.addEventListener('click', () => this._closeStampModal());
     this.el.stampPresetSelect?.addEventListener('change', (e) => {
+      soundFx.playToggle();
       if (this.el.stampCustomWrap) {
         this.el.stampCustomWrap.hidden = e.target.value !== 'custom';
       }
     });
-    this.el.btnStampApplyDownload?.addEventListener('click', () => this._applyStampAndDownload());
+    this.el.btnStampApplyDownload?.addEventListener('click', () => {
+      soundFx.playScan();
+      this._applyStampAndDownload();
+    });
 
     // Seletor de Modo de Compactação / Presets
     this.el.compressionModeSelect?.addEventListener('change', () => {
+      soundFx.playToggle();
       this._updateCompressionAndFidelityUi();
     });
 
@@ -316,7 +351,10 @@ export class PdfWorkbenchController {
     // Controles do Modal de Compactação, Progresso e Download (PR 9.2)
     this.el.btnExportCloseConfirm?.addEventListener('click', () => this._closeExportModal());
     this.el.btnExportCancelConfirm?.addEventListener('click', () => this._closeExportModal());
-    this.el.btnExportProceed?.addEventListener('click', () => this._startCompressionExecution());
+    this.el.btnExportProceed?.addEventListener('click', () => {
+      soundFx.playScan();
+      this._startCompressionExecution();
+    });
     this.el.btnExportCancelWork?.addEventListener('click', () => this.cancelActiveOperation());
     this.el.btnExportCloseSuccess?.addEventListener('click', () => this._closeExportModal());
     this.el.btnExportFinish?.addEventListener('click', () => this._closeExportModal());
@@ -327,6 +365,7 @@ export class PdfWorkbenchController {
     });
     this.el.btnExportDownloadFile?.addEventListener('click', () => {
       if (this.lastExportResult) {
+        soundFx.playSuccess();
         triggerFileDownload(
           this.lastExportResult.bytes,
           this.lastExportResult.filename,

@@ -29,6 +29,7 @@ import {
   copyToClipboard
 } from '../../../utils/file-handlers.js';
 import { formatBytes } from '../../../utils/formatters.js';
+import { soundFx } from '../../../utils/sound-fx.js';
 
 const VIDEO_EXTS = ['mp4', 'webm', 'mov', 'avi', 'mkv', 'm4v', 'ogv'];
 const AUDIO_EXTS = ['ogg', 'opus', 'm4a', 'aac', 'mp3', 'wav'];
@@ -114,6 +115,7 @@ export class ConverterController {
     // Clique e acessibilidade nos 4 Cartões do Hub
     this.el.quickCards?.forEach((card) => {
       const handleQuickAction = () => {
+        soundFx.playClick();
         const type = card.getAttribute('data-conv-quick');
         if (type === 'video') openFileInput('video/*,.mp4,.webm,.mov,.avi,.mkv');
         else if (type === 'audio') openFileInput('audio/*,.ogg,.opus,.m4a,.aac,.mp3,.wav');
@@ -132,11 +134,15 @@ export class ConverterController {
 
     // Dropzone Central
     if (this.el.dropzone) {
-      this.el.dropzone.addEventListener('click', () => openFileInput());
+      this.el.dropzone.addEventListener('click', () => {
+        soundFx.playClick();
+        openFileInput();
+      });
 
       this.el.dropzone.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
+          soundFx.playClick();
           openFileInput();
         }
       });
@@ -166,9 +172,18 @@ export class ConverterController {
       }
     });
 
-    this.el.btnClearAll?.addEventListener('click', () => this.clearFiles());
-    this.el.btnExecute?.addEventListener('click', () => this.executeConversion());
-    this.el.btnCopyExcel?.addEventListener('click', () => this._copyDataToClipboard());
+    this.el.btnClearAll?.addEventListener('click', () => {
+      soundFx.playTrash();
+      this.clearFiles();
+    });
+    this.el.btnExecute?.addEventListener('click', () => {
+      soundFx.playScan();
+      this.executeConversion();
+    });
+    this.el.btnCopyExcel?.addEventListener('click', () => {
+      soundFx.playSuccess();
+      this._copyDataToClipboard();
+    });
     this.el.btnResultDismiss?.addEventListener('click', () => this._hideResultCard());
 
     // Sincroniza seletor nativo de formato
@@ -419,6 +434,7 @@ export class ConverterController {
    * @param {string} formatId
    */
   setTargetFormat(formatId) {
+    soundFx.playToggle();
     this.selectedTargetFormat = formatId;
     if (this.el.targetFormatSelect) this.el.targetFormatSelect.value = formatId;
 
@@ -610,11 +626,13 @@ export class ConverterController {
         btnSnapCurrent.innerHTML = '📸 Capturar Quadro Pausado';
         btnSnapCurrent.title = 'Salva a foto do exato segundo onde o vídeo está pausado';
         btnSnapCurrent.addEventListener('click', async () => {
+          soundFx.playSnapshot();
           try {
             const time = videoEl.currentTime || 0;
             const snap = await captureVideoFrame(file, time, 'png');
             const snapName = `${file.name.replace(/\.[^.]+$/, '')}_frame_${Math.round(time)}s.png`;
             triggerFileDownload(snap.blob, snapName, 'image/png');
+            soundFx.playSuccess();
             this.showToast(`📸 Foto do quadro salva: ${snapName}`);
           } catch (err) {
             this.showToast(`Erro na captura: ${err.message}`);
