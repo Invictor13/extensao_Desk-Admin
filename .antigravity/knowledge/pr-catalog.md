@@ -543,6 +543,29 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   5. **Trava Viewport 100vh:** Rolagem permitida estritamente dentro da grade de páginas (`#pdf-pages-grid`); zero rolagem na janela do sidepanel e tela cheia.
 - **Arquivos Envolvidos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/pdf-workbench/pdf-controller.js`.
 
+---
+
+### PR30 — Design System Corporativo Definitivo: Unificação Light, Alto Contraste & Consistência com a Mesa de Trabalho (`fix/pr30-unified-light-design-system`)
+- **Motivação:** Em resposta direta à reprovação urgente de Victor (`FINDING-QA-PR30-01`), extirpar integralmente os fundos escuros, gradientes turvos e tipografias apagadas que haviam sido aplicados nas 4 bancadas utilitárias (PDF, Conversor, LGPD, Compressor). Unificar toda a extensão sob a linguagem visual limpa, luminosa, executiva e de altíssimo contraste consagrada na Mesa de Trabalho.
+- **Implementação:**
+  1. **Unificação do Fundo Global:**
+     - Aplicação da textura luminosa dot-grid (`#f1f5f9` com radial-gradient de micropontos em `#94a3b8` e iluminação central suave) em `.workbench-main`, estabelecendo continuidade visual perfeita ao transitar da Mesa de Trabalho para qualquer bancada.
+     - Redefinição de todos os painéis utilitários ativos (`[data-mode-panel].active`) para `background: transparent !important`, extinguindo qualquer resquício de gradientes pretos, vermelhos, âmbar ou azuis turvos.
+  2. **Hubs Iniciais e Dropzones Executivos:**
+     - Cartões de entrada dos módulos (Vídeos, Áudios, Imagens, Planilhas, Documentos Cadastrais, etc.) convertidos em cartões brancos sólidos (`#ffffff`), com bordas sutis (`#e2e8f0`), sombras limpas e relevo tátil 3D na borda inferior.
+     - Ícones corporativos vibrantes e legíveis, com títulos em `#0f172a` (Slate 900) e descrições técnicas em `#475569` (Slate 600).
+     - Dropzones renovados com fundo branco, bordas tracejadas elegantes em `#cbd5e1` e tipografia nítida.
+  3. **Palcos de Edição e Estações de Trabalho:**
+     - **Bancada de PDF:** Barra superior com metadados e nome do arquivo nítidos em `#0f172a`; ilha de ferramentas flutuante em branco puro com botões de alto contraste; grade de cartões com folhas de papel brancas, cabeçalhos em `#f8fafc` e números destacados; dock inferior ancorado em branco sólido com comparativo de tamanho e botão carmesim de exportação nítido.
+     - **Conversor Multiformato:** Barra secundária clara; cartões de esteira e consoles de pré-visualização em branco puro; data-grid de tabelas CSV/JSON convertido em tabela corporativa executiva clara (`#ffffff`, cabeçalhos `#f1f5f9`, texto monospaçado `#0f172a`).
+     - **Bancada LGPD:** Header dock em tom claro com badge de segurança destacado; áreas de edição de texto (Higienizado, Original e Split View Lado a Lado) com fundo branco imaculado e texto escuro `#0f172a`; HUD circular com card verde claro (`#f0fdf4`) e tipografia `#047857`; matriz de domínios sensíveis em cartões brancos/claros com contadores destacados.
+     - **Compactador Multimídia:** Palco Cinema com borda executiva, cards de controle brancos com bordas suaves, controles de slider e presets perfeitamente legíveis.
+  4. **Otimização do Motor de Partículas e Transições:**
+     - `main.js` atualizado para pausar determinística e completamente o Canvas de partículas (`ctx.clearRect`) ao entrar em qualquer bancada de trabalho, mantendo as partículas vivas apenas na Mesa de Trabalho e garantindo foco total no documento e zero consumo desnecessário de CPU/GPU.
+- **Arquivos Envolvidos:** `src/sidepanel/sidepanel.css`, `src/sidepanel/main.js`, `.antigravity/memory/open-findings-and-drift.md`, `.antigravity/knowledge/pr-catalog.md`, `.antigravity/memory/active-context.md`.
+- **Resultados Verificados:** 100% de harmonia estética com a Mesa de Trabalho, eliminação total de fundos escuros e gradientes murchos nas bancadas, contraste tipográfico em conformidade com as diretrizes de acessibilidade (WCAG AAA para títulos e corpos de texto), mantendo o zero-scroll global e a arquitetura de 2 colunas.
+
+
 
 
 

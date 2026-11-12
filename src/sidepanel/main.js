@@ -130,6 +130,9 @@ class DeskParticleEngine {
       cancelAnimationFrame(this.animId);
       this.animId = null;
     }
+    if (this.ctx && this.width && this.height) {
+      this.ctx.clearRect(0, 0, this.width, this.height);
+    }
   }
 
   loop() {
@@ -488,16 +491,16 @@ class DeskAdminOrchestrator {
       panel.classList.toggle('active', isMatch);
     });
 
-    // Motor de partículas vivo em todos os modos com a paleta temática de cada bancada
+    // Motor de partículas: ativo na Mesa de Trabalho, pausado nas bancadas para máxima legibilidade
     if (this.particleEngine) {
-      this.particleEngine.resume();
       if (mode === 'desk') {
+        this.particleEngine.resume();
         this.particleEngine.resetTargetColor();
-      } else if (CARD_COLORS[mode]) {
-        const c = CARD_COLORS[mode];
-        const focalX = this.particleEngine.width ? this.particleEngine.width / 2 : 200;
-        const focalY = this.particleEngine.height ? this.particleEngine.height / 3 : 150;
-        this.particleEngine.setTargetColor(c.r, c.g, c.b, focalX, focalY);
+      } else {
+        // Nas bancadas utilitárias, o foco é 100% no documento e na clareza visual:
+        // Pausa as partículas e limpa a tela para manter o canvas nítido e 0% CPU
+        this.particleEngine.resetTargetColor();
+        this.particleEngine.pause();
       }
     }
   }
