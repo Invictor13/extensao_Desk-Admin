@@ -65,7 +65,19 @@ body {
   border: 0;
 }
 
-[hidden] {
+[hidden],
+[hidden="true"],
+.mode-panel[hidden],
+[data-mode-panel][hidden],
+.state-container[hidden],
+.pdf-workbench-ready[hidden],
+.conv-active-state[hidden],
+.lgpd-workbench-container[hidden],
+.comp-workbench-container[hidden],
+#lgpd-empty-state[hidden],
+#comp-empty-state[hidden],
+#pdf-empty-state[hidden],
+#conv-empty-state[hidden] {
   display: none !important;
 }
 
@@ -893,18 +905,31 @@ body.is-tab-mode .desk-container,
 }
 
 .mode-panel {
+  display: none !important;
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.mode-panel[hidden] {
+  display: none !important;
+}
+
+.mode-panel.active:not([hidden]) {
+  display: flex !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
   height: 100% !important;
   max-height: 100% !important;
-  display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
   position: relative !important;
   z-index: 1 !important;
-}
-
-.mode-panel.active {
   animation: panelFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -2908,7 +2933,19 @@ body.is-tab-mode .desk-container,
   padding: 12px;
 }
 
-.pdf-preview-modal[hidden] {
+.pdf-preview-modal[hidden],
+[hidden="true"],
+.mode-panel[hidden],
+[data-mode-panel][hidden],
+.state-container[hidden],
+.pdf-workbench-ready[hidden],
+.conv-active-state[hidden],
+.lgpd-workbench-container[hidden],
+.comp-workbench-container[hidden],
+#lgpd-empty-state[hidden],
+#comp-empty-state[hidden],
+#pdf-empty-state[hidden],
+#conv-empty-state[hidden] {
   display: none !important;
 }
 
@@ -3107,7 +3144,19 @@ body.is-tab-mode .desk-container,
   padding: 16px;
 }
 
-.pdf-modal-container[hidden] {
+.pdf-modal-container[hidden],
+[hidden="true"],
+.mode-panel[hidden],
+[data-mode-panel][hidden],
+.state-container[hidden],
+.pdf-workbench-ready[hidden],
+.conv-active-state[hidden],
+.lgpd-workbench-container[hidden],
+.comp-workbench-container[hidden],
+#lgpd-empty-state[hidden],
+#comp-empty-state[hidden],
+#pdf-empty-state[hidden],
+#conv-empty-state[hidden] {
   display: none !important;
 }
 
@@ -3129,7 +3178,19 @@ body.is-tab-mode .desk-container,
   width: 100%;
 }
 
-.export-phase[hidden] {
+.export-phase[hidden],
+[hidden="true"],
+.mode-panel[hidden],
+[data-mode-panel][hidden],
+.state-container[hidden],
+.pdf-workbench-ready[hidden],
+.conv-active-state[hidden],
+.lgpd-workbench-container[hidden],
+.comp-workbench-container[hidden],
+#lgpd-empty-state[hidden],
+#comp-empty-state[hidden],
+#pdf-empty-state[hidden],
+#conv-empty-state[hidden] {
   display: none !important;
 }
 
@@ -4983,10 +5044,10 @@ body.is-tab-mode .desk-container,
 }
 
 /* Estados Vazios Centrados, Vivos e 100% Viewport-Locked (Zero Scroll Mandate) */
-#lgpd-empty-state,
-#comp-empty-state,
-#pdf-empty-state,
-#conv-empty-state {
+#lgpd-empty-state:not([hidden]),
+#comp-empty-state:not([hidden]),
+#pdf-empty-state:not([hidden]),
+#conv-empty-state:not([hidden]) {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -5000,6 +5061,13 @@ body.is-tab-mode .desk-container,
   box-sizing: border-box !important;
   overflow: hidden !important;
   animation: panelFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#lgpd-empty-state[hidden],
+#comp-empty-state[hidden],
+#pdf-empty-state[hidden],
+#conv-empty-state[hidden] {
+  display: none !important;
 }
 
 .conv-welcome-box,
@@ -5580,7 +5648,7 @@ body.is-tab-mode .desk-container,
 }
 
 /* Painel Geral do Modo Texto / LGPD com Trava de Viewport (Zero Scroll Global) */
-[data-mode-panel="text"] {
+[data-mode-panel="text"].active:not([hidden]) {
   height: 100% !important;
   max-height: 100% !important;
   overflow: hidden !important;
@@ -6084,7 +6152,7 @@ body.is-tab-mode .desk-container,
    ========================================================================== */
 
 /* Painel Geral do Compactador Multimídia (Zero Scroll Global) */
-[data-mode-panel="compressor"] {
+[data-mode-panel="compressor"].active:not([hidden]) {
   height: 100% !important;
   max-height: 100% !important;
   overflow: hidden !important;
@@ -6545,7 +6613,7 @@ body.is-tab-mode .desk-container,
    ========================================================================== */
 
 /* Painel Geral do Conversor Multiformato com Trava de Viewport */
-[data-mode-panel="converter"] {
+[data-mode-panel="converter"].active:not([hidden]) {
   height: 100% !important;
   max-height: 100% !important;
   overflow: hidden !important;
@@ -6944,7 +7012,7 @@ body.is-tab-mode .desk-container,
    ========================================================================== */
 
 /* Painel Geral de PDF com Trava de Viewport */
-[data-mode-panel="pdf"] {
+[data-mode-panel="pdf"].active:not([hidden]) {
   height: 100% !important;
   max-height: 100% !important;
   overflow: hidden !important;
@@ -6953,7 +7021,7 @@ body.is-tab-mode .desk-container,
   background: radial-gradient(ellipse at 50% 15%, rgba(42, 8, 8, 0.78) 0%, rgba(9, 13, 22, 0.88) 65%, rgba(3, 4, 8, 0.95) 100%) !important;
 }
 
-.pdf-workbench-ready {
+.pdf-workbench-ready:not([hidden]) {
   flex: 1 !important;
   min-height: 0 !important;
   height: 100% !important;
