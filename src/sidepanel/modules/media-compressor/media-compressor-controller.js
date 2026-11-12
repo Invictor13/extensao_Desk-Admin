@@ -1,12 +1,14 @@
 /**
- * Desk-Admin - Media Compressor Controller (PR12 — CODIUM & VISIO)
- * Gerencia a Bancada do Compactador Multimídia (Fotos, Vídeos, Imagens e Áudios)
+ * Desk-Admin - Media Compressor Controller (PR 22 — OS-02 Studio Master & Media Lab)
+ * Gerencia a Bancada Studio do Compactador Multimídia (Fotos, Vídeos e Áudios)
  * no Chrome Side Panel e Tela Cheia.
  *
- * Princípios de UX (VISIO):
- *  - 4 Estados de tela (empty, loading/progress, success, error).
- *  - Layout de Alta Densidade em 2 Colunas (Palco ao Vivo + Estação de Controle).
- *  - Zero clichês de IA, cartões táteis proeminentes e estimativa dinâmica em tempo real.
+ * Princípios de UX (VISIO, CODIUM & LEX):
+ *  - Palco Cinema 16:9 contido (360px máx) com moldura escura, sombras e tags HD/resolução.
+ *  - Ferramentas Rápidas de Palco (Snapshot HD em PNG e Extração Direta de Áudio WAV).
+ *  - Medidor Gráfico Comparativo de Peso (Weight Loss Bar: Original ➔ Novo -XX%).
+ *  - Presets corporativos táteis em 2 colunas com No-Bloat Guarantee.
+ *  - Zero clichês de IA, 100% offline via Chromium Nativo (Canvas/MediaRecorder/WebAudio).
  */
 
 import {
@@ -44,7 +46,7 @@ export class MediaCompressorController {
       catVideos: document.getElementById('comp-cat-videos'),
       catAudios: document.getElementById('comp-cat-audios'),
 
-      // Palco (Coluna 1)
+      // Palco Cinema (Coluna 1)
       stageImageWrap: document.getElementById('comp-stage-image-wrap'),
       imagePreview: document.getElementById('comp-image-preview'),
       stageVideoWrap: document.getElementById('comp-stage-video-wrap'),
@@ -56,7 +58,18 @@ export class MediaCompressorController {
       stageFileStats: document.getElementById('comp-file-stats'),
       btnCloseFile: document.getElementById('btn-comp-close-file'),
 
-      // Estação de Controle (Coluna 2)
+      tagRes: document.getElementById('comp-media-tag-res'),
+      tagFmt: document.getElementById('comp-media-tag-fmt'),
+      quickTools: document.getElementById('comp-stage-quick-tools'),
+      btnSnapshot: document.getElementById('btn-comp-snapshot'),
+      btnExtractAudio: document.getElementById('btn-comp-extract-audio'),
+
+      // Estação de Controle & Medidor Gráfico (Coluna 2)
+      weightOrig: document.getElementById('comp-weight-orig'),
+      weightEst: document.getElementById('comp-weight-est'),
+      weightFill: document.getElementById('comp-weight-fill'),
+      weightSavings: document.getElementById('comp-weight-savings-badge'),
+
       presetBtns: document.querySelectorAll('[data-comp-preset]'),
       diagOriginalSize: document.getElementById('comp-diag-orig-size'),
       diagTargetEstimate: document.getElementById('comp-diag-target-est'),
@@ -127,6 +140,30 @@ export class MediaCompressorController {
       this.closeFile();
     });
 
+    // Ferramentas Rápidas de Palco (Snapshot e Extração de Áudio)
+    this.el.btnSnapshot?.addEventListener('click', () => {
+      this._takeSnapshot();
+    });
+
+    this.el.btnExtractAudio?.addEventListener('click', () => {
+      this._extractAudio();
+    });
+
+    // Detecta resolução real de vídeo assim que carregar metadados
+    this.el.videoPreview?.addEventListener('loadedmetadata', () => {
+      if (this.el.videoPreview && this.el.tagRes) {
+        const w = this.el.videoPreview.videoWidth;
+        const h = this.el.videoPreview.videoHeight;
+        if (w >= 1920 || h >= 1080) {
+          this.el.tagRes.textContent = `${w}x${h} (1080p FHD)`;
+        } else if (w >= 1280 || h >= 720) {
+          this.el.tagRes.textContent = `${w}x${h} (720p HD)`;
+        } else {
+          this.el.tagRes.textContent = `${w}x${h}`;
+        }
+      }
+    });
+
     // Seleção de Presets Táteis
     this.el.presetBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -154,10 +191,6 @@ export class MediaCompressorController {
     }
   }
 
-  /**
-   * Identifica o tipo de mídia e carrega o arquivo na bancada
-   * @param {File} file
-   */
   async loadFile(file) {
     if (!file) return;
 
@@ -202,6 +235,13 @@ export class MediaCompressorController {
     this._cleanupMediaUrls();
     this.activeBlobUrl = URL.createObjectURL(file);
 
+    // Atualiza tags de cabeçalho do palco
+    const ext = file.name.split('.').pop().toUpperCase();
+    if (this.el.tagFmt) this.el.tagFmt.textContent = ext;
+    if (this.el.tagRes) {
+      this.el.tagRes.textContent = this.mediaType === 'image' ? 'Imagem HD' : this.mediaType === 'audio' ? 'Áudio' : 'Carregando...';
+    }
+
     // Oculta palcos anteriores
     if (this.el.stageImageWrap) this.el.stageImageWrap.hidden = true;
     if (this.el.stageVideoWrap) this.el.stageVideoWrap.hidden = true;
@@ -210,12 +250,56 @@ export class MediaCompressorController {
     if (this.mediaType === 'image' && this.el.stageImageWrap && this.el.imagePreview) {
       this.el.imagePreview.src = this.activeBlobUrl;
       this.el.stageImageWrap.hidden = false;
+      if (this.el.quickTools) this.el.quickTools.hidden = true;
     } else if (this.mediaType === 'video' && this.el.stageVideoWrap && this.el.videoPreview) {
       this.el.videoPreview.src = this.activeBlobUrl;
       this.el.stageVideoWrap.hidden = false;
+      if (this.el.quickTools) this.el.quickTools.hidden = false;
     } else if (this.mediaType === 'audio' && this.el.stageAudioWrap && this.el.audioPreview) {
       this.el.audioPreview.src = this.activeBlobUrl;
       this.el.stageAudioWrap.hidden = false;
+      if (this.el.quickTools) this.el.quickTools.hidden = true;
+    }
+  }
+
+  _takeSnapshot() {
+    if (!this.el.videoPreview || this.mediaType !== 'video') return;
+    const v = this.el.videoPreview;
+    if (!v.videoWidth || !v.videoHeight) {
+      this.showToast('Aguarde o vídeo carregar para capturar o quadro.');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = v.videoWidth;
+    canvas.height = v.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob((blob) => {
+      if (blob) {
+        const dotIdx = this.currentFile.name.lastIndexOf('.');
+        const baseName = dotIdx > 0 ? this.currentFile.name.slice(0, dotIdx) : this.currentFile.name;
+        const timeSec = Math.floor(v.currentTime || 0);
+        const downloadName = `${baseName}_quadro_${timeSec}s.png`;
+        triggerFileDownload(blob, downloadName);
+        this.showToast(`Snapshot HD capturado e baixado: ${downloadName}`);
+      }
+    }, 'image/png');
+  }
+
+  async _extractAudio() {
+    if (!this.currentFile) return;
+    try {
+      this.showToast('Extraindo trilha de áudio em WAV...');
+      const result = await compressAudioFile(this.currentFile, { sampleRate: 44100, channels: 2 });
+      const dotIdx = this.currentFile.name.lastIndexOf('.');
+      const baseName = dotIdx > 0 ? this.currentFile.name.slice(0, dotIdx) : this.currentFile.name;
+      const downloadName = `${baseName}_audio_extraido.wav`;
+      triggerFileDownload(result.blob, downloadName);
+      this.showToast(`Áudio extraído com sucesso: ${downloadName}`);
+    } catch (err) {
+      this.showToast(`Erro ao extrair áudio: ${err.message}`);
     }
   }
 
@@ -260,6 +344,14 @@ export class MediaCompressorController {
 
     if (this.el.diagSavingsBadge) {
       this.el.diagSavingsBadge.textContent = `-${savingsPercent}% est.`;
+    }
+
+    // Atualiza o Medidor Gráfico Comparativo de Peso
+    if (this.el.weightOrig) this.el.weightOrig.textContent = `Original: ${formatBytes(originalSize)}`;
+    if (this.el.weightEst) this.el.weightEst.textContent = `Novo: ~${formatBytes(estimatedBytes)}`;
+    if (this.el.weightSavings) this.el.weightSavings.textContent = `-${savingsPercent}%`;
+    if (this.el.weightFill) {
+      this.el.weightFill.style.width = `${Math.min(100, Math.max(10, savingsPercent))}%`;
     }
 
     // Descrição textual do preset ativo
@@ -378,6 +470,7 @@ export class MediaCompressorController {
       this.el.audioPreview.load();
     }
 
+    if (this.el.quickTools) this.el.quickTools.hidden = true;
     if (this.el.activeContainer) this.el.activeContainer.hidden = true;
     if (this.el.emptyState) this.el.emptyState.hidden = false;
     if (this.el.resultCard) this.el.resultCard.hidden = true;
@@ -391,4 +484,3 @@ export class MediaCompressorController {
     }
   }
 }
-

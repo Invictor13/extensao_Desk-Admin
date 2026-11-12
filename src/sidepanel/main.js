@@ -446,6 +446,7 @@ class DeskAdminOrchestrator {
   switchMode(mode) {
     if (!MODES.includes(mode)) return;
     this.activeMode = mode;
+    document.body.setAttribute('data-active-mode', mode);
 
     this.el.modePanels.forEach((panel) => {
       const isMatch = panel.getAttribute('data-mode-panel') === mode;

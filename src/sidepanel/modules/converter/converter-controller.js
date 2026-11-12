@@ -588,6 +588,22 @@ export class ConverterController {
           videoMetaBadge.textContent = `${dur} • ${res}`;
         };
 
+        const speedGroup = document.createElement('div');
+        speedGroup.className = 'conv-speed-group';
+        [1, 1.25, 1.5, 2].forEach((spd) => {
+          const spdBtn = document.createElement('button');
+          spdBtn.type = 'button';
+          spdBtn.className = `btn-speed-pill ${spd === 1 ? 'active' : ''}`;
+          spdBtn.textContent = `${spd}x`;
+          spdBtn.title = `Velocidade ${spd}x`;
+          spdBtn.addEventListener('click', () => {
+            videoEl.playbackRate = spd;
+            speedGroup.querySelectorAll('.btn-speed-pill').forEach((b) => b.classList.remove('active'));
+            spdBtn.classList.add('active');
+          });
+          speedGroup.appendChild(spdBtn);
+        });
+
         const btnSnapCurrent = document.createElement('button');
         btnSnapCurrent.type = 'button';
         btnSnapCurrent.className = 'btn-secondary btn-xs';
@@ -606,6 +622,7 @@ export class ConverterController {
         });
 
         videoToolbar.appendChild(videoMetaBadge);
+        videoToolbar.appendChild(speedGroup);
         videoToolbar.appendChild(btnSnapCurrent);
 
         videoWrapper.appendChild(videoEl);
@@ -621,6 +638,9 @@ export class ConverterController {
         audioEl.preload = 'metadata';
         audioEl.className = 'conv-audio-player';
 
+        const audioHeader = document.createElement('div');
+        audioHeader.className = 'conv-audio-header';
+
         const audioBadge = document.createElement('span');
         audioBadge.className = 'conv-audio-meta-badge';
         audioBadge.textContent = 'Áudio WhatsApp • Pronto para reprodução';
@@ -629,7 +649,26 @@ export class ConverterController {
           audioBadge.textContent = `Duração: ${formatAudioDuration(audioEl.duration)} • Áudio Original`;
         };
 
-        audioWrapper.appendChild(audioBadge);
+        const audioSpeedGroup = document.createElement('div');
+        audioSpeedGroup.className = 'conv-speed-group';
+        [1, 1.25, 1.5, 2].forEach((spd) => {
+          const spdBtn = document.createElement('button');
+          spdBtn.type = 'button';
+          spdBtn.className = `btn-speed-pill ${spd === 1 ? 'active' : ''}`;
+          spdBtn.textContent = `${spd}x`;
+          spdBtn.title = `Velocidade ${spd}x`;
+          spdBtn.addEventListener('click', () => {
+            audioEl.playbackRate = spd;
+            audioSpeedGroup.querySelectorAll('.btn-speed-pill').forEach((b) => b.classList.remove('active'));
+            spdBtn.classList.add('active');
+          });
+          audioSpeedGroup.appendChild(spdBtn);
+        });
+
+        audioHeader.appendChild(audioBadge);
+        audioHeader.appendChild(audioSpeedGroup);
+
+        audioWrapper.appendChild(audioHeader);
         audioWrapper.appendChild(audioEl);
         li.appendChild(audioWrapper);
       } else if (isImage) {

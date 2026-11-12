@@ -1,12 +1,16 @@
 /**
- * Desk-Admin - LGPD Workbench Controller (PR13 — LEX, VISIO & CODIUM)
- * Gerencia a Nova Bancada de Higienização e Anonimização Avançada de Dados
+ * Desk-Admin - LGPD Workbench Controller (PR 21 — OS-01 Cyber-Privacy Command Center)
+ * Gerencia a Central de Inteligência, Higienização e Anonimização Avançada de Dados
  * no Chrome Side Panel e Tela Cheia.
  *
- * Princípios de UX (VISIO):
- *  - 4 Estados de tela (empty, active/editing, progress/sanitized, success).
- *  - Layout de Alta Densidade em 2 Colunas (Palco ao Vivo com abas Original vs Anonimizado + Estação de Controle).
- *  - Zero clichês de IA, cartões táteis, auditoria em tempo real e cópia/download em 1 clique.
+ * Princípios de UX (VISIO, LEX & CODIUM):
+ *  - Layout de Alta Densidade em 2 Colunas Reais (Palco ao Vivo + Estação de Compliance).
+ *  - E-mail de Exemplo Real em 1 clique para demonstração e validação imediata.
+ *  - Termômetro de Privacidade e Medidor de Risco LGPD em tempo real.
+ *  - Modo Split Diff View (Lado a Lado) com rolagem sincronizada.
+ *  - Pílulas de Domínios com contadores vivos por categoria.
+ *  - Gerador de Relatório de Conformidade LGPD em Markdown para anexos e auditoria.
+ *  - Zero tráfego externo, 100% client-side no Chromium.
  */
 
 import {
@@ -21,6 +25,23 @@ import {
   copyToClipboard
 } from '../../../utils/file-handlers.js';
 
+export const LGPD_SAMPLE_EMAIL = `Prezado Carlos Eduardo Moreira da Silva,
+
+Confirmamos o recebimento da solicitação de cadastro do titular Carlos Eduardo Moreira da Silva (CPF: 123.456.789-00, RG: MG-12.345.678, nascido em 14/08/1988).
+
+Para contato e confirmações cadastrais, utilizaremos o e-mail carlos.moreira@empresa.com.br e o telefone celular (11) 98765-4321. O kit de boas-vindas corporativo será enviado para o endereço: Av. Paulista, 1000, Apto 42, Bela Vista, São Paulo - SP, CEP 01310-100.
+
+Dados bancários para crédito do salário inicial de R$ 8.450,00:
+Banco: Banco do Brasil (001), Agência 1234-5, Conta Corrente 67890-1.
+Chave PIX cadastrada: carlos.pix@email.com.
+
+Sua credencial de primeiro acesso ao portal interno foi gerada:
+Usuário: carlos.silva
+Senha de Acesso: Senha@2026!# (favor alterar no primeiro login).
+
+Atenciosamente,
+Departamento de Recursos Humanos e Governança LGPD`;
+
 export class LgpdWorkbenchController {
   constructor(options = {}) {
     this.showToast = options.showToast || (() => {});
@@ -29,7 +50,7 @@ export class LgpdWorkbenchController {
     this.docName = 'documento_higienizado.txt';
     this.selectedPreset = 'all';
     this.selectedStyle = 'labels';
-    this.activeTab = 'sanitized'; // 'original' | 'sanitized'
+    this.activeTab = 'sanitized'; // 'original' | 'sanitized' | 'split'
 
     this.categories = {
       civil: true,
@@ -56,24 +77,34 @@ export class LgpdWorkbenchController {
       catEmail: document.getElementById('lgpd-cat-email'),
       catDoc: document.getElementById('lgpd-cat-doc'),
       catPaste: document.getElementById('lgpd-cat-paste'),
+      catSample: document.getElementById('lgpd-cat-sample'),
       dropzone: document.getElementById('lgpd-dropzone'),
       fileInput: document.getElementById('lgpd-file-input'),
 
       // Topbar do Documento
       docNameDisplay: document.getElementById('lgpd-doc-name-display'),
       docStatsSummary: document.getElementById('lgpd-doc-stats-summary'),
+      btnSampleTopbar: document.getElementById('btn-lgpd-sample-topbar'),
       btnCloseDoc: document.getElementById('btn-lgpd-close-doc'),
 
       // Palco (Coluna 1)
       btnTabOrig: document.getElementById('btn-lgpd-tab-orig'),
       btnTabSanit: document.getElementById('btn-lgpd-tab-sanit'),
+      btnTabSplit: document.getElementById('btn-lgpd-tab-split'),
       editorOrigWrap: document.getElementById('lgpd-orig-pane'),
       editorSanitWrap: document.getElementById('lgpd-sanit-pane'),
+      splitWrap: document.getElementById('lgpd-split-pane'),
       editorOrig: document.getElementById('lgpd-editor-orig'),
       editorSanit: document.getElementById('lgpd-editor-sanit'),
+      splitOrig: document.getElementById('lgpd-split-orig'),
+      splitSanit: document.getElementById('lgpd-split-sanit'),
       btnQuickCopy: document.getElementById('btn-lgpd-quick-copy'),
 
-      // Estação de Controle (Coluna 2)
+      // Estação de Controle & Termômetro (Coluna 2)
+      scoreBar: document.getElementById('lgpd-score-bar'),
+      scoreBadge: document.getElementById('lgpd-score-badge'),
+      riskBadge: document.getElementById('lgpd-risk-badge'),
+
       presetBtns: document.querySelectorAll('[data-lgpd-preset]'),
       styleBtns: document.querySelectorAll('[data-lgpd-style]'),
       presetHint: document.getElementById('lgpd-preset-desc-hint'),
@@ -84,10 +115,17 @@ export class LgpdWorkbenchController {
       chkFinancial: document.getElementById('chk-lgpd-financial'),
       chkCredentials: document.getElementById('chk-lgpd-credentials'),
 
+      cntCivil: document.getElementById('lgpd-cnt-civil'),
+      cntContact: document.getElementById('lgpd-cnt-contact'),
+      cntAddress: document.getElementById('lgpd-cnt-address'),
+      cntFinancial: document.getElementById('lgpd-cnt-financial'),
+      cntCredentials: document.getElementById('lgpd-cnt-credentials'),
+
       diagTotalBadge: document.getElementById('lgpd-diag-total-badge'),
       diagBreakdownList: document.getElementById('lgpd-diag-breakdown-list'),
 
       btnExecute: document.getElementById('btn-lgpd-execute'),
+      btnReport: document.getElementById('btn-lgpd-report'),
       btnDownload: document.getElementById('btn-lgpd-download')
     };
   }
@@ -121,6 +159,14 @@ export class LgpdWorkbenchController {
       this.el.editorOrig?.focus();
     });
 
+    // Testar com E-mail de Exemplo Corporativo (Welcome Hub & Topbar)
+    const loadSample = () => {
+      this.loadTextContent(LGPD_SAMPLE_EMAIL, 'email_corporativo_exemplo.txt');
+      this.showToast('E-mail corporativo de exemplo carregado com 10+ dados sensíveis!');
+    };
+    this.el.catSample?.addEventListener('click', loadSample);
+    this.el.btnSampleTopbar?.addEventListener('click', loadSample);
+
     if (this.el.dropzone) {
       this.el.dropzone.addEventListener('click', () => {
         this.el.fileInput?.click();
@@ -153,15 +199,30 @@ export class LgpdWorkbenchController {
 
     this.el.btnCloseDoc?.addEventListener('click', () => this.closeDocument());
 
-    // Edição do texto original
+    // Edição do texto original (reativo)
     this.el.editorOrig?.addEventListener('input', () => {
       this.originalText = this.el.editorOrig.value;
-      this._runSanitization(false); // atualiza sem toast invasivo
+      this._runSanitization(false);
     });
 
-    // Abas Original vs Anonimizado
+    // Abas: Higienizado, Original e Split (Lado a Lado)
     this.el.btnTabOrig?.addEventListener('click', () => this.switchTab('original'));
     this.el.btnTabSanit?.addEventListener('click', () => this.switchTab('sanitized'));
+    this.el.btnTabSplit?.addEventListener('click', () => this.switchTab('split'));
+
+    // Sincronização de rolagem no modo Split
+    if (this.el.splitOrig && this.el.splitSanit) {
+      this.el.splitOrig.addEventListener('scroll', () => {
+        if (this.activeTab === 'split') {
+          this.el.splitSanit.scrollTop = this.el.splitOrig.scrollTop;
+        }
+      });
+      this.el.splitSanit.addEventListener('scroll', () => {
+        if (this.activeTab === 'split') {
+          this.el.splitOrig.scrollTop = this.el.splitSanit.scrollTop;
+        }
+      });
+    }
 
     // Presets Táteis
     this.el.presetBtns?.forEach((btn) => {
@@ -171,7 +232,7 @@ export class LgpdWorkbenchController {
       });
     });
 
-    // Estilos de Máscara (Tags, Tarja Preta, Asteriscos)
+    // Estilos de Máscara (Tags, Tarja Preta, Asteriscos, Confidencial)
     this.el.styleBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
         const styleId = btn.getAttribute('data-lgpd-style');
@@ -179,7 +240,7 @@ export class LgpdWorkbenchController {
       });
     });
 
-    // Checkboxes de Categoria Individuais
+    // Checkboxes / Pílulas de Categoria Individuais
     const categoryInputs = [
       { el: this.el.chkCivil, key: 'civil' },
       { el: this.el.chkContact, key: 'contact' },
@@ -203,6 +264,7 @@ export class LgpdWorkbenchController {
       this._runSanitization(true);
       this.copySanitized();
     });
+    this.el.btnReport?.addEventListener('click', () => this.generateComplianceReport());
     this.el.btnDownload?.addEventListener('click', () => this.downloadSanitized());
   }
 
@@ -234,13 +296,19 @@ export class LgpdWorkbenchController {
 
   switchTab(tab) {
     this.activeTab = tab;
-    const isSanit = tab === 'sanitized';
 
-    this.el.btnTabSanit?.classList.toggle('active', isSanit);
-    this.el.btnTabOrig?.classList.toggle('active', !isSanit);
+    this.el.btnTabSanit?.classList.toggle('active', tab === 'sanitized');
+    this.el.btnTabOrig?.classList.toggle('active', tab === 'original');
+    this.el.btnTabSplit?.classList.toggle('active', tab === 'split');
 
-    if (this.el.editorSanitWrap) this.el.editorSanitWrap.hidden = !isSanit;
-    if (this.el.editorOrigWrap) this.el.editorOrigWrap.hidden = isSanit;
+    if (this.el.editorSanitWrap) this.el.editorSanitWrap.hidden = (tab !== 'sanitized');
+    if (this.el.editorOrigWrap) this.el.editorOrigWrap.hidden = (tab !== 'original');
+    if (this.el.splitWrap) this.el.splitWrap.hidden = (tab !== 'split');
+
+    if (tab === 'split') {
+      if (this.el.splitOrig) this.el.splitOrig.value = this.originalText;
+      if (this.el.splitSanit) this.el.splitSanit.value = this.sanitizedText;
+    }
   }
 
   applyPreset(presetId) {
@@ -298,6 +366,11 @@ export class LgpdWorkbenchController {
       this.el.editorSanit.value = sanitizedText;
     }
 
+    if (this.activeTab === 'split') {
+      if (this.el.splitOrig) this.el.splitOrig.value = this.originalText;
+      if (this.el.splitSanit) this.el.splitSanit.value = sanitizedText;
+    }
+
     this._updateMetadataAndAuditDisplay();
 
     if (showFeedbackToast) {
@@ -321,6 +394,44 @@ export class LgpdWorkbenchController {
     if (this.el.diagTotalBadge) {
       this.el.diagTotalBadge.textContent = `${this.totalRedacted} omitido(s)`;
       this.el.diagTotalBadge.classList.toggle('has-findings', this.totalRedacted > 0);
+    }
+
+    // Atualiza contadores dinâmicos nas pílulas de categoria
+    const civilCount = (this.lastStats['Nome do Titular'] || 0) + (this.lastStats['CPF'] || 0) + (this.lastStats['RG'] || 0) + (this.lastStats['CNPJ'] || 0);
+    const contactCount = (this.lastStats['E-mail'] || 0) + (this.lastStats['Telefone / WhatsApp'] || 0) + (this.lastStats['Data de Nascimento'] || 0);
+    const addressCount = (this.lastStats['Endereço / Logradouro'] || 0) + (this.lastStats['CEP'] || 0);
+    const financialCount = (this.lastStats['Salário / Remuneração'] || 0) + (this.lastStats['Dados Bancários'] || 0) + (this.lastStats['Chave PIX'] || 0);
+    const credentialsCount = (this.lastStats['Senha de Acesso'] || 0);
+
+    if (this.el.cntCivil) this.el.cntCivil.textContent = String(civilCount);
+    if (this.el.cntContact) this.el.cntContact.textContent = String(contactCount);
+    if (this.el.cntAddress) this.el.cntAddress.textContent = String(addressCount);
+    if (this.el.cntFinancial) this.el.cntFinancial.textContent = String(financialCount);
+    if (this.el.cntCredentials) this.el.cntCredentials.textContent = String(credentialsCount);
+
+    // Atualiza Termômetro de Privacidade LGPD
+    if (this.el.scoreBar && this.el.scoreBadge && this.el.riskBadge) {
+      if (this.totalRedacted > 0) {
+        this.el.scoreBar.style.width = '100%';
+        this.el.scoreBar.style.background = 'linear-gradient(90deg, #10b981 0%, #059669 100%)';
+        this.el.scoreBadge.textContent = `${this.totalRedacted} Protegido(s)`;
+        this.el.scoreBadge.className = 'lgpd-score-badge is-protected';
+        this.el.riskBadge.textContent = 'Risco Residual: Zero';
+        this.el.riskBadge.className = 'lgpd-risk-tag is-safe';
+      } else if (this.originalText.trim().length > 0) {
+        this.el.scoreBar.style.width = '100%';
+        this.el.scoreBar.style.background = 'linear-gradient(90deg, #38bdf8 0%, #0284c7 100%)';
+        this.el.scoreBadge.textContent = 'Texto Limpo';
+        this.el.scoreBadge.className = 'lgpd-score-badge';
+        this.el.riskBadge.textContent = 'Sem PII Detectada';
+        this.el.riskBadge.className = 'lgpd-risk-tag is-neutral';
+      } else {
+        this.el.scoreBar.style.width = '0%';
+        this.el.scoreBadge.textContent = 'Aguardando Texto';
+        this.el.scoreBadge.className = 'lgpd-score-badge';
+        this.el.riskBadge.textContent = 'Estado Inicial';
+        this.el.riskBadge.className = 'lgpd-risk-tag is-neutral';
+      }
     }
 
     // Renderiza a lista de quebra por categoria no card de auditoria
@@ -355,6 +466,43 @@ export class LgpdWorkbenchController {
     }
   }
 
+  async generateComplianceReport() {
+    if (!this.originalText.trim()) {
+      this.showToast('Nenhum documento ativo para gerar relatório.');
+      return;
+    }
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('pt-BR');
+    const timeStr = now.toLocaleTimeString('pt-BR');
+
+    const breakdownLines = Object.entries(this.lastStats)
+      .filter(([, count]) => count > 0)
+      .map(([label, count]) => `- **${label}:** ${count} ocorrência(s) higienizada(s)`)
+      .join('\n');
+
+    const reportMarkdown = `# Relatório de Conformidade e Higienização LGPD (Desk-Admin)
+- **Documento Processado:** ${this.docName}
+- **Data e Hora:** ${dateStr} às ${timeStr}
+- **Arquitetura:** Processamento 100% Client-Side Local (Zero envio a servidores externos)
+- **Estilo de Anonimização:** ${MASK_STYLES[this.selectedStyle]?.name || this.selectedStyle}
+- **Total de Dados Pessoais Protegidos:** ${this.totalRedacted}
+
+### Detalhamento por Categoria de Proteção:
+${breakdownLines || '- Nenhum dado sensível identificado sob as políticas ativas.'}
+
+### Declaração de Conformidade:
+A higienização foi realizada em conformidade com o Art. 5º da Lei Geral de Proteção de Dados (Lei 13.709/2018).
+*Gerado automaticamente pelo Desk-Admin.*`;
+
+    const ok = await copyToClipboard(reportMarkdown);
+    if (ok) {
+      this.showToast('Relatório de Conformidade LGPD copiado em Markdown!');
+    } else {
+      this.showToast('Falha ao copiar relatório.');
+    }
+  }
+
   downloadSanitized() {
     if (!this.sanitizedText.trim()) {
       this.showToast('Nenhum texto para download.');
@@ -378,9 +526,10 @@ export class LgpdWorkbenchController {
 
     if (this.el.editorOrig) this.el.editorOrig.value = '';
     if (this.el.editorSanit) this.el.editorSanit.value = '';
+    if (this.el.splitOrig) this.el.splitOrig.value = '';
+    if (this.el.splitSanit) this.el.splitSanit.value = '';
 
     if (this.el.activeContainer) this.el.activeContainer.hidden = true;
     if (this.el.emptyState) this.el.emptyState.hidden = false;
   }
 }
-

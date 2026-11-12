@@ -37,6 +37,13 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
 | **PR16** | `feat/pr16-design-system-glowup` | `PR16 — Revolução Visual do Design System, Mesa 3D Adaptativa e Microinterações Táteis` | Expansão de densidade na Mesa de Trabalho para telas widescreen (`max-width: 960px`), animações suaves de transição entre painéis (`panelFadeScale`), microinterações mecânicas elásticas em botões e eliminação do layout desértico. | Homologado |
 | **PR17** | `feat/pr17-compactador-lgpd-revamp` | `PR17 — Redesenho Ergonômico e Visual do Compactador Multimídia e Bancada LGPD` | Fim do layout desértico: palco centralizado acolhedor (`max-width: 1040px`), novo dock de cabeçalho unificado com título centralizado, dropzones imersivas com aura dinâmica de dragover e cartões de alta densidade. | Homologado |
 | **PR18** | `feat/pr18-pdf-converter-polish-v1` | `PR18 — Harmonização do Módulo PDF, Toasts Flutuantes e Polimento Comercial v1.0` | Padronização estética completa de 100% das bancadas, Welcome Hub de alta densidade no Módulo PDF, toasts flutuantes em cápsula moderna (*glass pill*) e homologação do Ciclo 2 de Front-end. | Homologado |
+| **PR19** | `feat/pr19-particles-portal-transition` | `PR19 — Partículas Reativas no Canvas e Transição Cinemática Zoom Portal` | Motor de partículas reativo com interpolação de cor em tempo real no hover dos cartões da Mesa e transição cinemática de expansão portal ao clicar. | Homologado |
+| **PR20** | `feat/pr20-developer-modal` | `PR20 — Modal Executivo Sobre o Desenvolvedor (Victor Ladislau Viana)` | Modal dedicado com biografia técnica, ring de gradiente animado, selo de autoria e links verificados para GitHub e LinkedIn. | Homologado |
+| **PR21** | `feat/pr21-lgpd-workbench-split-diff` | `PR21 (OS-01) — Bancada LGPD: Alta Densidade, Termômetro de Risco e Split Diff Lado a Lado` | Eliminação do vazio desértico com grid 1.32:1fr, e-mail corporativo realista de amostra (`LGPD_SAMPLE_EMAIL`), Split Diff sincronizado, Termômetro de Privacidade com barra dinâmica, pílulas de categorias com contadores ao vivo e gerador de relatório Markdown auditável. | Homologado |
+| **PR22** | `feat/pr22-compressor-cinema-stage-weight-meter` | `PR22 (OS-02) — Compactador Multimídia: Palco Cinema 16:9, Medidor Gráfico de Peso e Quick Tools` | Resolução do overflow vertical com contêiner CSS Grid restrito, Palco Cinema 16:9 (max-height: 350px), barra de Quick Tools (Snapshot PNG HD e extração de áudio WAV) e Medidor Gráfico Comparativo de Peso ("Weight Loss Meter") com economia percentual em tempo real. | Homologado |
+| **PR23** | `feat/pr23-converter-zero-scroll-speed-controls` | `PR23 (OS-03) — Conversor Multiformato: Eliminação de Rolagem Interna e Controles de Velocidade` | Eliminação radical da barra de rolagem interna vertical em presets (`max-height: none`), compactação ergonômica de cards com 100% de visibilidade simultânea das 4 opções e botões de velocidade (1x, 1.25x, 1.5x, 2x) para vídeos e áudios de WhatsApp. | Homologado |
+| **PR24** | `feat/pr24-pdf-tactile-3d-spring-fit-to-screen` | `PR24 (OS-04) — Bancada de PDF: Física Tátil 3D, Spring Flip e Lupa Fit-to-Screen` | Microinterações táteis nos cartões de página com spring physics elástico, transição fluida de rotação (`will-change: transform`), contenção rigorosa da Lupa sem scrollbars e grid adaptativo. | Homologado |
+| **PR25** | `feat/pr25-atmospheric-aura-global-design-system` | `PR25 (OS-05) — Design System Unificado & Aura Atmosférica Reativa do Topo` | Header com aura de luz fotônica reativa ao modo ativo (`data-active-mode`: PDF vermelho, Conversor âmbar, LGPD esmeralda, Compactador azul cerúleo), rodapé executivo imutável de Victor Ladislau Viana ancorado com estabilidade e padrão premium unificado. | Homologado |
 
 ---
 
@@ -429,6 +436,57 @@ Os commits abaixo estão comprovados no log local do repositório (`.git/logs/HE
   - `.antigravity/memory/active-context.md`
   - `.antigravity/evaluations/pr-audits/pr14-governance-audit.md` (novo)
 - **Resultados Verificados:** Tempo de busca de 83ms a 93ms (sub-100ms), 100% de precisão nos links com linha, 0 bytes transmitidos para a rede e homologação integral por OKAMI, VISIO, CODIUM, LEX e REX.
+
+---
+
+### PR21 (OS-01) — Bancada LGPD: Alta Densidade, Termômetro de Risco e Split Diff Lado a Lado (`feat/pr21-lgpd-workbench-split-diff`)
+- **Motivação:** Extirpar o layout solitário e desértico apontado na crítica de Victor, onde uma textarea crua empurrava controles para fora da tela.
+- **Implementação:**
+  1. Novo contêiner `.conv-dense-grid` (CSS Grid 1.32fr : 1fr) contendo palco e estação de controle no mesmo viewport.
+  2. Alternador de estágios com 3 modos: `🛡️ Higienizado`, `📝 Original` e `⚡ Lado a Lado (Split Diff)` com rolagem sincronizada.
+  3. Termômetro de Privacidade (`lgpd-score-card`) com barra colorimétrica de exposição e indicador de risco contextual.
+  4. 5 pílulas táteis de domínios com contadores em tempo real de dados sensíveis omitidos.
+  5. Amostra corporativa realista com 1 clique (`LGPD_SAMPLE_EMAIL`), botão de exportação e gerador de Relatório de Conformidade Auditável em Markdown.
+- **Arquivos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/lgpd-workbench/lgpd-controller.js`.
+
+---
+
+### PR22 (OS-02) — Compactador Multimídia: Palco Cinema 16:9, Medidor Gráfico de Peso e Quick Tools (`feat/pr22-compressor-cinema-stage-weight-meter`)
+- **Motivação:** Resolver o colapso visual do vídeo esticado em 100% da largura útil que empurrava controles para baixo da dobra (Screenshot 1 de Victor).
+- **Implementação:**
+  1. Contêiner `.conv-dense-grid` estruturado em duas colunas ergonômicas de alta densidade.
+  2. Palco Cinema (`.comp-cinema-box`) com proporção 16:9 contida (`max-height: 350px`) e tags de metadados ao vivo (ex: `1080p FHD`).
+  3. Barra de Quick Tools: Snapshot de alta definição em PNG com 1 clique e extração de áudio limpo em WAV sem perda.
+  4. Medidor Gráfico Comparativo de Peso ("Weight Loss Meter") com barra dinâmica de progresso e badge percentual de economia de dados.
+- **Arquivos:** `src/sidepanel/sidepanel.html`, `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/media-compressor/media-compressor-controller.js`.
+
+---
+
+### PR23 (OS-03) — Conversor Multiformato: Eliminação de Rolagem Interna e Controles de Velocidade (`feat/pr23-converter-zero-scroll-speed-controls`)
+- **Motivação:** Eliminar a barra de rolagem interna vertical em `.conv-preset-pills-grid` que ocultava a 4ª opção do usuário (Screenshot 3 de Victor).
+- **Implementação:**
+  1. Remoção de `max-height: 290px; overflow-y: auto;` e compactação geométrica dos cards (`padding: 8px 12px; gap: 6px;`), permitindo visualização simultânea de todas as opções.
+  2. Adição de botões de controle de velocidade de reprodução (1x, 1.25x, 1.5x, 2x) diretamente na barra de vídeo e nos áudios do WhatsApp.
+- **Arquivos:** `src/sidepanel/sidepanel.css`, `src/sidepanel/modules/converter/converter-controller.js`.
+
+---
+
+### PR24 (OS-04) — Bancada de PDF: Física Tátil 3D, Spring Flip e Lupa Fit-to-Screen (`feat/pr24-pdf-tactile-3d-spring-fit-to-screen`)
+- **Motivação:** Refinar a física tátil dos cartões de página do PDF para equivalência com o padrão da Mesa de Trabalho.
+- **Implementação:**
+  1. Microinterações táteis nos cartões de página com elevação 3D (`transform-style: preserve-3d`), sombras dinâmicas e spring physics elástico no flip de rotação (`transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)`).
+  2. Contenção rigorosa da Lupa Fit-to-Screen sem barras de rolagem ou clipping.
+- **Arquivos:** `src/sidepanel/sidepanel.css`.
+
+---
+
+### PR25 (OS-05) — Design System Unificado & Aura Atmosférica Reativa do Topo (`feat/pr25-atmospheric-aura-global-design-system`)
+- **Motivação:** Unificar a atmosfera visual e identidade cromática entre a Mesa de Trabalho e cada uma das bancadas utilitárias.
+- **Implementação:**
+  1. Sincronização do atributo `data-active-mode` em `<body>` através de `main.js`.
+  2. Aura de luz fotônica reativa na borda inferior do cabeçalho corporativo (`.workbench-header::after`) correspondente à cor temática de cada bancada.
+  3. Ancoragem firme e estável do rodapé corporativo de Victor Ladislau Viana em todos os modos e resoluções.
+- **Arquivos:** `src/sidepanel/main.js`, `src/sidepanel/sidepanel.css`.
 
 
 

@@ -519,7 +519,7 @@
             <p class="conv-welcome-sub">Selecione uma opção ou solte o arquivo para anonimizar nomes, documentos, dados bancários e senhas localmente.</p>
           </div>
 
-          <div class="conv-hub-grid comp-hub-grid">
+          <div class="conv-hub-grid comp-hub-grid lgpd-hub-grid">
             <!-- Cartão 1: E-mails e Mensagens -->
             <button type="button" id="lgpd-cat-email" class="conv-hub-card comp-hub-card" aria-label="Higienizar E-mails e Mensagens">
               <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
@@ -555,7 +555,22 @@
                 </svg>
               </div>
               <span class="conv-hub-card-title">Colar do Clipboard</span>
-              <span class="conv-hub-card-desc">Leitura rápida da área de transferência</span>
+              <span class="conv-hub-card-desc">Leitura rápida da transferência</span>
+            </button>
+
+            <!-- Cartão 4: Testar com E-mail Corporativo de Exemplo -->
+            <button type="button" id="lgpd-cat-sample" class="conv-hub-card comp-hub-card lgpd-sample-card" aria-label="Testar com E-mail Corporativo de Exemplo">
+              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap lgpd-sample-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 2v7.31"></path>
+                  <path d="M14 9.3V1.99"></path>
+                  <path d="M8.5 2h7"></path>
+                  <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+                  <path d="M5.52 16h12.96"></path>
+                </svg>
+              </div>
+              <span class="conv-hub-card-title">E-mail de Exemplo</span>
+              <span class="conv-hub-card-desc">Carregue dados reais em 1 clique</span>
             </button>
           </div>
 
@@ -581,9 +596,14 @@
                 <span id="lgpd-doc-name-display" class="conv-file-title">documento.txt</span>
                 <span id="lgpd-doc-stats-summary" class="conv-file-submeta">0 Bytes • 0 lin • 0 omitido(s)</span>
               </div>
-              <button type="button" id="btn-lgpd-close-doc" class="btn-ghost-sm" title="Fechar documento">
-                ✕ Fechar
-              </button>
+              <div class="conv-file-actions-group">
+                <button type="button" id="btn-lgpd-sample-topbar" class="btn-tool-xs btn-sample-pill" title="Carregar e-mail corporativo de exemplo">
+                  🧪 Exemplo Real
+                </button>
+                <button type="button" id="btn-lgpd-close-doc" class="btn-ghost-sm" title="Fechar documento">
+                  ✕ Fechar
+                </button>
+              </div>
             </div>
 
             <!-- Grade em 2 Colunas -->
@@ -599,10 +619,15 @@
                       <button type="button" id="btn-lgpd-tab-orig" class="btn-tool-xs" title="Visualizar ou editar texto original">
                         📝 Texto Original
                       </button>
+                      <button type="button" id="btn-lgpd-tab-split" class="btn-tool-xs" title="Visualizar Original e Higienizado lado a lado">
+                        ⚡ Lado a Lado (Split)
+                      </button>
                     </div>
-                    <button type="button" id="btn-lgpd-quick-copy" class="btn-tool-xs btn-lgpd-copy-pill" title="Copiar texto higienizado para a Área de Transferência">
-                      📋 Copiar Higienizado
-                    </button>
+                    <div class="lgpd-stage-header-actions">
+                      <button type="button" id="btn-lgpd-quick-copy" class="btn-tool-xs btn-lgpd-copy-pill" title="Copiar texto higienizado para a Área de Transferência">
+                        📋 Copiar Higienizado
+                      </button>
+                    </div>
                   </div>
                   <div class="lgpd-stage-viewport">
                     <!-- Painel 1: Texto Higienizado -->
@@ -613,6 +638,18 @@
                     <div id="lgpd-orig-pane" class="lgpd-editor-wrap" hidden>
                       <textarea id="lgpd-editor-orig" class="lgpd-textarea" spellcheck="false" placeholder="Digite ou cole aqui o texto com dados pessoais a serem anonimizados..."></textarea>
                     </div>
+                    <!-- Painel 3: Split Diff View (Lado a Lado) -->
+                    <div id="lgpd-split-pane" class="lgpd-split-wrap" hidden>
+                      <div class="lgpd-split-col">
+                        <div class="lgpd-split-label">📝 Original:</div>
+                        <textarea id="lgpd-split-orig" class="lgpd-textarea lgpd-split-textarea" readonly spellcheck="false"></textarea>
+                      </div>
+                      <div class="lgpd-split-divider"></div>
+                      <div class="lgpd-split-col">
+                        <div class="lgpd-split-label">🛡️ Higienizado:</div>
+                        <textarea id="lgpd-split-sanit" class="lgpd-textarea lgpd-split-textarea lgpd-sanit-text" readonly spellcheck="false"></textarea>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -621,10 +658,25 @@
               <div class="conv-col-controls">
                 <div class="conv-panel-card conv-controls-panel">
                   <div class="conv-panel-header">
-                    <span class="conv-panel-title">Políticas de Higienização</span>
+                    <span class="conv-panel-title">🛡️ Central de Compliance LGPD</span>
                   </div>
                   <div class="conv-controls-body">
-                    <!-- Presets Táteis em Pill Cards -->
+                    <!-- Termômetro de Privacidade LGPD (Score de Risco) -->
+                    <div class="lgpd-score-card">
+                      <div class="lgpd-score-header">
+                        <span class="lgpd-score-title">Termômetro de Proteção</span>
+                        <span id="lgpd-score-badge" class="lgpd-score-badge">100% Protegido</span>
+                      </div>
+                      <div class="progress-track lgpd-score-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                        <div id="lgpd-score-bar" class="progress-fill lgpd-score-fill" style="width: 100%;"></div>
+                      </div>
+                      <div class="lgpd-score-sub">
+                        <span id="lgpd-score-meta">Conformidade Lei 13.709/2018</span>
+                        <span id="lgpd-risk-badge" class="lgpd-risk-tag">Risco: Zero</span>
+                      </div>
+                    </div>
+
+                    <!-- Presets Táteis em Pill Cards (Grade 2x2) -->
                     <div class="comp-presets-grid">
                       <button type="button" class="comp-preset-pill active" data-lgpd-preset="all" aria-pressed="true">
                         <span class="comp-preset-icon">🛡️</span>
@@ -667,15 +719,40 @@
                       </div>
                     </div>
 
-                    <!-- Pílulas de Ativação por Domínio -->
+                    <!-- Pílulas de Ativação por Domínio com Contadores Vivos -->
                     <div class="lgpd-categories-box">
-                      <span class="conv-diag-key">Domínios Ativos:</span>
+                      <span class="conv-diag-key">Domínios Sensíveis Ativos:</span>
                       <div class="lgpd-cat-checks-grid">
-                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-civil" checked> Identificação Civil (Nome, CPF, RG)</label>
-                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-contact" checked> Contatos (E-mail, Tel, Data Nasc)</label>
-                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-address" checked> Endereço &amp; CEP</label>
-                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-financial" checked> Financeiro (Salário, Bancos, PIX)</label>
-                        <label class="lgpd-cat-pill"><input type="checkbox" id="chk-lgpd-credentials" checked> Credenciais (Senhas de Acesso, PIN)</label>
+                        <label class="lgpd-cat-pill" for="chk-lgpd-civil">
+                          <input type="checkbox" id="chk-lgpd-civil" checked>
+                          <span class="lgpd-cat-icon">👤</span>
+                          <span class="lgpd-cat-label">Identificação Civil</span>
+                          <span id="lgpd-cnt-civil" class="lgpd-cat-count-badge">0</span>
+                        </label>
+                        <label class="lgpd-cat-pill" for="chk-lgpd-contact">
+                          <input type="checkbox" id="chk-lgpd-contact" checked>
+                          <span class="lgpd-cat-icon">📱</span>
+                          <span class="lgpd-cat-label">Contatos &amp; Nasc.</span>
+                          <span id="lgpd-cnt-contact" class="lgpd-cat-count-badge">0</span>
+                        </label>
+                        <label class="lgpd-cat-pill" for="chk-lgpd-address">
+                          <input type="checkbox" id="chk-lgpd-address" checked>
+                          <span class="lgpd-cat-icon">📍</span>
+                          <span class="lgpd-cat-label">Endereço &amp; CEP</span>
+                          <span id="lgpd-cnt-address" class="lgpd-cat-count-badge">0</span>
+                        </label>
+                        <label class="lgpd-cat-pill" for="chk-lgpd-financial">
+                          <input type="checkbox" id="chk-lgpd-financial" checked>
+                          <span class="lgpd-cat-icon">💳</span>
+                          <span class="lgpd-cat-label">Financeiro &amp; PIX</span>
+                          <span id="lgpd-cnt-financial" class="lgpd-cat-count-badge">0</span>
+                        </label>
+                        <label class="lgpd-cat-pill" for="chk-lgpd-credentials">
+                          <input type="checkbox" id="chk-lgpd-credentials" checked>
+                          <span class="lgpd-cat-icon">🔒</span>
+                          <span class="lgpd-cat-label">Senhas &amp; Tokens</span>
+                          <span id="lgpd-cnt-credentials" class="lgpd-cat-count-badge">0</span>
+                        </label>
                       </div>
                     </div>
 
@@ -689,13 +766,13 @@
                         <span class="lgpd-diag-empty">Nenhum dado pessoal pendente de ocultação.</span>
                       </div>
                       <div class="conv-diag-row">
-                        <span class="conv-diag-key">Conformidade:</span>
-                        <span class="conv-diag-val text-success">100% Offline (Sem tráfego externo)</span>
+                        <span class="conv-diag-key">Processamento:</span>
+                        <span class="conv-diag-val text-success">100% Offline (Zero tráfego externo)</span>
                       </div>
                     </div>
 
                     <p id="lgpd-preset-desc-hint" class="conv-format-hint-box">
-                      Ativa proteção completa em todas as 5 categorias.
+                      Ativa proteção completa em todas as 5 categorias com zero vazamento.
                     </p>
 
                     <!-- Botões de Ação Primários -->
@@ -703,8 +780,11 @@
                       <button type="button" id="btn-lgpd-execute" class="btn-primary btn-conv-action-execute">
                         ⚡ Anonimizar e Copiar
                       </button>
+                      <button type="button" id="btn-lgpd-report" class="btn-secondary btn-sm" title="Gerar e copiar relatório de conformidade em Markdown">
+                        📋 Relatório
+                      </button>
                       <button type="button" id="btn-lgpd-download" class="btn-secondary btn-sm" title="Baixar arquivo TXT higienizado">
-                        💾 Baixar Arquivo
+                        💾 Baixar
                       </button>
                     </div>
                   </div>
@@ -809,19 +889,23 @@
 
             <!-- Grade em 2 Colunas -->
             <div class="conv-dense-grid">
-              <!-- Coluna 1: Palco e Visualizador Dinâmico -->
+              <!-- Coluna 1: Palco e Visualizador Dinâmico Tipo Cinema -->
               <div class="conv-col-stage">
                 <div class="conv-panel-card conv-stage-panel">
-                  <div class="conv-panel-header">
-                    <span class="conv-panel-title">Pré-visualização do Arquivo</span>
+                  <div class="conv-panel-header comp-cinema-header">
+                    <span class="conv-panel-title">🎬 Palco Cinema &amp; Prévia</span>
+                    <div class="comp-media-badges-group">
+                      <span id="comp-media-tag-res" class="comp-media-tag">HD</span>
+                      <span id="comp-media-tag-fmt" class="comp-media-tag">Mídia</span>
+                    </div>
                   </div>
                   <div class="conv-stage-viewport comp-stage-viewport">
                     <!-- Palco 1: Imagem -->
                     <div id="comp-stage-image-wrap" class="comp-preview-box" hidden>
                       <img id="comp-image-preview" alt="Prévia da Imagem" class="comp-img-render">
                     </div>
-                    <!-- Palco 2: Vídeo -->
-                    <div id="comp-stage-video-wrap" class="comp-preview-box" hidden>
+                    <!-- Palco 2: Vídeo Cinema -->
+                    <div id="comp-stage-video-wrap" class="comp-preview-box comp-cinema-box" hidden>
                       <video id="comp-video-preview" controls playsinline class="comp-video-render"></video>
                     </div>
                     <!-- Palco 3: Áudio -->
@@ -836,6 +920,15 @@
                       <audio id="comp-audio-preview" controls class="comp-audio-render"></audio>
                     </div>
                   </div>
+                  <!-- Ferramentas Rápidas de Palco -->
+                  <div id="comp-stage-quick-tools" class="comp-stage-quick-bar" hidden>
+                    <button type="button" id="btn-comp-snapshot" class="btn-tool-xs" title="Capturar quadro atual do vídeo em alta resolução PNG">
+                      📸 Snapshot HD
+                    </button>
+                    <button type="button" id="btn-comp-extract-audio" class="btn-tool-xs" title="Extrair trilha de áudio completa em WAV">
+                      🎵 Extrair Áudio
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -843,9 +936,25 @@
               <div class="conv-col-controls">
                 <div class="conv-panel-card conv-controls-panel">
                   <div class="conv-panel-header">
-                    <span class="conv-panel-title">Nível de Compactação</span>
+                    <span class="conv-panel-title">⚡ Estação de Compactação Local</span>
                   </div>
                   <div class="conv-controls-body">
+                    <!-- Medidor Gráfico Comparativo de Peso (Weight Loss Bar) -->
+                    <div class="comp-weight-meter-card">
+                      <div class="comp-weight-meter-header">
+                        <span class="comp-weight-title">Economia Estimada</span>
+                        <span id="comp-weight-savings-badge" class="comp-savings-badge">-50%</span>
+                      </div>
+                      <div class="progress-track comp-weight-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                        <div id="comp-weight-fill" class="progress-fill comp-weight-fill" style="width: 50%;"></div>
+                      </div>
+                      <div class="comp-weight-comparison-row">
+                        <span id="comp-weight-orig" class="comp-weight-val-orig">Original: 0 KB</span>
+                        <span class="comp-weight-arrow">➔</span>
+                        <span id="comp-weight-est" class="comp-weight-val-est">Novo: ~0 KB</span>
+                      </div>
+                    </div>
+
                     <!-- Presets Táteis em Pill Cards -->
                     <div class="comp-presets-grid">
                       <button type="button" class="comp-preset-pill active" data-comp-preset="email" aria-pressed="true">
@@ -872,7 +981,7 @@
                       <button type="button" class="comp-preset-pill" data-comp-preset="balanced" aria-pressed="false">
                         <span class="comp-preset-icon">⚖️</span>
                         <div class="comp-preset-text">
-                          <span class="comp-preset-name">Equilibrado</span>
+                          <span class="comp-preset-name">Equilibrado Master</span>
                           <span class="comp-preset-sub">Alta Fidelidade</span>
                         </div>
                       </button>
@@ -922,7 +1031,7 @@
                     </div>
 
                     <!-- Botão Primário de Ação Imersivo 3D -->
-                    <button type="button" id="btn-comp-execute" class="btn-primary btn-conv-action-execute">
+                    <button type="button" id="btn-comp-execute" class="btn-primary btn-conv-action-execute btn-comp-execute-action">
                       ⚡ Compactar Mídia e Baixar
                     </button>
                   </div>
