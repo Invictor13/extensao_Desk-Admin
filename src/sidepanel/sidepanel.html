@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Desk-Admin | Bancada Documental</title>
   <link rel="stylesheet" href="sidepanel.css">
+  <link rel="stylesheet" href="ux-refresh.css">
 </head>
 
 <body>
@@ -64,8 +65,8 @@
                 </svg>
               </div>
               <div class="desk-card-body">
-                <span class="desk-card-title">Módulo PDF</span>
-                <span class="desk-card-desc">Compactar, mover e excluir páginas</span>
+                <span class="desk-card-title">PDF</span>
+                <span class="desk-card-desc">Organize e exporte páginas</span>
               </div>
             </button>
 
@@ -80,7 +81,7 @@
               </div>
               <div class="desk-card-body">
                 <span class="desk-card-title">Bancada LGPD</span>
-                <span class="desk-card-desc">Higienização e anonimização de dados</span>
+                <span class="desk-card-desc">Proteja dados pessoais</span>
               </div>
             </button>
 
@@ -97,7 +98,7 @@
               </div>
               <div class="desk-card-body">
                 <span class="desk-card-title">Compactador Multimídia</span>
-                <span class="desk-card-desc">Reduzir peso de fotos, vídeos e áudios</span>
+                <span class="desk-card-desc">Imagens, vídeos e áudios</span>
               </div>
             </button>
 
@@ -114,7 +115,7 @@
               </div>
               <div class="desk-card-body">
                 <span class="desk-card-title">Conversor Multiformato</span>
-                <span class="desk-card-desc">Áudios WhatsApp, imagens e dados locais</span>
+                <span class="desk-card-desc">Converta arquivos com facilidade</span>
               </div>
             </button>
           </div>
@@ -139,8 +140,8 @@
         <!-- ESTADO 1: VAZIO (Dropzone de Alta Densidade) -->
         <div id="pdf-empty-state" class="state-container">
           <div class="conv-welcome-box">
-            <h3 class="conv-welcome-title">O que você deseja fazer com seu PDF hoje?</h3>
-            <p class="conv-welcome-sub">Compacte o tamanho do arquivo, organize páginas, gire ou extraia trechos com segurança 100% local.</p>
+            <h3 class="conv-welcome-title">Seu PDF, do seu jeito</h3>
+            <p class="conv-welcome-sub">Organize, compacte e exporte. Tudo no seu dispositivo.</p>
           </div>
           <div id="pdf-dropzone" class="dropzone-box conv-dropzone" tabindex="0" role="button"
             aria-label="Selecionar ou soltar arquivo PDF">
@@ -153,10 +154,9 @@
               <polyline points="9 15 12 12 15 15"></polyline>
             </svg>
             <p class="dropzone-primary">
-              Arraste um PDF aqui ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">selecione no
-                computador</button>
+              Solte um PDF ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">escolha um arquivo</button>
             </p>
-            <p class="dropzone-hint">Compactar, excluir, girar e reordenar páginas localmente sem envio à internet</p>
+            <p class="dropzone-hint">PDF • processamento local</p>
           </div>
         </div>
 
@@ -270,7 +270,7 @@
               <!-- Coluna 1 (Esquerda): Tipo de Compactação Centralizado + Botão Principal -->
               <div class="dock-col-left">
                 <div class="dock-field-row">
-                  <label for="pdf-compression-mode" class="dock-label">Tipo de Compactação:</label>
+                  <label for="pdf-compression-mode" class="dock-label">Compactação</label>
                   <select id="pdf-compression-mode" class="select-clean">
                     <option value="max">Máxima</option>
                     <option value="high">Alta</option>
@@ -280,7 +280,7 @@
                   </select>
                 </div>
                 <button type="button" id="btn-pdf-export" class="btn-primary btn-dock-export">
-                  Compactar e Exportar PDF
+                  Exportar PDF
                 </button>
               </div>
 
@@ -333,10 +333,9 @@
           <!-- ESTADO VAZIO: Hub Sóbrio e Equilibrado -->
           <div id="conv-empty-state" class="conv-empty-state">
             <div class="conv-welcome-hero">
-              <h2 class="conv-hero-title">Bancada de Conversão Multiformato</h2>
+              <h2 class="conv-hero-title">Converter arquivos</h2>
               <p class="conv-hero-desc">
-                Processe vídeos, mensagens de áudio do WhatsApp, imagens e relatórios tabulares com segurança corporativa.
-                Processamento 100% no seu dispositivo, sem envio para a internet.
+                Escolha o tipo de arquivo e importe.
               </p>
             </div>
 
@@ -346,28 +345,28 @@
               <div class="conv-hub-card" data-conv-quick="video" tabindex="0" role="button" title="Clique para importar vídeo">
                 <div class="conv-hub-card-icon conv-icon-video">🎬</div>
                 <h3 class="conv-hub-card-title">Vídeos</h3>
-                <p class="conv-hub-card-desc">Extraia áudio MP3/WAV, capture fotos HD de quadros ou converta para WebM.</p>
+                <p class="conv-hub-card-desc">Áudio, imagem e WebM</p>
               </div>
 
               <!-- Card 2: Áudios -->
               <div class="conv-hub-card" data-conv-quick="audio" tabindex="0" role="button" title="Clique para importar áudio">
                 <div class="conv-hub-card-icon conv-icon-audio">🎵</div>
                 <h3 class="conv-hub-card-title">Áudios</h3>
-                <p class="conv-hub-card-desc">Ouça mensagens do WhatsApp e converta para WAV universal sem ruído.</p>
+                <p class="conv-hub-card-desc">Mensagens e gravações</p>
               </div>
 
               <!-- Card 3: Imagens e Documentos -->
               <div class="conv-hub-card" data-conv-quick="images" tabindex="0" role="button" title="Clique para importar imagens">
                 <div class="conv-hub-card-icon conv-icon-images">🖼️</div>
-                <h3 class="conv-hub-card-title">Imagens e Documentos</h3>
-                <p class="conv-hub-card-desc">Consolide fotos em 1 PDF ou converta entre WebP, PNG, JPG e AVIF.</p>
+                <h3 class="conv-hub-card-title">Imagens</h3>
+                <p class="conv-hub-card-desc">JPG, PNG, WebP e PDF</p>
               </div>
 
               <!-- Card 4: Planilhas -->
               <div class="conv-hub-card" data-conv-quick="data" tabindex="0" role="button" title="Clique para importar planilhas">
                 <div class="conv-hub-card-icon conv-icon-data">📊</div>
                 <h3 class="conv-hub-card-title">Planilhas</h3>
-                <p class="conv-hub-card-desc">CSV ⇄ JSON com separador Brasil (;) e cópia direta para o Excel.</p>
+                <p class="conv-hub-card-desc">CSV e JSON</p>
               </div>
             </div>
 
@@ -386,7 +385,7 @@
                 </svg>
               </div>
               <p class="dropzone-primary">
-                Arraste qualquer arquivo aqui ou clique para selecionar.
+                Solte seus arquivos ou clique para escolher.
               </p>
             </div>
           </div>
@@ -435,20 +434,22 @@
               <div class="conv-station-col">
                 <div class="conv-control-station">
                   <div class="conv-station-header">
-                    <span class="conv-station-title">⚙️ Parâmetros de Conversão</span>
+                    <span class="conv-station-title">Formato de saída</span>
                     <span class="conv-station-tag">Local</span>
                   </div>
 
                   <!-- Seletor em Grade de Cartões Táteis (Preset Pills) -->
                   <div class="conv-station-body">
-                    <label class="conv-label-bold">Selecione o Formato ou Ação Desejada:</label>
+                    <label class="conv-label-bold">Converter para</label>
                     <div id="conv-preset-pills" class="conv-preset-pills-grid"></div>
 
                     <!-- Select nativo oculto para sincronização acessível -->
                     <select id="conv-target-format" class="visually-hidden"></select>
 
                     <!-- Card de Diagnóstico Técnico -->
-                    <div class="conv-diagnostic-card">
+                    <details class="conv-advanced-details">
+                      <summary>Detalhes técnicos</summary>
+                      <div class="conv-diagnostic-card">
                       <div class="conv-diag-row">
                         <span class="conv-diag-key">Arquivo de Entrada:</span>
                         <span id="conv-diag-input-info" class="conv-diag-val">Nenhum</span>
@@ -466,6 +467,7 @@
                     <p id="conv-format-hint" class="conv-format-hint-box">
                       Conversão processada no dispositivo sem envio de dados para servidores externos.
                     </p>
+                    </details>
 
                     <!-- Barra de Progresso Animada -->
                     <div id="conv-progress-box" class="conv-progress-box" hidden>
@@ -489,7 +491,7 @@
 
                     <!-- Botão Primário de Ação Imersivo 3D -->
                     <button type="button" id="btn-conv-execute" class="btn-primary btn-conv-action-execute">
-                      ⚡ Executar Conversão e Baixar
+                      Converter e baixar
                     </button>
                   </div>
                 </div>
@@ -522,8 +524,8 @@
         <!-- ESTADO 1: VAZIO (Welcome Hub com 4 Cartões Glassmorphic + Dropzone) -->
         <div id="lgpd-empty-state" class="state-container lgpd-empty-state">
           <div class="conv-welcome-box">
-            <h3 class="conv-welcome-title">O que você deseja higienizar hoje?</h3>
-            <p class="conv-welcome-sub">Selecione uma opção ou solte o arquivo para anonimizar nomes, documentos, dados bancários e senhas localmente.</p>
+            <h3 class="conv-welcome-title">Proteja seus dados</h3>
+            <p class="conv-welcome-sub">Revise e oculte dados identificados antes de compartilhar.</p>
           </div>
 
           <div class="conv-hub-grid comp-hub-grid lgpd-hub-grid">
@@ -534,8 +536,8 @@
                   <polyline points="22,6 12,13 2,6"></polyline>
                 </svg>
               </div>
-              <span class="conv-hub-card-title">E-mails e Mensagens</span>
-              <span class="conv-hub-card-desc">Chamados, E-mails e WhatsApp</span>
+              <span class="conv-hub-card-title">Mensagens</span>
+              <span class="conv-hub-card-desc">E-mail e conversas</span>
             </button>
 
             <button type="button" id="lgpd-cat-doc" class="conv-hub-card comp-hub-card" aria-label="Higienizar Arquivo TXT, CSV ou JSON">
@@ -547,8 +549,8 @@
                   <line x1="16" y1="17" x2="8" y2="17"></line>
                 </svg>
               </div>
-              <span class="conv-hub-card-title">Arquivos e Cadastros</span>
-              <span class="conv-hub-card-desc">TXT, CSV, JSON, Logs</span>
+              <span class="conv-hub-card-title">Arquivos</span>
+              <span class="conv-hub-card-desc">TXT, CSV e JSON</span>
             </button>
 
             <button type="button" id="lgpd-cat-paste" class="conv-hub-card comp-hub-card" aria-label="Colar do Clipboard">
@@ -558,8 +560,8 @@
                   <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
               </div>
-              <span class="conv-hub-card-title">Colar do Clipboard</span>
-              <span class="conv-hub-card-desc">Leitura rápida da transferência</span>
+              <span class="conv-hub-card-title">Colar texto</span>
+              <span class="conv-hub-card-desc">Área de transferência</span>
             </button>
 
             <button type="button" id="lgpd-cat-sample" class="conv-hub-card comp-hub-card lgpd-sample-card" aria-label="Testar com E-mail Corporativo de Exemplo">
@@ -572,8 +574,8 @@
                   <path d="M5.52 16h12.96"></path>
                 </svg>
               </div>
-              <span class="conv-hub-card-title">Amostra Corporativa</span>
-              <span class="conv-hub-card-desc">Carregar caso de teste real</span>
+              <span class="conv-hub-card-title">Exemplo</span>
+              <span class="conv-hub-card-desc">Testar a ferramenta</span>
             </button>
           </div>
 
@@ -767,8 +769,8 @@
         <!-- ESTADO 1: VAZIO (Welcome Hub com 3 Cartões Centrados + Dropzone Direto) -->
         <div id="comp-empty-state" class="state-container">
           <div class="conv-welcome-box">
-            <h3 class="conv-welcome-title">O que você deseja compactar hoje?</h3>
-            <p class="conv-welcome-sub">Selecione uma categoria ou solte o arquivo para reduzir o peso localmente sem perda de dados.</p>
+            <h3 class="conv-welcome-title">Compactar mídia</h3>
+            <p class="conv-welcome-sub">Escolha uma categoria ou importe um arquivo.</p>
           </div>
 
           <div class="conv-hub-grid comp-hub-grid">
@@ -781,7 +783,7 @@
                   <polyline points="21 15 16 10 5 21"></polyline>
                 </svg>
               </div>
-              <span class="conv-hub-card-title">Fotos e Imagens</span>
+              <span class="conv-hub-card-title">Imagens</span>
               <span class="conv-hub-card-desc">JPEG, PNG, WebP, AVIF</span>
             </button>
 
@@ -808,7 +810,7 @@
                 </svg>
               </div>
               <span class="conv-hub-card-title">Áudios</span>
-              <span class="conv-hub-card-desc">WAV, MP3, WhatsApp</span>
+              <span class="conv-hub-card-desc">WAV, MP3, OGG</span>
             </button>
           </div>
 
@@ -822,7 +824,7 @@
               <line x1="3" y1="21" x2="10" y2="14"></line>
             </svg>
             <p class="dropzone-primary">
-              Arraste qualquer foto, vídeo ou áudio aqui ou clique para selecionar.
+              Solte sua mídia ou clique para escolher.
             </p>
           </div>
         </div>
@@ -873,7 +875,7 @@
                   <button type="button" id="btn-comp-extract-audio" class="btn-tool-xs comp-quick-btn" title="Extrair trilha de áudio em WAV universal">
                     🎵 Extrair Áudio
                   </button>
-                  <span class="comp-offline-pill">🔒 100% Client-Side</span>
+                  <span class="comp-offline-pill">🔒 Local</span>
                 </div>
               </div>
             </div>
@@ -900,34 +902,34 @@
 
                 <!-- 2. Presets Táteis em Grade 2x2 -->
                 <div class="comp-presets-section">
-                  <span class="comp-section-label">Nível de Compactação:</span>
+                  <span class="comp-section-label">Escolha um perfil</span>
                   <div class="comp-presets-grid">
                     <button type="button" class="comp-preset-pill active" data-comp-preset="email" aria-pressed="true">
                       <span class="comp-preset-icon">✉️</span>
                       <div class="comp-preset-text">
-                        <span class="comp-preset-name">Limite p/ E-mail</span>
-                        <span class="comp-preset-sub">Anexos de até 25 MB</span>
+                        <span class="comp-preset-name">E-mail</span>
+                        <span class="comp-preset-sub">Até 25 MB</span>
                       </div>
                     </button>
                     <button type="button" class="comp-preset-pill" data-comp-preset="portal" aria-pressed="false">
                       <span class="comp-preset-icon">🏛️</span>
                       <div class="comp-preset-text">
-                        <span class="comp-preset-name">Portais Públicos</span>
-                        <span class="comp-preset-sub">e-CAC / PJe (Até 5 MB)</span>
+                        <span class="comp-preset-name">Portal</span>
+                        <span class="comp-preset-sub">Até 5 MB</span>
                       </div>
                     </button>
                     <button type="button" class="comp-preset-pill" data-comp-preset="whatsapp" aria-pressed="false">
                       <span class="comp-preset-icon">💬</span>
                       <div class="comp-preset-text">
-                        <span class="comp-preset-name">WhatsApp Web</span>
-                        <span class="comp-preset-sub">Ultra-Leve / Rápido</span>
+                        <span class="comp-preset-name">WhatsApp</span>
+                        <span class="comp-preset-sub">Arquivo menor</span>
                       </div>
                     </button>
                     <button type="button" class="comp-preset-pill" data-comp-preset="balanced" aria-pressed="false">
                       <span class="comp-preset-icon">⚖️</span>
                       <div class="comp-preset-text">
-                        <span class="comp-preset-name">Equilibrado Master</span>
-                        <span class="comp-preset-sub">Alta Fidelidade</span>
+                        <span class="comp-preset-name">Equilibrado</span>
+                        <span class="comp-preset-sub">Mais qualidade</span>
                       </div>
                     </button>
                   </div>
@@ -936,7 +938,7 @@
                 <!-- 3. Controle Manual de Peso / Slider de MB (PR 27) -->
                 <div class="comp-manual-slider-section">
                   <div class="comp-slider-header">
-                    <span class="comp-section-label">Ajuste Fino de Tamanho:</span>
+                    <span class="comp-section-label">Tamanho desejado</span>
                     <span id="comp-slider-val-mb" class="comp-slider-badge">Alvo: 10 MB</span>
                   </div>
                   <input type="range" id="comp-slider-target-mb" class="comp-range-slider" min="1" max="50" step="1" value="10" title="Ajuste o tamanho máximo desejado em megabytes">
@@ -977,7 +979,7 @@
                 <!-- 7. Botão Primário Ancorado -->
                 <div class="comp-actions-dock">
                   <button type="button" id="btn-comp-execute" class="btn-primary btn-comp-execute-pulse">
-                    ⚡ Compactar Mídia e Baixar
+                    Compactar e baixar
                   </button>
                 </div>
 
@@ -990,40 +992,20 @@
 
     </main>
 
-    <!-- Rodapé Institucional e de Propriedade Intelectual (PR15 & PR19.2 - Victor Ladislau Viana) -->
+    <!-- Autoria em primeira linha; links do GitHub abaixo. Mantém o modal Sobre. -->
     <footer class="workbench-footer">
       <div class="footer-container">
-        <!-- Linha 1: Autoria e Propriedade -->
         <div class="footer-ownership-line">
-          <span class="footer-prefix">Desenvolvido e de propriedade de</span>
-          <button type="button" class="footer-author-btn" data-action="open-about" title="Conheça a trajetória do desenvolvedor">
-            Victor Ladislau Viana
-          </button>
+          <span class="footer-prefix">Desenvolvido por</span>
+          <button type="button" class="footer-author-btn" data-action="open-about" title="Sobre o desenvolvedor">Victor Ladislau Viana</button>
         </div>
-        <!-- Linha 2: Ações e Redes Sociais -->
-        <div class="footer-actions-line">
-          <button type="button" class="footer-link-btn footer-btn-author" data-action="open-about" title="Ver perfil e biografia de Victor Ladislau Viana">
-            <svg class="footer-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <span>Sobre o Autor</span>
-          </button>
-          <span class="footer-divider">•</span>
-          <a href="https://github.com/Invictor13" target="_blank" rel="noopener noreferrer" class="footer-link-btn" title="Perfil no GitHub de Victor Ladislau Viana">
-            <svg class="footer-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-            </svg>
-            <span>GitHub</span>
-          </a>
-          <span class="footer-divider">•</span>
-          <a href="https://www.linkedin.com/in/victor-ladislau-14402a170/" target="_blank" rel="noopener noreferrer" class="footer-link-btn" title="Perfil no LinkedIn de Victor Ladislau Viana">
-            <svg class="footer-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-            </svg>
-            <span>LinkedIn</span>
-          </a>
-        </div>
+        <nav class="footer-actions-line" aria-label="Links do desenvolvedor">
+          <a class="footer-link-btn" href="https://github.com/Invictor13" target="_blank" rel="noopener noreferrer" title="Perfil no GitHub">GitHub</a>
+          <span class="footer-divider" aria-hidden="true">•</span>
+          <a class="footer-link-btn" href="https://github.com/Invictor13/extensao_Desk-Admin" target="_blank" rel="noopener noreferrer" title="Repositório do Desk-Admin">Código-fonte</a>
+          <span class="footer-divider" aria-hidden="true">•</span>
+          <button type="button" class="footer-link-btn footer-btn-author" data-action="open-about" title="Sobre o desenvolvedor">Sobre</button>
+        </nav>
       </div>
     </footer>
 
