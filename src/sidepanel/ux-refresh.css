@@ -292,3 +292,27 @@
   .desk-heading, .desk-card, .conv-hub-card, .comp-hub-card, .brand-title { animation: none !important; transition: none !important; }
   .mode-panel.active:not([hidden]), .desk-welcome { animation: none !important; }
 }
+
+/* Informações opcionais em divulgação progressiva. */
+.conv-advanced-details {
+  border: 1px solid var(--ux-line);
+  background: #f8fbff;
+  border-radius: 12px;
+  padding: 0 11px;
+}
+.conv-advanced-details summary {
+  cursor: pointer;
+  padding: 10px 2px;
+  color: #46617e;
+  font-size: 12px;
+  font-weight: 700;
+  user-select: none;
+}
+.conv-advanced-details[open] { padding-bottom: 10px; }
+.conv-advanced-details .conv-diagnostic-card {
+  margin: 0 0 7px;
+}
+.conv-advanced-details .conv-format-hint-box {
+  margin-top: 6px !important;
+  line-height: 1.45;
+}
