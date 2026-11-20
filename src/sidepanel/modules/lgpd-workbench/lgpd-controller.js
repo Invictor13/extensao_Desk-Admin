@@ -307,7 +307,7 @@ export class LgpdWorkbenchController {
     this.el.btnExecute?.addEventListener('click', () => {
       this.triggerLaserScan();
       this._runSanitization(true);
-      this.copySanitized();
+      this.switchTab('split');
     });
     this.el.btnReport?.addEventListener('click', () => {
       soundFx.playSuccess();
@@ -420,13 +420,17 @@ export class LgpdWorkbenchController {
   }
 
   _runSanitization(showFeedbackToast = false) {
-    const { sanitizedText, stats, totalRedacted } = sanitizeLgpdText(this.originalText, {
+    const { sanitizedText, stats, totalRedacted, findings } = sanitizeLgpdText(this.originalText, {
       categories: this.categories,
       style: this.selectedStyle
     });
 
     this.sanitizedText = sanitizedText;
     this.lastStats = stats;
+    this.categoryCounts = findings.reduce((counts, finding) => {
+      counts[finding.category] = (counts[finding.category] || 0) + 1;
+      return counts;
+    }, {});
     this.totalRedacted = totalRedacted;
 
     if (this.el.editorSanit) {
@@ -464,11 +468,11 @@ export class LgpdWorkbenchController {
     }
 
     // Atualiza contadores dinâmicos nas pílulas de categoria
-    const civilCount = (this.lastStats['Nome do Titular'] || 0) + (this.lastStats['CPF'] || 0) + (this.lastStats['RG'] || 0) + (this.lastStats['CNPJ'] || 0);
-    const contactCount = (this.lastStats['E-mail'] || 0) + (this.lastStats['Telefone / WhatsApp'] || 0) + (this.lastStats['Data de Nascimento'] || 0);
-    const addressCount = (this.lastStats['Endereço / Logradouro'] || 0) + (this.lastStats['CEP'] || 0);
-    const financialCount = (this.lastStats['Salário / Remuneração'] || 0) + (this.lastStats['Dados Bancários'] || 0) + (this.lastStats['Chave PIX'] || 0);
-    const credentialsCount = (this.lastStats['Senha de Acesso'] || 0);
+    const civilCount = this.categoryCounts?.civil || 0;
+    const contactCount = this.categoryCounts?.contact || 0;
+    const addressCount = this.categoryCounts?.address || 0;
+    const financialCount = this.categoryCounts?.financial || 0;
+    const credentialsCount = this.categoryCounts?.credentials || 0;
 
     const totalCount = civilCount + contactCount + addressCount + financialCount + credentialsCount;
     if (this.el.cntCivil) this.el.cntCivil.textContent = String(civilCount);
@@ -486,19 +490,19 @@ export class LgpdWorkbenchController {
       if (this.totalRedacted > 0) {
         this.el.radarCircle.style.strokeDashoffset = '0';
         this.el.radarCircle.style.stroke = '#10b981'; // Esmeralda vibrante
-        this.el.gaugePercent.textContent = '100%';
-        this.el.hudRiskTag.textContent = 'Proteção Ativa (LGPD)';
+        this.el.gaugePercent.textContent = String(this.totalRedacted);
+        this.el.hudRiskTag.textContent = 'Revisão necessária';
         this.el.hudRiskTag.className = 'lgpd-hud-badge is-protected';
       } else if (this.originalText.trim().length > 0) {
         this.el.radarCircle.style.strokeDashoffset = '0';
         this.el.radarCircle.style.stroke = '#38bdf8'; // Azul seguro
-        this.el.gaugePercent.textContent = '100%';
-        this.el.hudRiskTag.textContent = 'Risco Residual Zero';
+        this.el.gaugePercent.textContent = String(this.totalRedacted);
+        this.el.hudRiskTag.textContent = 'Nenhum padrão encontrado';
         this.el.hudRiskTag.className = 'lgpd-hud-badge is-safe';
       } else {
         this.el.radarCircle.style.strokeDashoffset = `${circumference}`;
         this.el.radarCircle.style.stroke = '#64748b';
-        this.el.gaugePercent.textContent = '0%';
+        this.el.gaugePercent.textContent = '0';
         this.el.hudRiskTag.textContent = 'Aguardando Texto';
         this.el.hudRiskTag.className = 'lgpd-hud-badge is-neutral';
       }
@@ -511,7 +515,7 @@ export class LgpdWorkbenchController {
         this.el.scoreBar.style.background = 'linear-gradient(90deg, #10b981 0%, #059669 100%)';
         this.el.scoreBadge.textContent = `${this.totalRedacted} Protegido(s)`;
         this.el.scoreBadge.className = 'lgpd-score-badge is-protected';
-        this.el.riskBadge.textContent = 'Risco Residual: Zero';
+        this.el.riskBadge.textContent = 'Revisão humana necessária';
         this.el.riskBadge.className = 'lgpd-risk-tag is-safe';
       } else if (this.originalText.trim().length > 0) {
         this.el.scoreBar.style.width = '100%';

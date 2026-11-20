@@ -13,7 +13,7 @@
  */
 
 import { getPdfLib } from '../../../services/pdf/pdf-engine.js';
-import { convertAudioToWav, formatAudioDuration } from '../../../services/audio/audio-converter.js';
+import { convertAudioToWav, convertAudioToMedia, formatAudioDuration } from '../../../services/audio/audio-converter.js';
 import {
   extractAudioFromVideo,
   captureVideoFrame,
@@ -35,6 +35,20 @@ const VIDEO_EXTS = ['mp4', 'webm', 'mov', 'avi', 'mkv', 'm4v', 'ogv'];
 const AUDIO_EXTS = ['ogg', 'opus', 'm4a', 'aac', 'mp3', 'wav'];
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'bmp', 'gif', 'svg'];
 const DATA_EXTS = ['csv', 'tsv', 'json'];
+
+const recorderSupports = (mimeType) =>
+  typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(mimeType);
+
+function canvasSupportsMime(mimeType) {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    return canvas.toDataURL(mimeType).startsWith(`data:${mimeType}`);
+  } catch (_) {
+    return false;
+  }
+}
 
 export class ConverterController {
   constructor(options = {}) {
@@ -300,12 +314,28 @@ export class ConverterController {
           icon: '🖼️'
         },
         {
-          id: 'video_webm',
-          title: 'Converter para Vídeo WebM (VP9)',
-          desc: 'Transcodificação local para formato leve e moderno de web.',
+          id: 'video_webm_vp9',
+          title: 'Vídeo WebM · VP9',
+          desc: 'Boa compressão e ótima qualidade.',
           icon: '🎬'
         }
       ];
+      const supportsVp9 = recorderSupports('video/webm;codecs=vp9,opus');
+      const supportsVp8 = recorderSupports('video/webm;codecs=vp8,opus');
+      presets[0].isDefault = false;
+      presets[3].isDefault = supportsVp9;
+      if (!supportsVp9) presets.splice(3, 1);
+      if (supportsVp8) {
+        presets.push({ id: 'video_webm_vp8', title: 'Vídeo WebM · VP8', desc: 'Ampla compatibilidade com navegadores.', icon: '🎞️', isDefault: !supportsVp9 });
+      }
+      if (!supportsVp9 && !supportsVp8 && recorderSupports('video/webm')) {
+        presets.push({ id: 'video_webm', title: 'Vídeo WebM', desc: 'Formato compatível com o navegador.', icon: '🎬', isDefault: true });
+      }
+      if (recorderSupports('video/mp4;codecs=avc1,mp4a')) {
+        presets.push({ id: 'video_mp4', title: 'Vídeo MP4 · H.264', desc: 'Compatível com a maioria dos dispositivos.', icon: '📹' });
+      } else if (recorderSupports('video/mp4')) {
+        presets.push({ id: 'video_mp4', title: 'Vídeo MP4', desc: 'Compatível com a maioria dos dispositivos.', icon: '📹' });
+      }
     } else if (this.detectedCategory === 'audio') {
       presets = [
         {
@@ -316,6 +346,15 @@ export class ConverterController {
           isDefault: true
         }
       ];
+      if (recorderSupports('audio/webm;codecs=opus')) {
+        presets.push({ id: 'audio_webm_opus', title: 'Áudio WebM · Opus', desc: 'Arquivo leve para uso na web.', icon: '🌐', mimeType: 'audio/webm;codecs=opus', extension: 'webm' });
+      }
+      if (recorderSupports('audio/ogg;codecs=opus')) {
+        presets.push({ id: 'audio_ogg_opus', title: 'Áudio OGG · Opus', desc: 'Formato aberto com boa compressão.', icon: '🎧', mimeType: 'audio/ogg;codecs=opus', extension: 'ogg' });
+      }
+      if (recorderSupports('audio/mp4;codecs=mp4a.40.2')) {
+        presets.push({ id: 'audio_mp4_aac', title: 'Áudio M4A · AAC', desc: 'Compatível com celulares e players.', icon: '📱', mimeType: 'audio/mp4;codecs=mp4a.40.2', extension: 'm4a' });
+      }
     } else if (this.detectedCategory === 'images') {
       presets = [
         {
@@ -338,18 +377,18 @@ export class ConverterController {
           icon: '🖼️'
         },
         {
-          id: 'webp',
-          title: 'Imagem WebP (Compacta)',
-          desc: 'Redução drástica de peso mantendo alta qualidade de visualização.',
-          icon: '🌐'
-        },
-        {
-          id: 'avif',
-          title: 'Imagem AVIF (Alta Eficiência)',
-          desc: 'Compressão moderna de altíssimo rendimento para a web.',
-          icon: '⚡'
+          id: 'bmp',
+          title: 'Imagem BMP',
+          desc: 'Bitmap sem compressão para editores e sistemas antigos.',
+          icon: '🧩'
         }
       ];
+      if (canvasSupportsMime('image/webp')) {
+        presets.push({ id: 'webp', title: 'Imagem WebP', desc: 'Boa qualidade em arquivo compacto.', icon: '🌐' });
+      }
+      if (canvasSupportsMime('image/avif')) {
+        presets.push({ id: 'avif', title: 'Imagem AVIF', desc: 'Alta eficiência para a web.', icon: '⚡' });
+      }
     } else if (this.detectedCategory === 'data') {
       const firstExt = (this.files[0]?.name.split('.').pop() || '').toLowerCase();
       if (firstExt === 'json') {
@@ -410,6 +449,7 @@ export class ConverterController {
       card.type = 'button';
       card.className = `conv-preset-card ${preset.id === this.selectedTargetFormat ? 'is-selected' : ''}`;
       card.setAttribute('data-preset-id', preset.id);
+      card.setAttribute('aria-pressed', String(preset.id === this.selectedTargetFormat));
 
       card.innerHTML = `
         <div class="conv-preset-icon">${preset.icon}</div>
@@ -441,11 +481,9 @@ export class ConverterController {
     // Atualiza classes ativas dos pills
     const pills = this.el.presetPillsContainer?.querySelectorAll('.conv-preset-card');
     pills?.forEach((pill) => {
-      if (pill.getAttribute('data-preset-id') === formatId) {
-        pill.classList.add('is-selected');
-      } else {
-        pill.classList.remove('is-selected');
-      }
+      const selected = pill.getAttribute('data-preset-id') === formatId;
+      pill.classList.toggle('is-selected', selected);
+      pill.setAttribute('aria-pressed', String(selected));
     });
 
     this._updateDiagnosticPanel();
@@ -473,13 +511,20 @@ export class ConverterController {
         video_audio_wav: 'Extrai a trilha de som completa em arquivo WAV de alta fidelidade sem perda.',
         video_snap_png: 'Salva uma foto em alta definição do segundo exato onde o player de vídeo estiver pausado.',
         video_snap_jpg: 'Salva uma foto compacta em JPG do frame atual do vídeo.',
-        video_webm: 'Transcodificação direta para WebM via aceleração de hardware nativa do navegador.',
+        video_webm_vp9: 'Transcodifica para WebM com codec de vídeo VP9.',
+        video_webm_vp8: 'Transcodifica para WebM com codec de vídeo VP8.',
+        video_webm: 'Transcodifica para WebM usando os codecs disponíveis no navegador.',
+        video_mp4: 'Transcodifica para MP4/H.264 quando o navegador oferece suporte nativo.',
         wav: 'Áudio universal 16-bit PCM compatível com WhatsApp Web e qualquer computador.',
+        audio_webm_opus: 'Reencoda para áudio Opus em contêiner WebM.',
+        audio_ogg_opus: 'Reencoda para áudio Opus em contêiner OGG.',
+        audio_mp4_aac: 'Reencoda para áudio AAC em contêiner M4A.',
         pdf: 'Consolida todas as imagens em páginas proporcionais em um único PDF.',
         png: 'Exporta imagem em PNG mantendo resolução original e transparência.',
         jpeg: 'Exporta imagem em JPG com fundo branco limpo para upload corporativo.',
         webp: 'Redução significativa de megabytes mantendo alta fidelidade visual.',
         avif: 'Compressão moderna de última geração com alta eficiência de dados.',
+        bmp: 'Bitmap sem compressão; o arquivo pode ficar maior que o original.',
         json: 'Array de objetos JSON estruturado com indentação legível de 2 espaços.',
         csv_br: 'Compatível diretamente com o Excel em português sem quebrar colunas (separador ";").',
         csv_intl: 'Padrão com separador vírgula (",") para importação em bancos de dados.'
@@ -504,16 +549,20 @@ export class ConverterController {
     }
 
     if (this.el.filesCountHeader) {
-      this.el.filesCountHeader.textContent = `Arquivos na Esteira (${this.files.length}):`;
+      const isData = this.detectedCategory === 'data';
+      const noun = isData
+        ? (this.files.length === 1 ? 'Planilha carregada' : 'Planilhas carregadas')
+        : (this.files.length === 1 ? 'Mídia carregada' : 'Mídias carregadas');
+      this.el.filesCountHeader.textContent = this.files.length === 1
+        ? noun
+        : `${noun} (${this.files.length})`;
     }
 
     this._renderFilesList();
 
-    if (this.detectedCategory === 'data') {
-      await this._renderDataPreview();
-    } else if (this.el.dataPreviewBox) {
-      this.el.dataPreviewBox.hidden = true;
-    }
+    // A tela de conversão mantém foco no arquivo e no formato de saída.
+    // A tabela de dados não faz parte do fluxo visual desta bancada.
+    if (this.el.dataPreviewBox) this.el.dataPreviewBox.hidden = true;
   }
 
   /**
@@ -690,7 +739,6 @@ export class ConverterController {
         audioWrapper.appendChild(audioEl);
         li.appendChild(audioWrapper);
       } else if (isImage) {
-        // Thumbnail de imagem em canvas
         const imgThumbWrap = document.createElement('div');
         imgThumbWrap.className = 'conv-img-thumb-wrap';
 
@@ -701,12 +749,7 @@ export class ConverterController {
           imgEl.src = dataUrl;
         });
 
-        const imgMeta = document.createElement('span');
-        imgMeta.className = 'conv-img-meta-badge';
-        imgMeta.textContent = 'Imagem Carregada';
-
         imgThumbWrap.appendChild(imgEl);
-        imgThumbWrap.appendChild(imgMeta);
         li.appendChild(imgThumbWrap);
       }
 
@@ -850,17 +893,23 @@ export class ConverterController {
       } else if (targetFormat === 'video_snap_png' || targetFormat === 'video_snap_jpg') {
         const fmt = targetFormat === 'video_snap_png' ? 'png' : 'jpeg';
         await this._processVideoSnapshot(fmt);
+      } else if (targetFormat.startsWith('video_webm_')) {
+        await this._processVideoTranscode(targetFormat.replace('video_', '').replace('_', '-'));
       } else if (targetFormat === 'video_webm') {
         await this._processVideoTranscode('webm');
+      } else if (targetFormat === 'video_mp4') {
+        await this._processVideoTranscode('mp4');
       }
       // 2. ÁUDIO
       else if (targetFormat === 'wav') {
         await this._processAudioConversion();
+      } else if (targetFormat.startsWith('audio_')) {
+        await this._processAudioToMedia(targetFormat);
       }
       // 3. IMAGENS
       else if (targetFormat === 'pdf') {
         await this._processImagesToPdf();
-      } else if (['png', 'jpeg', 'webp', 'avif'].includes(targetFormat)) {
+      } else if (['png', 'jpeg', 'webp', 'avif', 'bmp'].includes(targetFormat)) {
         await this._processImagesCrossFormat(targetFormat);
       }
       // 4. DADOS
@@ -909,9 +958,11 @@ export class ConverterController {
    * Captura snapshot do vídeo
    */
   async _processVideoSnapshot(format = 'png') {
-    for (const file of this.files) {
+    const previewPlayers = this.el.filesList?.querySelectorAll('.conv-video-player') || [];
+    for (let i = 0; i < this.files.length; i++) {
+      const file = this.files[i];
       this._showProgress(`Capturando quadro de "${file.name}"...`, 60);
-      const snap = await captureVideoFrame(file, 0, format);
+      const snap = await captureVideoFrame(file, previewPlayers[i]?.currentTime || 0, format);
       const ext = format === 'jpeg' ? 'jpg' : 'png';
       const outName = `${file.name.replace(/\.[^.]+$/, '')}_quadro.${ext}`;
       triggerFileDownload(snap.blob, outName, `image/${format}`);
@@ -925,7 +976,7 @@ export class ConverterController {
   /**
    * Transcodifica vídeo para WebM
    */
-  async _processVideoTranscode(format = 'webm') {
+  async _processVideoTranscode(format = 'webm-vp9') {
     for (let i = 0; i < this.files.length; i++) {
       const file = this.files[i];
       this._showProgress(`Transcodificando vídeo "${file.name}"...`, 20);
@@ -934,13 +985,15 @@ export class ConverterController {
         this._showProgress(`Transcodificando "${file.name}"...`, pct);
       });
 
-      const outName = `${file.name.replace(/\.[^.]+$/, '')}.${format}`;
+      const extension = res.mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
+      const outName = `${file.name.replace(/\.[^.]+$/, '')}.${extension}`;
       triggerFileDownload(res.blob, outName, res.mimeType);
     }
 
     this._hideProgress();
-    this._showResultCard('Vídeo Transcodificado!', `Arquivo exportado localmente no formato ${format.toUpperCase()}.`, false);
-    this.showToast(`Vídeo convertido para ${format.toUpperCase()}.`);
+    const formatLabel = format.toUpperCase().replace('-', ' ');
+    this._showResultCard('Vídeo Transcodificado!', `Arquivo exportado localmente no formato ${formatLabel}.`, false);
+    this.showToast(`Vídeo convertido para ${formatLabel}.`);
   }
 
   /**
@@ -972,6 +1025,34 @@ export class ConverterController {
       false
     );
     this.showToast('Áudio exportado em formato WAV universal.');
+  }
+
+  async _processAudioToMedia(formatId) {
+    const formats = {
+      audio_webm_opus: { mimeType: 'audio/webm;codecs=opus', extension: 'webm', label: 'WebM Opus' },
+      audio_ogg_opus: { mimeType: 'audio/ogg;codecs=opus', extension: 'ogg', label: 'OGG Opus' },
+      audio_mp4_aac: { mimeType: 'audio/mp4;codecs=mp4a.40.2', extension: 'm4a', label: 'M4A AAC' }
+    };
+    const format = formats[formatId];
+    if (!format || !recorderSupports(format.mimeType)) {
+      throw new Error('Este formato de áudio não está disponível neste navegador.');
+    }
+
+    for (let i = 0; i < this.files.length; i++) {
+      const file = this.files[i];
+      const basePercent = Math.round((i / this.files.length) * 80);
+      this._showProgress(`Convertendo áudio ${i + 1} de ${this.files.length}...`, basePercent);
+      const result = await convertAudioToMedia(file, format.mimeType, (subPercent) => {
+        const progress = basePercent + Math.round((subPercent / this.files.length) * 0.8);
+        this._showProgress(`Codificando ${file.name}...`, progress);
+      });
+      const outName = `${file.name.replace(/\.[^.]+$/, '')}.${format.extension}`;
+      triggerFileDownload(result.blob, outName, format.mimeType);
+    }
+
+    this._hideProgress();
+    this._showResultCard('Áudio convertido!', `${this.files.length} arquivo(s) exportado(s) em ${format.label}.`, false);
+    this.showToast(`Áudio convertido para ${format.label}.`);
   }
 
   /**
@@ -1055,7 +1136,7 @@ export class ConverterController {
    * Converte imagens para outro formato
    */
   async _processImagesCrossFormat(targetFormat) {
-    const mime = `image/${targetFormat}`;
+    const mime = targetFormat === 'bmp' ? 'image/bmp' : `image/${targetFormat}`;
     const ext = targetFormat === 'jpeg' ? 'jpg' : targetFormat;
 
     for (let i = 0; i < this.files.length; i++) {
@@ -1072,11 +1153,23 @@ export class ConverterController {
           canvas.height = img.height;
           const ctx = canvas.getContext('2d');
 
-          if (targetFormat === 'jpeg') {
+          if (targetFormat === 'jpeg' || targetFormat === 'bmp') {
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
           ctx.drawImage(img, 0, 0);
+
+          if (targetFormat === 'bmp') {
+            try {
+              const bmpBlob = this._encodeCanvasAsBmp(canvas);
+              releaseCanvasMemory(canvas);
+              resolve(bmpBlob);
+            } catch (err) {
+              releaseCanvasMemory(canvas);
+              reject(err);
+            }
+            return;
+          }
 
           canvas.toBlob(
             (b) => {
@@ -1103,6 +1196,41 @@ export class ConverterController {
       false
     );
     this.showToast(`Imagens convertidas para ${ext.toUpperCase()}.`);
+  }
+
+  _encodeCanvasAsBmp(canvas) {
+    const width = canvas.width;
+    const height = canvas.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) throw new Error('Não foi possível ler os pixels da imagem.');
+    const image = context.getImageData(0, 0, width, height);
+    const rowSize = Math.ceil((width * 3) / 4) * 4;
+    const pixelBytes = rowSize * height;
+    const buffer = new ArrayBuffer(54 + pixelBytes);
+    const view = new DataView(buffer);
+
+    view.setUint16(0, 0x4d42, true);
+    view.setUint32(2, buffer.byteLength, true);
+    view.setUint32(10, 54, true);
+    view.setUint32(14, 40, true);
+    view.setInt32(18, width, true);
+    view.setInt32(22, height, true);
+    view.setUint16(26, 1, true);
+    view.setUint16(28, 24, true);
+    view.setUint32(34, pixelBytes, true);
+
+    let offset = 54;
+    for (let y = height - 1; y >= 0; y--) {
+      for (let x = 0; x < width; x++) {
+        const source = (y * width + x) * 4;
+        view.setUint8(offset++, image.data[source + 2]);
+        view.setUint8(offset++, image.data[source + 1]);
+        view.setUint8(offset++, image.data[source]);
+      }
+      offset += rowSize - width * 3;
+    }
+
+    return new Blob([buffer], { type: 'image/bmp' });
   }
 
   async _processCsvToJson() {

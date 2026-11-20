@@ -176,9 +176,9 @@ export class MediaCompressorController {
       if (this.el.videoPreview && this.el.tagRes) {
         const w = this.el.videoPreview.videoWidth;
         const h = this.el.videoPreview.videoHeight;
-        if (w >= 1920 || h >= 1080) {
+        if (Math.min(w, h) >= 1080) {
           this.el.tagRes.textContent = `${w}x${h} (1080p FHD)`;
-        } else if (w >= 1280 || h >= 720) {
+        } else if (Math.min(w, h) >= 720) {
           this.el.tagRes.textContent = `${w}x${h} (720p HD)`;
         } else {
           this.el.tagRes.textContent = `${w}x${h}`;
@@ -363,36 +363,7 @@ export class MediaCompressorController {
       this.el.diagOriginalSize.textContent = formatBytes(originalSize);
     }
 
-    // Cálculo realista de estimativa baseado no tipo de mídia e no preset
-    let ratio = 0.5; // padrão 50%
-    if (this.selectedPreset === 'email') {
-      ratio = this.mediaType === 'image' ? 0.40 : this.mediaType === 'video' ? 0.35 : 0.45;
-    } else if (this.selectedPreset === 'portal') {
-      ratio = this.mediaType === 'image' ? 0.25 : this.mediaType === 'video' ? 0.20 : 0.28;
-    } else if (this.selectedPreset === 'whatsapp') {
-      ratio = this.mediaType === 'image' ? 0.18 : this.mediaType === 'video' ? 0.15 : 0.22;
-    } else if (this.selectedPreset === 'balanced') {
-      ratio = this.mediaType === 'image' ? 0.65 : this.mediaType === 'video' ? 0.55 : 0.60;
-    }
-
-    const estimatedBytes = Math.round(originalSize * ratio);
-    const savingsPercent = Math.round((1 - ratio) * 100);
-
-    if (this.el.diagTargetEstimate) {
-      this.el.diagTargetEstimate.textContent = `~${formatBytes(estimatedBytes)}`;
-    }
-
-    if (this.el.diagSavingsBadge) {
-      this.el.diagSavingsBadge.textContent = `-${savingsPercent}% est.`;
-    }
-
-    // Atualiza o Medidor Gráfico Comparativo de Peso
-    if (this.el.weightOrig) this.el.weightOrig.textContent = `Original: ${formatBytes(originalSize)}`;
-    if (this.el.weightEst) this.el.weightEst.textContent = `Novo: ~${formatBytes(estimatedBytes)}`;
-    if (this.el.weightSavings) this.el.weightSavings.textContent = `-${savingsPercent}%`;
-    if (this.el.weightFill) {
-      this.el.weightFill.style.width = `${Math.min(100, Math.max(10, savingsPercent))}%`;
-    }
+    this._updateOutputSize(this.currentFile);
 
     // Descrição textual do preset ativo
     const presetsGroup = MEDIA_PRESETS[this.mediaType || 'image'];
@@ -402,9 +373,31 @@ export class MediaCompressorController {
     }
   }
 
+  _updateOutputSize(file, outputBytes) {
+    const measured = Number.isFinite(outputBytes);
+    const ratio = measured && file.size > 0 ? 100 * outputBytes / file.size : 100;
+    const change = measured ? Number((ratio - 100).toFixed(1)) : 0;
+    const size = measured ? formatBytes(outputBytes) : 'Após compactar';
+    const percent = measured ? (change > 0 ? '+' : '') + change + '%' : '';
+    if (this.el.diagTargetEstimate) this.el.diagTargetEstimate.textContent = size;
+    if (this.el.diagSavingsBadge) this.el.diagSavingsBadge.textContent = percent;
+    if (this.el.weightOrig) this.el.weightOrig.textContent = 'Original: ' + formatBytes(file.size);
+    if (this.el.weightEst) this.el.weightEst.textContent = size;
+    if (this.el.weightSavings) this.el.weightSavings.textContent = percent;
+    const track = this.el.weightFill?.parentElement;
+    if (track) {
+      track.hidden = !measured;
+      track.setAttribute('aria-valuenow', String(Math.min(100, ratio)));
+      this.el.weightFill.style.width = Math.min(100, ratio) + '%';
+    }
+  }
+
   async executeCompression() {
     if (!this.currentFile || this.isProcessing) return;
 
+    const file = this.currentFile;
+    const mediaType = this.mediaType;
+    const preset = this.selectedPreset;
     this.isProcessing = true;
     this._setButtonState(true);
     soundFx.playScan();
@@ -420,26 +413,29 @@ export class MediaCompressorController {
       let result;
 
       if (this.mediaType === 'image') {
-        result = await compressImageFile(this.currentFile, options, (p) => {
+        result = await compressImageFile(file, options, (p) => {
           this._updateProgress(p, `Processando imagem (${p}%)...`);
         });
       } else if (this.mediaType === 'video') {
-        result = await compressVideoFile(this.currentFile, options, (p) => {
+        result = await compressVideoFile(file, options, (p) => {
           this._updateProgress(p, `Compactando quadros de vídeo (${p}%)...`);
         });
       } else if (this.mediaType === 'audio') {
-        result = await compressAudioFile(this.currentFile, options, (p) => {
+        result = await compressAudioFile(file, options, (p) => {
           this._updateProgress(p, `Reamostrando e compactando áudio (${p}%)...`);
         });
       }
 
+      if (this.currentFile !== file) return;
+      if (this.selectedPreset === preset) this._updateOutputSize(file, result.blob.size);
       this._updateProgress(100, 'Compactação concluída com sucesso!');
 
       // Gera download imediato do arquivo otimizado
-      const originalName = this.currentFile.name;
+      const originalName = file.name;
       const dotIdx = originalName.lastIndexOf('.');
       const baseName = dotIdx > 0 ? originalName.slice(0, dotIdx) : originalName;
-      const extension = this.mediaType === 'image' && options.format === 'webp'
+      const extension = result.wasFallback ? (dotIdx > 0 ? originalName.slice(dotIdx) : '')
+        : mediaType === 'image' && result.blob.type === 'image/webp'
         ? '.webp'
         : this.mediaType === 'video'
         ? '.webm'
@@ -462,7 +458,7 @@ export class MediaCompressorController {
         if (this.el.resultStats) {
           if (result.wasFallback) {
             this.el.resultStats.textContent =
-              `O arquivo original (${formatBytes(result.originalSize)}) já estava com densidade máxima ideal. Nenhuma compressão prejudicial foi forçada.`;
+              `O arquivo original (${formatBytes(result.originalSize)}) foi mantido porque a versão gerada não ficou menor.`;
           } else {
             this.el.resultStats.textContent =
               `${formatBytes(result.originalSize)} ➔ ${formatBytes(result.compressedSize)} (Redução real de ${result.ratio}%).`;

@@ -17,37 +17,19 @@ import { soundFx } from '../utils/sound-fx.js';
 
 const MODES = ['desk', 'pdf', 'converter', 'compressor', 'text'];
 
-const CARD_COLORS = {
-  pdf: { r: 239, g: 68, b: 68 },       // Vermelho vibrante
-  text: { r: 16, g: 185, b: 129 },     // Verde Esmeralda
-  compressor: { r: 2, g: 132, b: 199 }, // Azul Cerúleo
-  converter: { r: 245, g: 158, b: 11 }  // Âmbar Dourado
-};
-
 /**
- * Motor de Partículas Reativas em Canvas (PR19.1 - Victor, VISIO & CODIUM)
- * Efeito visual dinâmico com interpolação de cor em tempo real no hover dos cards.
- * Zero impacto em background: pausa em 0% CPU quando fora da Mesa.
+ * Cena aquática contínua com bolhas ambientes e bolhas emitidas pelos cartões.
  */
 class DeskParticleEngine {
   constructor(canvas) {
     this.canvas = canvas;
     if (!canvas) return;
     this.ctx = canvas.getContext('2d');
-    this.particles = [];
+    this.bubbles = [];
     this.animId = null;
     this.isActive = false;
 
-    // Cores de base e interpolação (lerp)
-    this.baseRGB = { r: 148, g: 163, b: 184 }; // Slate neutro elegante
-    this.currentRGB = { ...this.baseRGB };
-    this.targetRGB = { ...this.baseRGB };
-
-    // Aura Luminosa de Fundo (PR19.2 - Visibilidade Vibrante)
-    this.currentAuraAlpha = 0;
-    this.targetAuraAlpha = 0;
-    this.auraPos = { x: 0, y: 0 };
-    this.targetAuraPos = { x: 0, y: 0 };
+    this.focus = null;
 
     this.width = 0;
     this.height = 0;
@@ -63,7 +45,6 @@ class DeskParticleEngine {
     if (!this.canvas) return;
     this.resize();
     window.addEventListener('resize', this.resize);
-    this._createParticles();
   }
 
   resize() {
@@ -78,48 +59,84 @@ class DeskParticleEngine {
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.scale(this.dpr, this.dpr);
 
-    if (this.auraPos.x === 0 && this.auraPos.y === 0) {
-      this.auraPos = { x: this.width / 2, y: this.height / 2 };
-      this.targetAuraPos = { ...this.auraPos };
-    }
+    this._createBubbles();
   }
 
-  _createParticles() {
-    // Densidade calibrada para alta visibilidade sem poluir
-    const count = Math.min(Math.max(Math.floor(this.width / 15), 45), 75);
-    this.particles = [];
+  _createBubbles() {
+    const count = Math.min(32, Math.max(10, Math.floor(this.width / 62)));
+    this.bubbles = [];
     for (let i = 0; i < count; i++) {
-      this.particles.push({
+      this.bubbles.push({
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: (Math.random() - 0.5) * 0.7,
-        size: Math.random() * 2.8 + 2.2, // 2.2px a 5.0px (claramente visíveis)
-        baseAlpha: Math.random() * 0.35 + 0.35,
-        phase: Math.random() * Math.PI * 2
+        radius: Math.random() * 6 + 2.5,
+        rise: Math.random() * 0.75 + 0.3,
+        drift: Math.random() * 0.65 + 0.25,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.3 + 0.42,
+        emitted: false
       });
     }
   }
 
-  setTargetColor(r, g, b, focalX, focalY) {
-    this.targetRGB = { r, g, b };
-    this.targetAuraAlpha = 0.75; // Aura bem evidente e nítida
-    if (typeof focalX === 'number' && typeof focalY === 'number') {
-      this.targetAuraPos = { x: focalX, y: focalY };
+  setFocusPoint(x, y, mode, cardWidth, cardHeight) {
+    const isNewFocus = !this.focus || this.focus.mode !== mode;
+    this.focus = { x, y, mode };
+    if (isNewFocus) this._emitButtonBubbles(x, y, cardWidth, cardHeight);
+  }
+
+  clearFocus() {
+    this.focus = null;
+  }
+
+  _emitButtonBubbles(x, y, cardWidth = 260, cardHeight = 150) {
+    for (let index = 0; index < 8; index++) {
+      const side = index % 2 === 0 ? -1 : 1;
+      const radius = Math.random() * 3.4 + 2.1;
+      this.bubbles.push({
+        x: x + side * (cardWidth / 2 + radius + 2 + Math.random() * 5),
+        y: y + cardHeight * (0.1 + Math.random() * 0.36),
+        radius,
+        rise: Math.random() * 0.95 + 0.85,
+        drift: Math.random() * 0.8 + 0.45,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.2 + 0.6,
+        emitted: true,
+        age: 0,
+        life: Math.random() * 1.4 + 2.2,
+        direction: side
+      });
     }
   }
 
-  resetTargetColor() {
-    this.targetRGB = { ...this.baseRGB };
-    this.targetAuraAlpha = 0;
+  emitImportBubbles(x, y) {
+    if (!this.width || !this.height) return;
+    const count = 34;
+    for (let index = 0; index < count; index++) {
+      const spread = Math.random() * 115 - 57.5;
+      const radius = Math.random() * 5.4 + 3.2;
+      this.bubbles.push({
+        x: Math.max(0, Math.min(this.width, x + spread)),
+        y: y + Math.random() * 38 - 12,
+        radius,
+        rise: Math.random() * 1.35 + 1.15,
+        drift: Math.random() * 1.1 + .55,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * .18 + .64,
+        emitted: true,
+        age: 0,
+        life: Math.random() * 1.8 + 2.8,
+        direction: Math.random() < .5 ? -1 : 1
+      });
+    }
   }
 
   resume() {
-    if (this.isActive) return;
+    if (this.isActive || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     this.isActive = true;
     this.resize();
-    if (this.particles.length === 0) {
-      this._createParticles();
+    if (this.bubbles.length === 0) {
+      this._createBubbles();
     }
     this.loop();
   }
@@ -138,94 +155,72 @@ class DeskParticleEngine {
   loop() {
     if (!this.isActive) return;
 
-    // Interpolação suave e responsiva de cor e aura
-    this.currentRGB.r += (this.targetRGB.r - this.currentRGB.r) * 0.09;
-    this.currentRGB.g += (this.targetRGB.g - this.currentRGB.g) * 0.09;
-    this.currentRGB.b += (this.targetRGB.b - this.currentRGB.b) * 0.09;
-
-    this.currentAuraAlpha += (this.targetAuraAlpha - this.currentAuraAlpha) * 0.08;
-    this.auraPos.x += (this.targetAuraPos.x - this.auraPos.x) * 0.1;
-    this.auraPos.y += (this.targetAuraPos.y - this.auraPos.y) * 0.1;
-
-    const r = Math.round(this.currentRGB.r);
-    const g = Math.round(this.currentRGB.g);
-    const b = Math.round(this.currentRGB.b);
-
     this.ctx.clearRect(0, 0, this.width, this.height);
-
-    // 1. AURA AMBIENTE RADIAL EXPANSIVA (Glow atmosférico que muda de cor de forma inconfundível)
-    if (this.currentAuraAlpha > 0.01) {
-      const auraRadius = Math.max(this.width, this.height) * 0.75;
-      const auraGradient = this.ctx.createRadialGradient(
-        this.auraPos.x, this.auraPos.y, 30,
-        this.auraPos.x, this.auraPos.y, auraRadius
-      );
-      auraGradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${this.currentAuraAlpha * 0.22})`);
-      auraGradient.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${this.currentAuraAlpha * 0.11})`);
-      auraGradient.addColorStop(0.7, `rgba(${r}, ${g}, ${b}, ${this.currentAuraAlpha * 0.03})`);
-      auraGradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-      this.ctx.fillStyle = auraGradient;
-      this.ctx.fillRect(0, 0, this.width, this.height);
-    }
-
-    const maxDist = 120;
-    const len = this.particles.length;
-
-    // 2. Linhas conectivas com brilho e espessura nítidos
-    for (let i = 0; i < len; i++) {
-      const p1 = this.particles[i];
-      for (let j = i + 1; j < len; j++) {
-        const p2 = this.particles[j];
-        const dx = p1.x - p2.x;
-        const dy = p1.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < maxDist) {
-          const proximity = 1 - dist / maxDist;
-          const lineAlpha = proximity * (0.22 + this.currentAuraAlpha * 0.38);
-          this.ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${lineAlpha})`;
-          this.ctx.lineWidth = 1.2 + this.currentAuraAlpha * 0.6;
-          this.ctx.beginPath();
-          this.ctx.moveTo(p1.x, p1.y);
-          this.ctx.lineTo(p2.x, p2.y);
-          this.ctx.stroke();
-        }
-      }
-    }
-
-    // 3. Pontos luminosos com pulso orgânico e halo
-    const isThemed = this.currentAuraAlpha > 0.05;
-    for (let i = 0; i < len; i++) {
-      const p = this.particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.phase += 0.035;
-
-      if (p.x < 0) p.x = this.width;
-      else if (p.x > this.width) p.x = 0;
-      if (p.y < 0) p.y = this.height;
-      else if (p.y > this.height) p.y = 0;
-
-      const pulseSize = p.size + Math.sin(p.phase) * 0.8;
-      const alpha = Math.min(1, p.baseAlpha + this.currentAuraAlpha * 0.38);
-
-      // Desenha halo suave ao redor da partícula
-      if (isThemed) {
-        this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.4})`;
-        this.ctx.beginPath();
-        this.ctx.arc(p.x, p.y, pulseSize * 1.8, 0, Math.PI * 2);
-        this.ctx.fill();
-      }
-
-      this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-      this.ctx.beginPath();
-      this.ctx.arc(p.x, p.y, pulseSize, 0, Math.PI * 2);
-      this.ctx.fill();
-    }
+    this._drawBubbles();
 
     this.animId = requestAnimationFrame(this.loop);
   }
+
+  _drawBubbles() {
+    const darkTheme = document.body.dataset.studioTheme === 'dark';
+    if (!darkTheme) {
+      this.bubbles = this.bubbles.filter((bubble) => !bubble.emitted);
+      return;
+    }
+    const [bubbleR, bubbleG, bubbleB] = [131, 208, 224];
+    for (let index = this.bubbles.length - 1; index >= 0; index--) {
+      const bubble = this.bubbles[index];
+      bubble.phase += bubble.drift * 0.018;
+      bubble.y -= bubble.rise;
+      bubble.x += Math.sin(bubble.phase) * bubble.drift * 0.32 + (bubble.direction || 0) * (bubble.emitted ? 0.08 : 0);
+      if (bubble.emitted) {
+        bubble.age += 1 / 60;
+        if (bubble.age >= bubble.life) {
+          this.bubbles.splice(index, 1);
+          continue;
+        }
+      }
+      if (bubble.y < -bubble.radius * 2) {
+        if (bubble.emitted) {
+          this.bubbles.splice(index, 1);
+          continue;
+        }
+        bubble.y = this.height + bubble.radius * 2;
+        bubble.x = Math.random() * this.width;
+      }
+      const wobble = Math.sin(bubble.phase * 0.7) * bubble.radius * 0.08;
+      const radius = bubble.radius + wobble;
+      const fade = bubble.emitted ? Math.min(1, (bubble.life - bubble.age) / 0.6) : 1;
+      const alpha = bubble.alpha * fade;
+      if (!bubble.emitted) {
+        this.ctx.beginPath();
+        this.ctx.arc(bubble.x, bubble.y, radius, 0, Math.PI * 2);
+        this.ctx.strokeStyle = `rgba(${bubbleR}, ${bubbleG}, ${bubbleB}, ${alpha})`;
+        this.ctx.lineWidth = 0.75;
+        this.ctx.stroke();
+        continue;
+      }
+      const sphere = this.ctx.createRadialGradient(
+        bubble.x - radius * 0.34, bubble.y - radius * 0.38, radius * 0.05,
+        bubble.x, bubble.y, radius
+      );
+      sphere.addColorStop(0, `rgba(255, 255, 255, ${alpha * 0.64})`);
+      sphere.addColorStop(.55, `rgba(${bubbleR}, ${bubbleG}, ${bubbleB}, ${alpha * 0.18})`);
+      sphere.addColorStop(1, `rgba(${bubbleR}, ${bubbleG}, ${bubbleB}, ${alpha * 0.42})`);
+      this.ctx.beginPath();
+      this.ctx.arc(bubble.x, bubble.y, radius, 0, Math.PI * 2);
+      this.ctx.fillStyle = sphere;
+      this.ctx.fill();
+      this.ctx.strokeStyle = `rgba(${bubbleR}, ${bubbleG}, ${bubbleB}, ${alpha * 0.78})`;
+      this.ctx.lineWidth = Math.max(.8, radius * .09);
+      this.ctx.stroke();
+      this.ctx.beginPath();
+      this.ctx.ellipse(bubble.x - radius * .32, bubble.y - radius * .34, radius * .16, radius * .1, -.55, 0, Math.PI * 2);
+      this.ctx.fillStyle = `rgba(255, 255, 255, ${alpha * .78})`;
+      this.ctx.fill();
+    }
+  }
+
 }
 
 class DeskAdminOrchestrator {
@@ -284,27 +279,12 @@ class DeskAdminOrchestrator {
   }
 
   _bindNavigation() {
-    // Botões da Mesa de Trabalho: Efeito Hover em Partículas + Zoom Portal no Clique (PR19.1)
+    // Botões da Mesa de Trabalho: campo de partículas localizado + navegação
     this.el.deskCards.forEach((card) => {
       const targetMode = card.getAttribute('data-desk-card');
-      const color = CARD_COLORS[targetMode];
 
-      // Quando o mouse passa por cima, as partículas e o background assumem a cor do ícone com aura focal
       card.addEventListener('mouseenter', () => {
         soundFx.playHover();
-        if (color && this.particleEngine) {
-          const rect = card.getBoundingClientRect();
-          const canvasRect = this.particleEngine.canvas?.getBoundingClientRect();
-          const focalX = canvasRect ? (rect.left + rect.width / 2) - canvasRect.left : rect.left + rect.width / 2;
-          const focalY = canvasRect ? (rect.top + rect.height / 2) - canvasRect.top : rect.top + rect.height / 2;
-          this.particleEngine.setTargetColor(color.r, color.g, color.b, focalX, focalY);
-        }
-      });
-
-      card.addEventListener('mouseleave', () => {
-        if (this.particleEngine) {
-          this.particleEngine.resetTargetColor();
-        }
       });
 
       // Clique com transição cinemática de Zoom Portal em Tela Cheia
@@ -434,46 +414,8 @@ class DeskAdminOrchestrator {
    * @param {'pdf'|'converter'|'compressor'|'text'} targetMode
    */
   triggerPortalTransition(card, targetMode) {
-    const icon = card.querySelector('.desk-card-icon');
-    const overlay = document.getElementById('portal-transition-overlay');
-    const morphCircle = document.getElementById('portal-morph-circle');
-    const morphIcon = document.getElementById('portal-morph-icon');
-
-    if (!overlay || !morphCircle || !icon) {
-      this.switchMode(targetMode);
-      return;
-    }
-
-    const rect = icon.getBoundingClientRect();
-    const style = window.getComputedStyle(icon);
-
-    morphCircle.style.left = `${rect.left}px`;
-    morphCircle.style.top = `${rect.top}px`;
-    morphCircle.style.width = `${rect.width}px`;
-    morphCircle.style.height = `${rect.height}px`;
-    morphCircle.style.background = style.background || style.backgroundColor;
-    morphCircle.style.boxShadow = style.boxShadow;
-
-    if (morphIcon) {
-      morphIcon.innerHTML = icon.innerHTML;
-    }
-
-    overlay.hidden = false;
-    overlay.style.opacity = '1';
-    morphCircle.classList.remove('is-animating');
-    // Força reflow no elemento
-    void morphCircle.offsetWidth;
-    morphCircle.classList.add('is-animating');
-
-    // Ao cobrir a tela (380ms), alterna o painel no DOM e faz fade suave da cortina
-    setTimeout(() => {
-      this.switchMode(targetMode);
-      overlay.style.opacity = '0';
-      setTimeout(() => {
-        overlay.hidden = true;
-        morphCircle.classList.remove('is-animating');
-      }, 240);
-    }, 380);
+    // Short CSS entrance respects reduced motion.
+    this.switchMode(targetMode);
   }
 
   /**
@@ -491,17 +433,13 @@ class DeskAdminOrchestrator {
       panel.classList.toggle('active', isMatch);
     });
 
-    // Motor de partículas: ativo na Mesa de Trabalho, pausado nas bancadas para máxima legibilidade
+    const globalBack = document.getElementById('btn-return-desk-global');
+    if (globalBack) globalBack.hidden = mode === 'desk';
+
+    // O ambiente aquático acompanha a Mesa e todas as bancadas.
     if (this.particleEngine) {
-      if (mode === 'desk') {
-        this.particleEngine.resume();
-        this.particleEngine.resetTargetColor();
-      } else {
-        // Nas bancadas utilitárias, o foco é 100% no documento e na clareza visual:
-        // Pausa as partículas e limpa a tela para manter o canvas nítido e 0% CPU
-        this.particleEngine.resetTargetColor();
-        this.particleEngine.pause();
-      }
+      this.particleEngine.clearFocus();
+      this.particleEngine.resume();
     }
   }
 
@@ -521,6 +459,7 @@ class DeskAdminOrchestrator {
 
 document.addEventListener('DOMContentLoaded', () => {
   const app = new DeskAdminOrchestrator();
-  app.init();
+  app.init().then(() => initStudio(app));
 });
 
+import { initStudio } from './studio.js';

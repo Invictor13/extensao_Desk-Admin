@@ -7272,6 +7272,168 @@ body.is-tab-mode .desk-container,
   transform: translateY(-1px);
 }
 
+/* Modal de compactação: contraste consistente nos dois temas e entrada suave. */
+#pdf-export-modal:not([hidden]) .modal-backdrop {
+  animation: exportBackdropIn 220ms ease-out both;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+#pdf-export-modal .modal-export-window {
+  border: 1px solid #cbd5e1;
+  animation: exportModalIn 300ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+#pdf-export-modal .modal-header,
+#pdf-export-modal .modal-footer {
+  padding: 16px 20px;
+}
+
+#pdf-export-modal .modal-title {
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+#pdf-export-modal .modal-submeta {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#pdf-export-modal .export-confirm-body {
+  padding: 22px 24px;
+}
+
+#pdf-export-modal .export-confirm-card {
+  background: #f1f7ff;
+  border-color: #c7dcf5;
+  box-shadow: inset 3px 0 0 #3b82f6;
+  padding: 18px 20px;
+  animation: exportCardIn 380ms 70ms ease-out both;
+}
+
+#pdf-export-modal .confirm-stat-label {
+  color: #334155 !important;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#pdf-export-modal .confirm-stat-val {
+  color: #087443 !important;
+  font-size: 17px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+#pdf-export-modal .confirm-note-text {
+  color: #475569 !important;
+  border-color: #d5e2f0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+#pdf-export-modal .export-success-body {
+  padding: 26px 24px;
+}
+
+#pdf-export-modal .export-success-icon-wrap {
+  box-shadow: 0 0 0 8px rgba(34, 197, 94, .08);
+  animation: successHaloIn 500ms ease-out both;
+}
+
+#pdf-export-modal .export-success-filename {
+  color: #172033 !important;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+#pdf-export-modal .export-comparison-box {
+  background: #f1f5f9;
+  border-color: #d5e0ec;
+  min-height: 82px;
+}
+
+#pdf-export-modal .comp-label { color: #52637a !important; font-size: 13px; }
+#pdf-export-modal .comp-val { color: #27364b !important; font-size: 16px; }
+#pdf-export-modal .comp-highlight { color: #087443 !important; }
+#pdf-export-modal .comp-arrow { color: #64748b !important; }
+#pdf-export-modal .comp-badge { color: #126b3b !important; background: #d9fbe7; font-size: 14px; }
+
+#pdf-export-modal .btn-modal-close {
+  width: 38px;
+  height: 38px;
+  font-size: 17px;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .export-confirm-card,
+body[data-studio-theme="dark"] #pdf-export-modal .export-comparison-box {
+  background: #26384e !important;
+  border-color: #526b88 !important;
+  box-shadow: inset 3px 0 0 #60a5fa;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .confirm-stat-label,
+body[data-studio-theme="dark"] #pdf-export-modal .confirm-note-text,
+body[data-studio-theme="dark"] #pdf-export-modal .comp-label {
+  color: #d8e4f2 !important;
+  -webkit-text-fill-color: #d8e4f2 !important;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .confirm-stat-val,
+body[data-studio-theme="dark"] #pdf-export-modal .export-success-filename,
+body[data-studio-theme="dark"] #pdf-export-modal .comp-val {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .comp-highlight {
+  color: #6ee7a8 !important;
+  -webkit-text-fill-color: #6ee7a8 !important;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .confirm-note-text {
+  border-color: #526b88;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .comp-badge {
+  background: #14532d !important;
+  color: #bbf7d0 !important;
+  -webkit-text-fill-color: #bbf7d0 !important;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .btn-modal-close {
+  background: #26384e !important;
+  border-color: #607894 !important;
+  color: #e7f0fb !important;
+}
+
+@keyframes exportBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes exportModalIn {
+  from { opacity: 0; transform: translateY(12px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes exportCardIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes successHaloIn {
+  from { opacity: 0; transform: scale(.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pdf-export-modal:not([hidden]) .modal-backdrop,
+  #pdf-export-modal .modal-export-window,
+  #pdf-export-modal .export-confirm-card,
+  #pdf-export-modal .export-success-icon-wrap {
+    animation: none !important;
+  }
+}
 
 
 
@@ -7279,3 +7441,16 @@ body.is-tab-mode .desk-container,
 
 
 
+
+
+/* Resultados medidos e aviso de compactação no tema escuro. */
+#pdf-estimate-bar[hidden],
+.comp-weight-track[hidden] {
+  display: none !important;
+}
+
+body[data-studio-theme="dark"] #pdf-export-modal .export-guard-notice {
+  background: #16364a;
+  border-color: #567b92;
+  color: #e0f2fe !important;
+}

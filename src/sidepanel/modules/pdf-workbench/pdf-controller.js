@@ -14,8 +14,7 @@ import {
 } from '../../../services/pdf/pdf-engine.js';
 import {
   processAndExportPdf,
-  COMPRESSION_PRESETS,
-  estimateOutputSize
+  COMPRESSION_PRESETS
 } from '../../../services/pdf/pdf-compressor.js';
 import {
   applyStampAndNumberingToPdf,
@@ -115,9 +114,12 @@ export class PdfWorkbenchController {
 
       // Rodapé de Compactação e Exportação
       compressionModeSelect: document.getElementById('pdf-compression-mode'),
+      compressionEnabledToggle: document.getElementById('pdf-compress-enabled'),
       sizeEstimatePill: document.getElementById('pdf-size-estimate-pill'),
       estimateOrigSize: document.getElementById('pdf-estimate-orig-size'),
       estimateText: document.getElementById('pdf-estimate-text'),
+      estimateBar: document.getElementById('pdf-estimate-bar'),
+      estimateBarFill: document.getElementById('pdf-estimate-bar-fill'),
       presetHint: document.getElementById('pdf-preset-hint'),
       btnExportPdf: document.getElementById('btn-pdf-export'),
 
@@ -336,6 +338,29 @@ export class PdfWorkbenchController {
 
     // Seletor de Modo de Compactação / Presets
     this.el.compressionModeSelect?.addEventListener('change', () => {
+      soundFx.playToggle();
+      const mode = this.el.compressionModeSelect.value;
+      if (mode !== 'none') this.lastCompressionMode = mode;
+      if (this.el.compressionEnabledToggle) {
+        this.el.compressionEnabledToggle.checked = mode !== 'none';
+        this.el.compressionModeSelect.disabled = mode === 'none';
+      }
+      this._updateCompressionAndFidelityUi();
+    });
+    this.lastCompressionMode = this.el.compressionModeSelect?.value || 'medium';
+    this.el.compressionEnabledToggle?.addEventListener('change', () => {
+      const select = this.el.compressionModeSelect;
+      if (!select) return;
+
+      if (this.el.compressionEnabledToggle.checked) {
+        select.value = this.lastCompressionMode || 'medium';
+        select.disabled = false;
+      } else {
+        if (select.value !== 'none') this.lastCompressionMode = select.value;
+        select.value = 'none';
+        select.disabled = true;
+      }
+
       soundFx.playToggle();
       this._updateCompressionAndFidelityUi();
     });
@@ -614,30 +639,16 @@ export class PdfWorkbenchController {
     card.draggable = true;
     card.dataset.pageId = item.id;
 
-    // Topo do Cartão: Checkbox + Numeração + Tag de Orientação
+    // Topo do cartão: número da página e orientação
     const header = document.createElement('div');
     header.className = 'page-card-header';
 
-    const selectLabel = document.createElement('label');
-    selectLabel.className = 'page-select-wrap';
-    selectLabel.title = 'Selecionar página (use Shift+Clique para intervalo)';
-
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.className = 'page-select-chk';
-    checkbox.checked = item.selected;
-    checkbox.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.pagePlanState.toggleSelectPage(item.id, checkbox.checked, e.shiftKey);
-      this._syncGridDomOrderAndState();
-    });
-
+    const pageHeading = document.createElement('span');
+    pageHeading.className = 'page-select-wrap';
     const pageNumSpan = document.createElement('span');
     pageNumSpan.className = 'page-seq-number';
     pageNumSpan.textContent = `Pág. ${currentPositionIndex + 1}`;
-
-    selectLabel.appendChild(checkbox);
-    selectLabel.appendChild(pageNumSpan);
+    pageHeading.appendChild(pageNumSpan);
 
     const badgesGroup = document.createElement('div');
     badgesGroup.className = 'page-badges-group';
@@ -654,21 +665,26 @@ export class PdfWorkbenchController {
     badgesGroup.appendChild(origBadge);
     badgesGroup.appendChild(rotBadge);
 
-    header.appendChild(selectLabel);
+    header.appendChild(pageHeading);
     header.appendChild(badgesGroup);
 
     // Palco da Miniatura com proporção preservada (clique duplo abre Lupa/Quick Preview)
     const stage = document.createElement('div');
     stage.className = 'page-thumb-stage';
-    stage.title = 'Clique para selecionar • Duplo-clique para ampliar (Lupa)';
+    stage.tabIndex = 0;
+    stage.setAttribute('role', 'button');
+    stage.setAttribute('aria-label', `Ampliar página ${currentPositionIndex + 1}`);
+    stage.title = 'Clique para ampliar a página';
     stage.addEventListener('click', (e) => {
       if (e.target.closest('.page-card-overlay')) return;
-      this.pagePlanState.toggleSelectPage(item.id, undefined, e.shiftKey);
-      this._syncGridDomOrderAndState();
-    });
-    stage.addEventListener('dblclick', (e) => {
-      e.stopPropagation();
       this._openPagePreview(item);
+    });
+    stage.addEventListener('keydown', (e) => {
+      if (e.target.closest('.page-card-overlay')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this._openPagePreview(item);
+      }
     });
 
     const canvasWrap = document.createElement('div');
@@ -710,6 +726,17 @@ export class PdfWorkbenchController {
       this._openPagePreview(item);
     });
 
+    const btnDownload = document.createElement('button');
+    btnDownload.type = 'button';
+    btnDownload.className = 'btn-card-overlay btn-card-download';
+    btnDownload.title = 'Baixar esta página em um PDF separado';
+    btnDownload.setAttribute('aria-label', `Baixar página ${currentPositionIndex + 1}`);
+    btnDownload.innerHTML = '<svg class="pdf-card-download-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"></path></svg>';
+    btnDownload.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._downloadSinglePage(item, btnDownload);
+    });
+
     const btnDelete = document.createElement('button');
     btnDelete.type = 'button';
     btnDelete.className = 'btn-card-overlay btn-card-del';
@@ -722,6 +749,7 @@ export class PdfWorkbenchController {
 
     overlay.appendChild(btnRot);
     overlay.appendChild(btnPreview);
+    overlay.appendChild(btnDownload);
     overlay.appendChild(btnDelete);
     stage.appendChild(overlay);
 
@@ -789,10 +817,11 @@ export class PdfWorkbenchController {
 
     // Cabeçalho do documento
     if (this.el.docName) {
+      const displayName = this.activeDoc.name.replace(/\.pdf$/i, '');
       if (this.documents.size > 1) {
-        this.el.docName.textContent = `${this.activeDoc.name} (+${this.documents.size - 1} anexo(s))`;
+        this.el.docName.textContent = `${displayName} (+${this.documents.size - 1} anexo(s))`;
       } else {
-        this.el.docName.textContent = this.activeDoc.name;
+        this.el.docName.textContent = displayName;
       }
       this.el.docName.title = this.activeDoc.name;
     }
@@ -863,6 +892,8 @@ export class PdfWorkbenchController {
 
       const btnDel = card.querySelector('.btn-card-del');
       if (btnDel) btnDel.disabled = items.length <= 1;
+      const btnDownload = card.querySelector('.btn-card-download');
+      if (btnDownload) btnDownload.setAttribute('aria-label', `Baixar página ${idx + 1}`);
     });
 
     // Atualiza barra de seleção em lote
@@ -911,38 +942,7 @@ export class PdfWorkbenchController {
       this.el.presetHint.textContent = preset.hint;
     }
 
-    // Calcula estimativa dinâmica real baseada nos bytes dos arquivos importados e páginas ativas
-    let totalBytes = 0;
-    for (const doc of this.documents.values()) {
-      totalBytes += doc.size || doc.originalBytes?.byteLength || 0;
-    }
-    const items = this.pagePlanState.getItems();
-    let totalOriginalPages = 0;
-    for (const doc of this.documents.values()) {
-      totalOriginalPages += doc.fidelityReport?.pageCount || 0;
-    }
-    if (totalOriginalPages === 0) totalOriginalPages = items.length;
-
-    const estimate = estimateOutputSize(
-      totalBytes,
-      items.length,
-      totalOriginalPages,
-      mode
-    );
-
-    if (this.el.estimateOrigSize) {
-      this.el.estimateOrigSize.textContent = formatBytes(totalBytes);
-    }
-
-    if (this.el.estimateText) {
-      if (mode === 'none') {
-        this.el.estimateText.textContent = `${estimate.formattedEstimate} (Original)`;
-      } else if (estimate.reductionPercent > 0) {
-        this.el.estimateText.textContent = `~${estimate.formattedEstimate} (-${estimate.reductionPercent}%)`;
-      } else {
-        this.el.estimateText.textContent = `~${estimate.formattedEstimate}`;
-      }
-    }
+    this._updateOutputSize();
 
     // Mantém o dropdown limpo apenas com o nome do tipo, sem poluir com estimativas redundantes (PR 9.4 - Sugestão Victor)
     if (this.el.compressionModeSelect) {
@@ -987,6 +987,40 @@ export class PdfWorkbenchController {
       card?.remove();
       this.cardElementsByPageId.delete(pageId);
       this._syncGridDomOrderAndState();
+    }
+  }
+
+  async _downloadSinglePage(item, button) {
+    if (!this.activeDoc || !item) return;
+    if (button) button.disabled = true;
+
+    try {
+      const exportPlan = [{
+        id: item.id,
+        docId: item.docId || 'main',
+        docName: item.docName || this.activeDoc.name,
+        originalIndex: item.originalIndex,
+        originalPageNumber: item.originalPageNumber,
+        rotationDelta: (((item.rotationDelta || 0) % 360) + 360) % 360
+      }];
+      const { bytes } = await this._exportMultiDocumentPdf({
+        mode: 'low',
+        exportPlan,
+        signal: null,
+        onProgress: null
+      });
+      const sourceDoc = this.documents.get(item.docId) || this.activeDoc;
+      const baseName = (sourceDoc.name || this.activeDoc.name).replace(/\.pdf$/i, '');
+      const currentIndex = this.pagePlanState.getItems().findIndex((page) => page.id === item.id);
+      const pageNumber = currentIndex >= 0 ? currentIndex + 1 : (item.originalPageNumber || (item.originalIndex + 1));
+      const filename = `${baseName}_pagina_${pageNumber}.pdf`;
+      triggerFileDownload(bytes, filename, 'application/pdf');
+      this.showToast(`Página ${pageNumber} baixada.`);
+    } catch (err) {
+      console.error('Falha ao baixar página individual:', err);
+      this.showToast(`Erro ao baixar página: ${err?.message || 'Falha inesperada'}`);
+    } finally {
+      if (button?.isConnected) button.disabled = false;
     }
   }
 
@@ -1067,30 +1101,14 @@ export class PdfWorkbenchController {
       if (this.el.exportPhaseProgress) this.el.exportPhaseProgress.hidden = true;
       if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = true;
 
-      const { gate, mode, preset } = data;
+      const { gate, preset } = data;
       if (this.el.exportConfirmPresetName) {
         this.el.exportConfirmPresetName.textContent = preset?.name || 'Média';
       }
 
-      const items = this.pagePlanState.getItems();
-      let totalBytes = 0;
-      for (const doc of this.documents.values()) {
-        totalBytes += doc.size || doc.originalBytes?.byteLength || 0;
-      }
-      let totalOriginalPages = 0;
-      for (const doc of this.documents.values()) {
-        totalOriginalPages += doc.fidelityReport?.pageCount || 0;
-      }
-      if (totalOriginalPages === 0) totalOriginalPages = items.length;
-
-      const estimate = estimateOutputSize(totalBytes, items.length, totalOriginalPages, mode);
-      if (this.el.exportConfirmEstimate) {
-        this.el.exportConfirmEstimate.textContent = `${estimate.formattedOriginal} ➔ ~${estimate.formattedEstimate} (-${estimate.reductionPercent}%)`;
-      }
-
       if (this.el.exportConfirmNote) {
         if (preset?.rasterize) {
-          let note = 'As páginas serão otimizadas para garantir a máxima redução de tamanho.';
+          let note = 'A compactação pode transformar as páginas em imagens. A redução depende do documento.';
           if (gate?.reasons?.some((r) => /formulário|anotação/i.test(r))) {
             note += ' Formulários e anotações serão fixados no documento.';
           }
@@ -1161,6 +1179,7 @@ export class PdfWorkbenchController {
         });
       }
 
+      this._updateOutputSize(result.bytes.byteLength, result.originalSize);
       const baseName = this.activeDoc.name.replace(/\.pdf$/i, '');
       const suffix = mode === 'none' ? '_organizado' : `_${mode}`;
       const outputFilename = `${baseName}${suffix}.pdf`;
@@ -1186,7 +1205,9 @@ export class PdfWorkbenchController {
           this.el.exportCompBadge.style.color = '#15803d';
           this.el.exportCompBadge.hidden = false;
         } else {
-          this.el.exportCompBadge.textContent = 'Preservado';
+          this.el.exportCompBadge.textContent = result.outputSize > result.originalSize
+            ? '+' + (((result.outputSize - result.originalSize) / result.originalSize) * 100).toFixed(1) + '%'
+            : 'Mesmo tamanho';
           this.el.exportCompBadge.style.backgroundColor = '#e0f2fe';
           this.el.exportCompBadge.style.color = '#0369a1';
           this.el.exportCompBadge.hidden = false;
@@ -1197,7 +1218,7 @@ export class PdfWorkbenchController {
         if (result.noBloatGuarded) {
           this.el.exportSuccessGuardMsg.hidden = false;
           this.el.exportSuccessGuardMsg.textContent =
-            'Guarda de Não-Inflação Ativa: o documento original já possui compressão superior à rasterização. O menor tamanho foi preservado para não inflar o arquivo nem degradar a qualidade do texto.';
+            'Foi usada a versão menor entre as geradas para preservar a qualidade do texto sempre que possível.';
         } else {
           this.el.exportSuccessGuardMsg.hidden = true;
           this.el.exportSuccessGuardMsg.textContent = '';
@@ -1218,6 +1239,25 @@ export class PdfWorkbenchController {
     } finally {
       this.activeAbortController = null;
     }
+  }
+
+  _updateOutputSize(outputBytes, originalBytes) {
+    const original = originalBytes ?? [...this.documents.values()].reduce(
+      (total, doc) => total + (doc.size || doc.originalBytes?.byteLength || 0), 0
+    );
+    const measured = Number.isFinite(outputBytes);
+    const ratio = measured && original > 0 ? Math.min(100, 100 * outputBytes / original) : 0;
+    if (this.el.estimateOrigSize) this.el.estimateOrigSize.textContent = formatBytes(original);
+    if (this.el.estimateText) {
+      this.el.estimateText.textContent = measured ? formatBytes(outputBytes) : 'Após exportar';
+    }
+    if (this.el.estimateBar) {
+      this.el.estimateBar.hidden = !measured;
+      this.el.estimateBar.setAttribute('aria-valuenow', String(ratio));
+      this.el.estimateBar.dataset.reduced = String(outputBytes < original);
+      this.el.estimateBar.title = measured ? formatBytes(outputBytes) : '';
+    }
+    if (this.el.estimateBarFill) this.el.estimateBarFill.style.width = ratio + '%';
   }
 
   _updateModalProgress(message, percent = 0) {
@@ -1243,10 +1283,11 @@ export class PdfWorkbenchController {
     }
 
     if (this.el.docName) {
+      const displayName = this.activeDoc.name.replace(/\.pdf$/i, '');
       if (this.documents.size > 1) {
-        this.el.docName.textContent = `${this.activeDoc.name} (+${this.documents.size - 1} anexo(s))`;
+        this.el.docName.textContent = `${displayName} (+${this.documents.size - 1} anexo(s))`;
       } else {
-        this.el.docName.textContent = this.activeDoc.name;
+        this.el.docName.textContent = displayName;
       }
     }
 

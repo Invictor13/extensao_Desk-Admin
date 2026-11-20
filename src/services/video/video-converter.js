@@ -150,7 +150,7 @@ export function captureVideoFrame(videoFile, timeInSeconds = 0, format = 'png', 
 /**
  * Transcodifica / converte vídeo para WebM ou MP4 utilizando o MediaRecorder do navegador.
  * @param {File|Blob} videoFile
- * @param {'webm'|'mp4'} targetFormat Formato alvo
+ * @param {'webm'|'webm-vp8'|'webm-vp9'|'mp4'} targetFormat Formato alvo
  * @param {Function} [onProgress]
  * @returns {Promise<{ blob: Blob, mimeType: string, duration: number }>}
  */
@@ -169,19 +169,19 @@ export function convertVideo(videoFile, targetFormat = 'webm', onProgress = () =
       URL.revokeObjectURL(objectUrl);
     };
 
-    // Determina o MIME type suportado pelo MediaRecorder
-    let mimeType = 'video/webm;codecs=vp9,opus';
-    if (!MediaRecorder.isTypeSupported(mimeType)) {
-      mimeType = 'video/webm;codecs=vp8,opus';
-    }
-    if (!MediaRecorder.isTypeSupported(mimeType)) {
-      mimeType = 'video/webm';
-    }
-
-    if (targetFormat === 'mp4' && MediaRecorder.isTypeSupported('video/mp4;codecs=avc1,mp4a')) {
-      mimeType = 'video/mp4;codecs=avc1,mp4a';
-    } else if (targetFormat === 'mp4' && MediaRecorder.isTypeSupported('video/mp4')) {
-      mimeType = 'video/mp4';
+    const supported = (type) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type);
+    const candidates = targetFormat === 'mp4'
+      ? ['video/mp4;codecs=avc1,mp4a', 'video/mp4']
+      : targetFormat === 'webm-vp8'
+        ? ['video/webm;codecs=vp8,opus']
+        : targetFormat === 'webm-vp9'
+          ? ['video/webm;codecs=vp9,opus']
+          : ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    const mimeType = candidates.find(supported);
+    if (!mimeType) {
+      cleanup();
+      reject(new Error(`O navegador não oferece suporte à codificação de vídeo ${targetFormat.toUpperCase()}.`));
+      return;
     }
 
     video.onloadedmetadata = () => {
@@ -245,7 +245,8 @@ export function convertVideo(videoFile, targetFormat = 'webm', onProgress = () =
  * @returns {string}
  */
 export function formatVideoDuration(seconds) {
-  if (!seconds || isNaN(seconds)) return '0:00';
+  if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
+  if (seconds === 0) return '0:00';
   const hrs = Math.floor(seconds / 3600);
   const mins = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);

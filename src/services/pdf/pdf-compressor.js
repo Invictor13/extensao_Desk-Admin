@@ -458,6 +458,16 @@ export async function processAndExportPdf(originalBytes, pagePlan, options = {})
         }
       }
 
+      checkAborted();
+      // O original só é uma alternativa válida quando o plano não altera páginas.
+      const keepsOriginalPages = pagePlan.length === report.pageCount &&
+        pagePlan.every((item, index) => item.originalIndex === index && !(item.rotationDelta % 360));
+      if (keepsOriginalPages && outputSize >= originalSize) {
+        finalBytes = originalBytes;
+        outputSize = originalSize;
+        noBloatGuarded = true;
+      }
+
       const diffBytes = originalSize - outputSize;
       const reductionPercent =
         originalSize > 0 ? Number(((diffBytes / originalSize) * 100).toFixed(1)) : 0;

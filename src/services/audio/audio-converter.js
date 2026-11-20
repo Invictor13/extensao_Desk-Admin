@@ -67,6 +67,94 @@ export async function convertAudioToWav(audioFile, onProgress = () => {}) {
 }
 
 /**
+ * Re-encodes audio into a MediaRecorder format supported by the current browser.
+ * @param {Blob|File} audioFile
+ * @param {string} mimeType
+ * @param {Function} [onProgress]
+ * @returns {Promise<{ blob: Blob, duration: number, mimeType: string }>}
+ */
+export async function convertAudioToMedia(audioFile, mimeType, onProgress = () => {}) {
+  if (!audioFile) throw new Error('Nenhum arquivo de áudio fornecido para conversão.');
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported(mimeType)) {
+    throw new Error(`O navegador não oferece suporte à codificação ${mimeType}.`);
+  }
+
+  const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtxClass) throw new Error('Web Audio API não suportada neste navegador.');
+
+  onProgress(10);
+  const audioContext = new AudioCtxClass();
+  let source;
+  let destination;
+
+  try {
+    const audioBuffer = await audioContext.decodeAudioData(await audioFile.arrayBuffer());
+    destination = audioContext.createMediaStreamDestination();
+    source = audioContext.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(destination);
+    if (audioContext.state === 'suspended') await audioContext.resume();
+
+    onProgress(30);
+    const blob = await new Promise((resolve, reject) => {
+      const recorder = new MediaRecorder(destination.stream, { mimeType });
+      const chunks = [];
+      let settled = false;
+      const finish = (error, result) => {
+        if (settled) return;
+        settled = true;
+        if (error) reject(error);
+        else resolve(result);
+      };
+
+      recorder.ondataavailable = (event) => {
+        if (event.data?.size) chunks.push(event.data);
+      };
+      recorder.onerror = () => finish(new Error('Falha ao codificar o áudio neste formato.'));
+      recorder.onstop = () => {
+        const output = new Blob(chunks, { type: mimeType });
+        if (!output.size) finish(new Error('O navegador não gerou dados de áudio.'));
+        else finish(null, output);
+      };
+      source.onended = () => {
+        onProgress(95);
+        if (recorder.state === 'recording') recorder.stop();
+      };
+
+      try {
+        recorder.start(250);
+        source.start(0);
+        const startedAt = performance.now();
+        const timer = window.setInterval(() => {
+          if (recorder.state !== 'recording') {
+            window.clearInterval(timer);
+            return;
+          }
+          const ratio = Math.min(1, (performance.now() - startedAt) / (audioBuffer.duration * 1000));
+          onProgress(30 + Math.round(ratio * 60));
+        }, 250);
+        recorder.addEventListener('stop', () => window.clearInterval(timer), { once: true });
+      } catch (error) {
+        finish(new Error(`Não foi possível iniciar a codificação: ${error.message}`));
+      }
+    });
+
+    onProgress(100);
+    return { blob, duration: audioBuffer.duration, mimeType };
+  } catch (error) {
+    throw new Error(`Não foi possível converter "${audioFile.name || 'o áudio'}": ${error.message}`);
+  } finally {
+    try {
+      source?.stop();
+    } catch (_) {}
+    destination?.stream.getTracks().forEach((track) => track.stop());
+    try {
+      await audioContext.close();
+    } catch (_) {}
+  }
+}
+
+/**
  * Codifica um AudioBuffer para um Blob WAV (RIFF/WAVE 16-bit PCM)
  * @param {AudioBuffer} audioBuffer
  * @returns {Blob}
@@ -139,7 +227,8 @@ export function encodeAudioBufferToWav(audioBuffer) {
  * @returns {string}
  */
 export function formatAudioDuration(seconds) {
-  if (!seconds || isNaN(seconds)) return '0:00';
+  if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
+  if (seconds === 0) return '0:00';
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;

@@ -123,6 +123,27 @@ export function sanitizeLgpdText(text, options = {}) {
     findings.push({ category, label, match: matchStr });
   };
 
+  // Contextual fields run first so generic number rules cannot fragment them.
+  // Horizontal whitespace only: never consume a value from the following line.
+  const fields = [
+    ['credentials', 'Login', 'LOGIN', /\b((?:Usu[aá]rio|Login|Username|User|Identifica[cç][aã]o de acesso)[ \t]*(?::|=)[ \t]*)([^\s,;()<>]+)/gi],
+    ['financial', 'Agência', 'AGENCIA', /\b((?:Ag[eê]ncia|Ag\.)[ \t]*(?::|=|n[ºo°]\.?|n[uú]mero)?[ \t]*)(\d{1,6}(?:[.-]?[\dXx])?)(?![\d])/gi],
+    ['financial', 'Conta Bancária', 'CONTA', /\b((?:Conta[ \t]+(?:Corrente|Poupan[cç]a|Sal[aá]rio)|Conta|C\/C)[ \t]*(?::|=|n[ºo°]\.?|n[uú]mero)?[ \t]*)(\d[\d.]{0,19}(?:-[\dXx])?)(?![\d])/gi],
+    ['civil', 'RG', 'RG', /\b((?:RG|Registro[ \t]+Geral)[ \t]*(?::|=|n[ºo°]\.?)?[ \t]*)((?:[A-Z]{2}[ \t]*-?[ \t]*)?\d{1,2}\.?\d{3}\.?\d{3}(?:-[\dXx])?)(?![\d])/gi],
+    ['contact', 'Data de Nascimento', 'DATA_NASCIMENTO', /\b((?:Data[ \t]+de[ \t]+nascimento|Nascimento|Dt\.?[ \t]*Nasc\.?|Nascid[oa][ \t]+em|D\.?N\.?)[ \t]*(?::|=)?[ \t]*)(\d{1,2}[/. -]\d{1,2}[/. -]\d{2,4})(?![\d])/gi],
+    ['financial', 'Chave PIX', 'CHAVE_PIX', /\b((?:Chave[ \t]+PIX(?:[ \t]+cadastrad[ao])?|PIX)[ \t]*(?::|=)[ \t]*)([^\s,;()<>]+)/gi]
+  ];
+  for (const [category, label, mask, pattern] of fields) {
+    if (!categories[category]) continue;
+    result = result.replace(pattern, (full, prefix, value) => {
+      // Leave sentence punctuation outside the mask.
+      const clean = value.replace(/\.+$/, '');
+      if (!clean) return full;
+      recordFinding(category, label, clean);
+      return prefix + getMask(mask) + value.slice(clean.length);
+    });
+  }
+
   // =========================================================================
   // 1. CREDENCIAIS & SENHAS (Executado antes para evitar que senhas sejam fragmentadas)
   // =========================================================================
@@ -161,17 +182,6 @@ export function sanitizeLgpdText(text, options = {}) {
       if (cleanSal) {
         recordFinding('financial', 'Salário', cleanSal);
         return `${prefix}${getMask('SALARIO')}`;
-      }
-      return full;
-    });
-
-    // 2.3 Chave PIX: "Chave PIX: ...", "PIX: ..."
-    const pixPattern = /(?<=[\b\s]|^)((?:Chave\s+PIX|PIX)\s*:\s*)([^\n\r]+)/gi;
-    result = result.replace(pixPattern, (full, prefix, pixKey) => {
-      const cleanPix = pixKey.trim();
-      if (cleanPix) {
-        recordFinding('financial', 'Chave PIX', cleanPix);
-        return `${prefix}${getMask('CHAVE_PIX')}`;
       }
       return full;
     });
