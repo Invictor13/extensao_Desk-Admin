@@ -1,11 +1,30 @@
-# Roteiro de validação do Desk-Admin
+# Roteiro de Validação Manual e Release — Desk-Admin v1.0.0
 
-1. Registre a versão, o commit e o SHA-256 do ZIP. Confira o hash com `Get-FileHash -Algorithm SHA256 .\Desk-Admin-0.1.0.zip`.
-2. Extraia o ZIP e carregue a pasta em `chrome://extensions`, usando **Modo desenvolvedor → Carregar sem compactação**. Registre a versão do Chrome e do Windows.
-3. Use amostras fictícias. Execute os casos do relatório, abra os arquivos baixados e confira o conteúdo. Para compactação, anote bytes antes e depois e o tempo. Calcule a redução com `100 × (1 − bytes finais ÷ bytes originais)`.
-4. Com a conexão ativa, abra **Network → All** no DevTools da aba do Desk-Admin e do service worker. Ative **Preserve log**, limpe o registro, recarregue a extensão e repita os fluxos. Se houver HTTP(S) externo, registre domínio, iniciador e se algum conteúdo da amostra foi enviado. URLs locais da extensão e `blob:` não são requisições a servidores externos.
-5. Desconecte a rede, reabra o Desk-Admin e repita as importações e exportações. Registre quais fluxos funcionaram offline.
+## Objetivo
+Validar o pacote final `Desk-Admin-1.0.0.zip` gerado por `scripts/build-release.ps1` antes da publicação na Chrome Web Store.
 
-Use **Aprovado**, **Falhou**, **Pendente** ou **Indisponível**. Identifique o codec quando a opção estiver indisponível. Em caso de falha, registre os passos para reproduzir e o erro observado.
+## 1. Preparação do Pacote
+1. Executar `.\scripts\build-release.ps1`.
+2. Extrair `Desk-Admin-1.0.0.zip` para uma pasta temporária.
+3. Em `chrome://extensions/`, ativar **Modo do desenvolvedor** e carregar a pasta extraída via **Carregar sem compactação**.
+4. Verificar que o ícone do **Desk-Admin** abre diretamente em tela cheia (`src/sidepanel/sidepanel.html?mode=tab`).
 
-Versione os resultados resumidos. Guarde HARs, capturas brutas e arquivos baixados em `evidencias-locais/`, ignorada pelo Git. Use dados fictícios também nas capturas destinadas à loja.
+## 2. Checklist Funcional (v1.0.0)
+- **Bancada de PDF (`pdf`)**:
+  - Abrir PDFs multi-página (grade 3×2 com rolagem fluida).
+  - Reordenar, girar, excluir e restaurar páginas.
+  - Exportar nos modos **Sem perda**, **Fotos equilibradas** e **Fotos menores** confirmando redução de tamanho e **preservação de 100% do texto pesquisável**.
+  - Confirmar bloqueio seguro para PDF protegido por senha/criptografia sem perda do original.
+- **Compactar Mídia (`compressor`)**:
+  - **Imagens (`.jpg`, `.png`, `.webp`)**: redução em todos os 4 níveis preservando `.jpg`.
+  - **Áudios (`.mp3`)**: redução em todos os 4 níveis preservando `.mp3` via `lamejs` local (e trava *No-Bloat*).
+  - **Vídeos (`.mp4`)**: redução preservando `.mp4`, além de *Snapshot HD* e *Extrair Áudio*.
+- **Converter Arquivos (`converter`)**:
+  - **Áudio**: conversão rápida para `WAV`, `MP3 (192 kbps)`, `WebM · Opus` e `OGG · Opus` (+ `M4A · AAC`).
+  - **Vídeo**: extração de áudio (`WAV` / `MP3`), captura de quadro (`PNG` / `JPG`) e transcodificação (`WebM` / `MP4`).
+  - **Imagens**: consolidação em `PDF` e conversão entre `PNG`, `JPG`, `WebP`, `BMP` e `AVIF`.
+  - **Planilhas**: prévia tabular e conversão de `ODS`, `ODT`, `XLSX`, `CSV`, `TSV` e `JSON`.
+
+## 3. Segurança e Privacidade
+- Confirmar ausência de requisições externas no DevTools (`Network`) durante todo o uso.
+- Confirmar que apenas `storage` é solicitado no `manifest.json`.

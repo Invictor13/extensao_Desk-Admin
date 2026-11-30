@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate manifest.json
+        run: node -e "const m = JSON.parse(require('fs').readFileSync('manifest.json','utf8')); if (m.manifest_version !== 3) process.exit(1); console.log('manifest.json v' + m.version + ' OK');"
+
+      - name: Syntax check source modules
+        run: |
+          find src -name '*.js' -not -path 'src/vendor/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Run PDF stress tests
+        run: node tests/pdf-stress.mjs

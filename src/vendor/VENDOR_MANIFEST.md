@@ -2,7 +2,7 @@
 
 **Responsáveis:** CODIUM (Arquitetura) & LEX (Segurança, Privacidade & Compliance)  
 **Política de Execução:** 100% Local (Zero CDN / Zero Requisições de Rede)  
-**CSP Ativa (`manifest.json`):** `"script-src 'self'; object-src 'self'"`
+**CSP Ativa (`manifest.json`):** `"script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"`
 
 ---
 
