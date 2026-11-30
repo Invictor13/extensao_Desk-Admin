@@ -46,11 +46,77 @@
       </div>
     </section>
 
-    <!-- Cabeçalho Centralizado com Atalho de Tela Cheia -->
+    <!-- Cabeçalho Unificado com Atalho de Tela Cheia e Barra do Documento PDF -->
     <header class="workbench-header">
-      <button type="button" id="btn-return-desk-global" class="btn-return-desk-global" data-action="back-to-desk" aria-label="Voltar à Mesa" title="Voltar à Mesa" hidden>
-        <span aria-hidden="true">←</span> <span>Voltar</span>
-      </button>
+      <div class="header-left-group">
+        <button type="button" id="btn-return-desk-global" class="btn-return-desk-global" data-action="back-to-desk" aria-label="Voltar à Mesa" title="Voltar à Mesa" hidden>
+          <span aria-hidden="true">←</span> <span>Voltar</span>
+        </button>
+
+        <!-- Informações do PDF ativo integradas ao cabeçalho principal -->
+        <div id="pdf-header-doc-bar" class="doc-header-bar header-pdf-inline" hidden>
+          <div class="pdf-file-details">
+            <div class="pdf-file-info-row pdf-file-name-row">
+              <span class="pdf-file-label">Nome:</span>
+              <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
+              <span id="pdf-sig-badge" class="badge-sig-alert" hidden title="Assinatura digital detectada no arquivo original">🔒 Assinado</span>
+            </div>
+            <div class="pdf-file-info-row pdf-file-size-row">
+              <span class="pdf-file-label">Tamanho:</span>
+              <span id="pdf-doc-meta" class="doc-submeta">0 KB • 0 pág.</span>
+            </div>
+          </div>
+          <div class="doc-header-actions">
+            <button type="button" id="btn-pdf-reset" class="btn-ghost-sm" title="Desfazer alterações de páginas" disabled>
+              Restaurar
+            </button>
+            <button type="button" id="btn-pdf-close" class="btn-danger-sm" title="Fechar documento e liberar memória">
+              Fechar
+            </button>
+            <button type="button" id="btn-pdf-add-more" class="btn-addmore-sm" title="Anexar mais páginas de outro PDF ou imagem à bancada ativa">
+              Anexar
+            </button>
+            <input type="file" id="pdf-add-file-input" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" class="visually-hidden" multiple>
+          </div>
+        </div>
+
+        <!-- Informações da mídia ativa integradas ao cabeçalho principal -->
+        <div id="comp-header-doc-bar" class="doc-header-bar header-pdf-inline header-comp-inline" hidden>
+          <div class="pdf-file-details">
+            <div class="pdf-file-info-row">
+              <span class="pdf-file-label">Nome:</span>
+              <span id="comp-file-name" class="doc-filename">arquivo.mp4</span>
+            </div>
+            <div class="pdf-file-info-row">
+              <span class="pdf-file-label">Tamanho:</span>
+              <span id="comp-file-stats" class="doc-submeta">0 KB</span>
+            </div>
+          </div>
+          <div class="doc-header-actions comp-header-actions">
+            <span id="comp-media-tag-res" class="comp-badge-pill">HD</span>
+            <span id="comp-media-tag-fmt" class="comp-badge-pill">MP4</span>
+            <button type="button" id="btn-comp-close-file" class="btn-ghost-sm" title="Trocar arquivo">✕ Trocar</button>
+          </div>
+        </div>
+
+        <!-- Informações do Conversor integradas ao cabeçalho principal -->
+        <div id="conv-header-doc-bar" class="doc-header-bar header-pdf-inline header-conv-inline" hidden>
+          <div class="pdf-file-details">
+            <div class="pdf-file-info-row">
+              <span class="pdf-file-label">Arquivo:</span>
+              <span id="conv-header-name" class="doc-filename">arquivo</span>
+            </div>
+            <div class="pdf-file-info-row">
+              <span class="pdf-file-label">Tamanho:</span>
+              <span id="conv-header-meta" class="doc-submeta">0 KB</span>
+            </div>
+          </div>
+          <div class="doc-header-actions">
+            <button type="button" id="btn-conv-clear-all" class="btn-danger-sm" title="Limpar arquivos e voltar" hidden>Limpar</button>
+          </div>
+        </div>
+      </div>
+
       <div class="header-actions-right">
         <button type="button" id="btn-sound-toggle" class="btn-sound-toggle" title="Ativar/Desativar Efeitos Sonoros Táteis">
           🔊
@@ -111,22 +177,7 @@
               </div>
             </button>
 
-            <!-- Botão 2: Bancada LGPD -->
-            <button type="button" class="desk-card" data-desk-card="text" aria-label="Abrir Privacidade">
-              <div class="desk-card-icon desk-icon-lgpd">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                  <polyline points="9 12 11 14 15 10"></polyline>
-                </svg>
-              </div>
-              <div class="desk-card-body">
-                <span class="desk-card-title">Privacidade</span>
-                <span class="desk-card-desc">Localize e proteja dados pessoais</span>
-              </div>
-            </button>
-
-            <!-- Botão 3: Compactador Multimídia -->
+            <!-- Botão 2: Compactador Multimídia -->
             <button type="button" class="desk-card" data-desk-card="compressor" aria-label="Abrir Compactador Multimídia">
               <div class="desk-card-icon desk-icon-compressor">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -214,9 +265,8 @@
               <polyline points="9 15 12 12 15 15"></polyline>
             </svg>
             <p class="dropzone-primary">
-              Solte um PDF ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">escolha um arquivo</button>
+              Solte um PDF aqui ou <button type="button" id="btn-pdf-browse" class="btn-inline-link">escolha um arquivo</button>
             </p>
-            <p class="dropzone-hint">PDF • processamento local</p>
           </div>
         </div>
 
@@ -248,78 +298,52 @@
 
         <!-- ESTADO 4: MESA DE PÁGINAS ATIVA (READY - REDESENHO LIMPO PR 9.1) -->
         <div id="pdf-ready-state" class="pdf-workbench-ready" hidden>
-          <!-- Barra Superior Unificada do Documento (PR 9.4 - Centralizada) -->
-          <div class="doc-header-bar">
-            <div class="pdf-file-details">
-              <div class="pdf-file-info-row pdf-file-name-row">
-                <span class="pdf-file-label">Nome:</span>
-                <span id="pdf-doc-name" class="doc-filename">documento.pdf</span>
-                <span id="pdf-sig-badge" class="badge-sig-alert" hidden title="Assinatura digital detectada no arquivo original">🔒 Assinado</span>
-              </div>
-              <div class="pdf-file-info-row pdf-file-size-row">
-                <span class="pdf-file-label">Tamanho:</span>
-                <span id="pdf-doc-meta" class="doc-submeta">0 KB • 0 pág.</span>
-              </div>
-            </div>
-            <div class="doc-header-actions">
-              <button type="button" id="btn-pdf-reset" class="btn-ghost-sm" title="Desfazer alterações de páginas"
-                disabled>
-                Restaurar
-              </button>
-              <button type="button" id="btn-pdf-close" class="btn-danger-sm" title="Fechar documento e liberar memória">
-                Fechar
-              </button>
-              <button type="button" id="btn-pdf-add-more" class="btn-addmore-sm" title="Anexar mais páginas de outro PDF ou imagem à bancada ativa">
-                Anexar
-              </button>
-              <input type="file" id="pdf-add-file-input" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
-                class="visually-hidden" multiple>
-            </div>
-          </div>
-
-          <!-- Grade de Miniaturas (Responsiva: 2 colunas em 320px, 4-6 colunas em Tela Cheia) -->
+          <!-- Grade de Miniaturas (3x2 com scroll vertical) -->
           <div id="pdf-pages-grid" class="pdf-pages-grid" aria-label="Grade de páginas do PDF"></div>
 
-          <!-- Faixa compacta de compactação e exportação -->
+          <!-- Faixa elegante de compactação e exportação -->
           <div class="pdf-export-dock">
             <div class="pdf-export-row">
-              <label class="pdf-compress-toggle" for="pdf-compress-enabled">
-                <span>Compactar PDF</span>
-                <input type="checkbox" id="pdf-compress-enabled" checked>
-                <span class="pdf-compress-switch" aria-hidden="true"></span>
-              </label>
-              <label class="pdf-inline-level" for="pdf-compression-mode">
-                <span>Nível</span>
-                <select id="pdf-compression-mode" class="select-clean">
-                  <option value="max">Máxima</option>
-                  <option value="high">Alta</option>
-                  <option value="medium" selected>Média</option>
-                  <option value="low">Baixa</option>
-                  <option value="none">Sem Compactação</option>
-                </select>
-              </label>
-              <div class="pdf-inline-estimate">
-                <span class="pdf-estimate-eyebrow">Tamanho do resultado</span>
-                <div id="pdf-size-estimate-pill" class="dock-estimate-card" title="Comparativo entre o tamanho original e a estimativa calculada sobre o arquivo importado">
-                  <div class="pdf-estimate-stats">
-                    <div class="estimate-stat-item">
-                      <span class="estimate-card-label">Original</span>
-                      <span id="pdf-estimate-orig-size" class="estimate-card-orig-val">0 KB</span>
-                    </div>
-                    <span class="estimate-card-divider" aria-hidden="true"></span>
-                    <div class="estimate-stat-item">
-                      <span class="estimate-card-label">Saída</span>
-                      <span id="pdf-estimate-text" class="estimate-card-val">Calculando...</span>
-                    </div>
-                  </div>
-                  <div id="pdf-estimate-bar" class="pdf-estimate-bar" hidden role="meter" aria-label="Tamanho da saída em relação ao original" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-                    <span id="pdf-estimate-bar-fill" class="pdf-estimate-bar-fill"></span>
-                  </div>
+              <div class="pdf-export-controls-group">
+                <label class="pdf-compress-toggle" for="pdf-compress-enabled">
+                  <span class="pdf-compress-toggle-label">Compactar PDF</span>
+                  <input type="checkbox" id="pdf-compress-enabled" checked>
+                  <span class="pdf-compress-switch" aria-hidden="true"></span>
+                </label>
+                <div class="pdf-inline-level pdf-mode-pills-group" role="radiogroup" aria-label="Nível de compactação">
+                  <select id="pdf-compression-mode" class="select-clean visually-hidden" aria-hidden="true" tabindex="-1">
+                    <option value="medium">Sem perda</option>
+                    <option value="high" selected>Fotos equilibradas</option>
+                    <option value="max">Fotos menores</option>
+                  </select>
+                  <button type="button" class="pdf-mode-pill" data-pdf-mode="medium" aria-pressed="false" title="Comprime a estrutura interna e mantém 100% da qualidade visual das fotos">
+                    <svg class="pdf-mode-pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span class="pdf-mode-pill-copy">
+                      <span class="pdf-mode-pill-title">Sem perda</span>
+                      <span class="pdf-mode-pill-sub">Qualidade intacta</span>
+                    </span>
+                  </button>
+                  <button type="button" class="pdf-mode-pill active" data-pdf-mode="high" aria-pressed="true" title="Equilíbrio ideal entre redução de peso e nitidez das imagens">
+                    <svg class="pdf-mode-pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"></path></svg>
+                    <span class="pdf-mode-pill-copy">
+                      <span class="pdf-mode-pill-title">Fotos equilibradas</span>
+                      <span class="pdf-mode-pill-sub">Recomendado</span>
+                    </span>
+                  </button>
+                  <button type="button" class="pdf-mode-pill" data-pdf-mode="max" aria-pressed="false" title="Redução máxima das fotos mantendo o texto 100% pesquisável">
+                    <svg class="pdf-mode-pill-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span class="pdf-mode-pill-copy">
+                      <span class="pdf-mode-pill-title">Fotos menores</span>
+                      <span class="pdf-mode-pill-sub">Menor arquivo</span>
+                    </span>
+                  </button>
                 </div>
               </div>
-              <button type="button" id="btn-pdf-export" class="btn-primary btn-dock-export">Exportar PDF</button>
+              <button type="button" id="btn-pdf-export" class="btn-primary btn-dock-export">
+                <svg class="btn-export-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Exportar PDF</span>
+              </button>
             </div>
-            <p id="pdf-preset-hint" class="pdf-preset-hint" aria-live="polite">Equilíbrio ideal entre nitidez e tamanho de arquivo.</p>
           </div>
         </div>
       </section>
@@ -365,7 +389,7 @@
               <div class="conv-hub-card" data-conv-quick="data" tabindex="0" role="button" title="Clique para importar planilhas">
                 <div class="conv-hub-card-icon conv-icon-data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"></path><rect x="7" y="13" width="3" height="5" rx=".5"></rect><rect x="13" y="9" width="3" height="9" rx=".5"></rect><rect x="19" y="5" width="3" height="13" rx=".5"></rect></svg></div>
                 <h3 class="conv-hub-card-title">Planilhas</h3>
-                <p class="conv-hub-card-desc">CSV e JSON</p>
+                <p class="conv-hub-card-desc">ODS, ODT, XLSX, CSV e JSON</p>
               </div>
             </div>
 
@@ -373,7 +397,7 @@
             <div id="conv-dropzone" class="dropzone-box conv-dropzone-box" tabindex="0" role="button"
               aria-label="Arrastar ou selecionar arquivos para conversão">
               <input type="file" id="conv-file-input" multiple
-                accept=".mp4,.webm,.mov,.avi,.mkv,.m4v,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.csv,.tsv,.json"
+                accept=".mp4,.webm,.mov,.avi,.mkv,.m4v,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.csv,.tsv,.json,.ods,.odt,.xlsx"
                 class="visually-hidden">
               <div class="conv-dropzone-icon-circle">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -396,16 +420,7 @@
               <!-- COLUNA 1 (ESQUERDA): Palco de Arquivos & Visualizadores   -->
               <!-- ========================================================== -->
               <div class="conv-stage-col">
-                <div class="conv-stage-header">
-                  <div class="conv-stage-title-wrap">
-                    <span id="conv-files-count-header" class="conv-stage-title">Mídia carregada</span>
-                  </div>
-                  <div class="conv-stage-actions">
-                    <button type="button" id="btn-conv-add-more" class="btn-secondary btn-sm"
-                      title="Adicionar mais arquivos à esteira">+ Anexar mais</button>
-                    <button type="button" id="btn-conv-clear-all" class="btn-ghost-sm" title="Limpar arquivos e começar de novo" hidden>Limpar</button>
-                  </div>
-                </div>
+                <span id="conv-files-count-header" class="visually-hidden">Mídia carregada</span>
 
                 <!-- Lista de Cards Ricos (Vídeo com Player, Áudio, Thumbnails) -->
                 <ul id="conv-files-list" class="conv-files-list"></ul>
@@ -464,248 +479,19 @@
                       <button type="button" id="btn-conv-result-dismiss" class="btn-ghost-sm" title="Fechar">✕</button>
                     </div>
 
-                    <!-- Botão Primário de Ação Imersivo 3D -->
-                    <button type="button" id="btn-conv-execute" class="btn-primary btn-conv-action-execute">
-                      Converter e baixar
-                    </button>
+                    <!-- Botões de Ação Alinhados -->
+                    <div class="conv-actions-dock">
+                      <button type="button" id="btn-conv-execute" class="btn-primary btn-conv-action-execute">
+                        Converter e baixar
+                      </button>
+                      <button type="button" id="btn-conv-dock-close" class="btn-secondary btn-conv-dock-close" title="Fechar arquivos e voltar">
+                        Fechar
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================== -->
-      <!-- MODO 3: BANCADA LGPD & GOVERNANÇA AVANÇADA (PR 26 — GLOW UP CYBER)  -->
-      <!-- ================================================================== -->
-      <section class="mode-panel" data-mode-panel="text" aria-label="Bancada LGPD e Higienização" hidden>
-        <!-- ESTADO 1: VAZIO (Welcome Hub com 4 Cartões Glassmorphic + Dropzone) -->
-        <div id="lgpd-empty-state" class="state-container lgpd-empty-state">
-          <div class="conv-welcome-box">
-            <h3 class="conv-welcome-title">Proteja seus dados</h3>
-            <p class="conv-welcome-sub">Revise e oculte dados identificados antes de compartilhar.</p>
-          </div>
-
-          <div class="conv-hub-grid comp-hub-grid lgpd-hub-grid">
-            <button type="button" id="lgpd-cat-email" class="conv-hub-card comp-hub-card" aria-label="Higienizar E-mails e Mensagens">
-              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-              </div>
-              <span class="conv-hub-card-title">Mensagens</span>
-              <span class="conv-hub-card-desc">E-mail e conversas</span>
-            </button>
-
-            <button type="button" id="lgpd-cat-doc" class="conv-hub-card comp-hub-card" aria-label="Higienizar Arquivo TXT, CSV ou JSON">
-              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
-              </div>
-              <span class="conv-hub-card-title">Arquivos</span>
-              <span class="conv-hub-card-desc">TXT, CSV e JSON</span>
-            </button>
-
-            <button type="button" id="lgpd-cat-paste" class="conv-hub-card comp-hub-card" aria-label="Colar do Clipboard">
-              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                </svg>
-              </div>
-              <span class="conv-hub-card-title">Colar texto</span>
-              <span class="conv-hub-card-desc">Área de transferência</span>
-            </button>
-
-            <button type="button" id="lgpd-cat-sample" class="conv-hub-card comp-hub-card lgpd-sample-card" aria-label="Testar com E-mail Corporativo de Exemplo">
-              <div class="conv-hub-icon-wrap lgpd-hub-icon-wrap lgpd-sample-icon-wrap">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M10 2v7.31"></path>
-                  <path d="M14 9.3V1.99"></path>
-                  <path d="M8.5 2h7"></path>
-                  <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
-                  <path d="M5.52 16h12.96"></path>
-                </svg>
-              </div>
-              <span class="conv-hub-card-title">Exemplo</span>
-              <span class="conv-hub-card-desc">Testar a ferramenta</span>
-            </button>
-          </div>
-
-          <div id="lgpd-dropzone" class="dropzone-box conv-dropzone lgpd-dropzone-box" tabindex="0" role="button" aria-label="Selecionar ou soltar arquivo para higienização LGPD">
-            <input type="file" id="lgpd-file-input" accept=".txt,.csv,.json,.log,.md,.xml" class="visually-hidden">
-            <svg class="dropzone-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>
-            <p class="dropzone-primary">
-              Arraste um documento ou clique para selecionar.
-            </p>
-          </div>
-        </div>
-
-        <!-- ESTADO 2: BANCADA DE ALTA DENSIDADE (ZERO SCROLL GLOBAL) -->
-        <div id="lgpd-active-container" class="lgpd-workbench-container" hidden>
-          <div class="lgpd-dense-layout">
-            
-            <!-- Coluna 1: Palco e Editor de Alta Densidade (62%) -->
-            <div class="lgpd-stage-col">
-              <div class="lgpd-stage-card">
-                <!-- Header do Palco -->
-                <div class="lgpd-stage-topbar">
-                  <div class="lgpd-tab-group">
-                    <button type="button" id="btn-lgpd-tab-sanit" class="btn-tool-xs active" title="Visualizar texto higienizado com proteção ativa">
-                      🛡️ Higienizado
-                    </button>
-                    <button type="button" id="btn-lgpd-tab-orig" class="btn-tool-xs" title="Visualizar ou editar texto original">
-                      📝 Original
-                    </button>
-                    <button type="button" id="btn-lgpd-tab-split" class="btn-tool-xs" title="Visualizar Original e Higienizado lado a lado">
-                      ⚡ Comparar
-                    </button>
-                  </div>
-                  <div class="lgpd-stage-actions">
-                    <button type="button" id="btn-lgpd-quick-copy" class="btn-tool-xs btn-lgpd-copy-pill" title="Copiar texto higienizado">
-                      📋 Copiar
-                    </button>
-                    <button type="button" id="btn-lgpd-close-doc" class="btn-ghost-sm" title="Fechar documento">
-                      ✕ Fechar
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Viewport do Editor com Laser Beam de Varredura -->
-                <div class="lgpd-editor-stage">
-                  <!-- Feixe Laser de Varredura em Animação (PR 26) -->
-                  <div id="lgpd-scan-beam" class="lgpd-scan-beam" hidden></div>
-
-                  <!-- Painel 1: Higienizado -->
-                  <div id="lgpd-sanit-pane" class="lgpd-pane-view">
-                    <textarea id="lgpd-editor-sanit" class="lgpd-textarea lgpd-sanit-textarea" spellcheck="false" placeholder="Resultado higienizado..." readonly></textarea>
-                  </div>
-
-                  <!-- Painel 2: Texto Original (Editável) -->
-                  <div id="lgpd-orig-pane" class="lgpd-pane-view" hidden>
-                    <textarea id="lgpd-editor-orig" class="lgpd-textarea lgpd-orig-textarea" spellcheck="false" placeholder="Cole ou digite o texto aqui..."></textarea>
-                  </div>
-
-                  <!-- Painel 3: Split Diff View (Lado a Lado) -->
-                  <div id="lgpd-split-pane" class="lgpd-split-view" hidden>
-                    <div class="lgpd-split-subcol">
-                      <span class="lgpd-split-subtag">📝 Texto Original</span>
-                      <textarea id="lgpd-split-orig" class="lgpd-textarea lgpd-split-textarea" readonly spellcheck="false"></textarea>
-                    </div>
-                    <div class="lgpd-split-divider"></div>
-                    <div class="lgpd-split-subcol">
-                      <span class="lgpd-split-subtag">🛡️ Texto Higienizado</span>
-                      <textarea id="lgpd-split-sanit" class="lgpd-textarea lgpd-split-textarea lgpd-sanit-text" readonly spellcheck="false"></textarea>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Linha de Status de Rodapé do Palco -->
-                <div class="lgpd-stage-footer-bar">
-                  <span id="lgpd-doc-stats-summary" class="lgpd-stats-text">0 Bytes • 0 lin • 0 omitido(s)</span>
-                  <span class="lgpd-offline-shield">🔒 Processamento local</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Coluna 2: Console de Compliance & Controles Compactos (38%) -->
-            <div class="lgpd-console-col">
-              <div class="lgpd-console-card">
-                
-                <!-- 1. HUD Radar de Risco Circular -->
-                <div class="lgpd-hud-gauge-card">
-                  <div class="lgpd-gauge-wrap">
-                    <svg class="lgpd-gauge-svg" viewBox="0 0 100 100">
-                      <circle class="lgpd-gauge-bg" cx="50" cy="50" r="38"></circle>
-                      <circle id="lgpd-radar-circle" class="lgpd-gauge-fill" cx="50" cy="50" r="38"></circle>
-                    </svg>
-                    <div class="lgpd-gauge-center">
-                      <span id="lgpd-gauge-percent" class="lgpd-gauge-val">0</span>
-                      <span class="lgpd-gauge-sub">OMISSÕES</span>
-                    </div>
-                  </div>
-                  <div class="lgpd-hud-meta">
-                    <span class="lgpd-hud-title">Revisão de dados sensíveis</span>
-                    <span id="lgpd-hud-risk-tag" class="lgpd-hud-badge">Aguardando texto</span>
-                    <span id="lgpd-diag-total-badge" class="lgpd-hud-count">0 dados neutralizados</span>
-                  </div>
-                </div>
-
-                <!-- 2. Matriz 2x3 de Domínios Sensíveis (Toggles Táteis) -->
-                <div class="lgpd-matrix-section">
-                  <span class="lgpd-section-label">Categorias Sensíveis Ativas:</span>
-                  <div class="lgpd-matrix-grid">
-                    <button type="button" class="lgpd-matrix-btn is-active" data-cat="civil" id="chk-lgpd-civil" aria-pressed="true">
-                      <span class="matrix-btn-icon">👤</span>
-                      <span class="matrix-btn-title">Civil (CPF/RG)</span>
-                      <span id="lgpd-cnt-civil" class="matrix-btn-badge">0</span>
-                    </button>
-                    <button type="button" class="lgpd-matrix-btn is-active" data-cat="contact" id="chk-lgpd-contact" aria-pressed="true">
-                      <span class="matrix-btn-icon">📱</span>
-                      <span class="matrix-btn-title">Contatos/Nasc</span>
-                      <span id="lgpd-cnt-contact" class="matrix-btn-badge">0</span>
-                    </button>
-                    <button type="button" class="lgpd-matrix-btn is-active" data-cat="address" id="chk-lgpd-address" aria-pressed="true">
-                      <span class="matrix-btn-icon">📍</span>
-                      <span class="matrix-btn-title">Endereço/CEP</span>
-                      <span id="lgpd-cnt-address" class="matrix-btn-badge">0</span>
-                    </button>
-                    <button type="button" class="lgpd-matrix-btn is-active" data-cat="financial" id="chk-lgpd-financial" aria-pressed="true">
-                      <span class="matrix-btn-icon">💳</span>
-                      <span class="matrix-btn-title">Bancos &amp; PIX</span>
-                      <span id="lgpd-cnt-financial" class="matrix-btn-badge">0</span>
-                    </button>
-                    <button type="button" class="lgpd-matrix-btn is-active" data-cat="credentials" id="chk-lgpd-credentials" aria-pressed="true">
-                      <span class="matrix-btn-icon">🔒</span>
-                      <span class="matrix-btn-title">Senhas/Tokens</span>
-                      <span id="lgpd-cnt-credentials" class="matrix-btn-badge">0</span>
-                    </button>
-                    <button type="button" class="lgpd-matrix-btn is-active" data-cat="all" id="chk-lgpd-all" aria-pressed="true">
-                      <span class="matrix-btn-icon">🛡️</span>
-                      <span class="matrix-btn-title">Todas as Regras</span>
-                      <span id="lgpd-cnt-total" class="matrix-btn-badge">0</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- 3. Seletor Segmentado de Máscara (1 Linha) -->
-                <div class="lgpd-style-bar">
-                  <span class="lgpd-section-label">Estilo da Máscara:</span>
-                  <div class="lgpd-segmented-control">
-                    <button type="button" class="btn-segment active" data-lgpd-style="labels">Tags [OMITIDO]</button>
-                    <button type="button" class="btn-segment" data-lgpd-style="blackout">Tarja ████</button>
-                    <button type="button" class="btn-segment" data-lgpd-style="asterisks">Asteriscos ••••</button>
-                    <button type="button" class="btn-segment" data-lgpd-style="confidential">[CONFIDENCIAL]</button>
-                  </div>
-                </div>
-
-                <p class="lgpd-review-note">Revise o resultado antes de compartilhar. A detecção por padrões pode não identificar todos os dados pessoais.</p><!-- 4. Ações Ancoradas na Base -->
-                <div class="lgpd-actions-dock">
-                  <button type="button" id="btn-lgpd-execute" class="btn-primary btn-lgpd-execute-pulse">
-                    Revisar resultado
-                  </button>
-                  <div class="lgpd-secondary-actions">
-                    <button type="button" id="btn-lgpd-report" class="btn-secondary btn-sm" title="Gerar relatório de auditoria em Markdown">
-                      📋 Relatório MD
-                    </button>
-                    <button type="button" id="btn-lgpd-download" class="btn-secondary btn-sm" title="Baixar arquivo TXT higienizado">
-                      💾 Baixar TXT
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
           </div>
         </div>
       </section>
@@ -784,19 +570,6 @@
             <!-- Coluna 1: Palco Cinema e Visualizador Dinâmico (60%) -->
             <div class="comp-stage-col">
               <div class="comp-stage-card">
-                <!-- Header do Palco -->
-                <div class="comp-stage-topbar">
-                  <div class="comp-file-meta-group">
-                    <span id="comp-file-name" class="comp-file-title">arquivo.mp4</span>
-                    <span id="comp-file-stats" class="comp-file-submeta">0 KB</span>
-                  </div>
-                  <div class="comp-stage-badges">
-                    <span id="comp-media-tag-res" class="comp-badge-pill">HD</span>
-                    <span id="comp-media-tag-fmt" class="comp-badge-pill">MP4</span>
-                    <button type="button" id="btn-comp-close-file" class="btn-ghost-sm" title="Trocar arquivo">✕ Trocar</button>
-                  </div>
-                </div>
-
                 <!-- Viewport Cinema com Flash de Snapshot -->
                 <div class="comp-cinema-viewport">
                   <div id="comp-snapshot-flash" class="comp-snapshot-flash" hidden></div>
@@ -808,49 +581,38 @@
                   <div id="comp-stage-video-wrap" class="comp-preview-box comp-cinema-box" hidden>
                     <video id="comp-video-preview" controls playsinline class="comp-video-render"></video>
                   </div>
-                  <!-- Palco 3: Áudio Waveform Box -->
+                  <!-- Palco 3: Áudio Studio Card -->
                   <div id="comp-stage-audio-wrap" class="comp-preview-box comp-audio-box" hidden>
-                    <div class="comp-audio-glow-icon">🎵</div>
-                    <audio id="comp-audio-preview" controls class="comp-audio-render"></audio>
+                    <div class="comp-audio-studio-card">
+                      <div class="comp-audio-visual-row">
+                        <div class="comp-audio-glow-icon" aria-hidden="true">
+                          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                          </svg>
+                        </div>
+                        <div class="comp-audio-track-meta">
+                          <span id="comp-audio-title" class="comp-audio-title">faixa_de_audio</span>
+                          <span id="comp-audio-subtitle" class="comp-audio-subtitle">Pronto para reprodução</span>
+                        </div>
+                        <div class="comp-audio-eq" aria-hidden="true">
+                          <i></i><i></i><i></i><i></i><i></i>
+                        </div>
+                      </div>
+                      <audio id="comp-audio-preview" controls class="comp-audio-render"></audio>
+                    </div>
                   </div>
-                </div>
-
-                <!-- Dock de Ações Rápidas do Palco -->
-                <div id="comp-stage-quick-tools" class="comp-stage-quick-bar" hidden>
-                  <button type="button" id="btn-comp-snapshot" class="btn-tool-xs comp-quick-btn" title="Capturar quadro atual do vídeo em alta resolução PNG">
-                    📸 Snapshot HD
-                  </button>
-                  <button type="button" id="btn-comp-extract-audio" class="btn-tool-xs comp-quick-btn" title="Extrair trilha de áudio em WAV universal">
-                    🎵 Extrair Áudio
-                  </button>
-                  <span class="comp-offline-pill">🔒 Local</span>
                 </div>
               </div>
             </div>
 
-            <!-- Coluna 2: Console de Compactação Local & Presets Táteis (40%) -->
+            <!-- Coluna 2: Console de Compactação Local & Presets Táteis -->
             <div class="comp-console-col">
               <div class="comp-console-card comp-output-panel">
                 
-                <!-- 1. Medidor Gráfico Comparativo de Peso -->
-                <div class="comp-weight-meter-card">
-                  <div class="comp-weight-meter-header">
-                    <span class="comp-weight-title">Tamanho do resultado</span>
-                    <span id="comp-weight-savings-badge" class="comp-savings-badge">-50%</span>
-                  </div>
-                  <div class="comp-weight-track" hidden role="meter" aria-label="Tamanho da saída em relação ao original" aria-valuemin="0" aria-valuemax="100">
-                    <div id="comp-weight-fill" class="comp-weight-fill" style="width: 50%;"></div>
-                  </div>
-                  <div class="comp-weight-comparison-row">
-                    <span id="comp-weight-orig" class="comp-weight-val-orig">0 MB</span>
-                    <span class="comp-weight-arrow">➔</span>
-                    <span id="comp-weight-est" class="comp-weight-val-est">~0 MB</span>
-                  </div>
-                </div>
-
-                <!-- 2. Presets Táteis em Grade 2x2 -->
+                <!-- 1. Presets Táteis distribuídos -->
                 <div class="comp-presets-section">
-                  <span class="comp-section-label">Compressão: menor → maior</span>
                   <div class="comp-presets-grid">
                     <button type="button" class="comp-preset-pill" data-comp-preset="balanced" aria-pressed="false">
                       <span class="comp-preset-icon">①</span>
@@ -924,11 +686,24 @@
                   <button type="button" id="btn-comp-result-dismiss" class="btn-ghost-sm" title="Fechar">✕</button>
                 </div>
 
-                <!-- 7. Botão Primário Ancorado -->
+                <!-- 7. Botão Primário e Ações Rápidas Ancoradas -->
                 <div class="comp-actions-dock">
-                  <button type="button" id="btn-comp-execute" class="btn-primary btn-comp-execute-pulse">
-                    Compactar e baixar
-                  </button>
+                  <div id="comp-stage-quick-tools" class="comp-stage-quick-bar" hidden>
+                    <button type="button" id="btn-comp-snapshot" class="btn-tool-xs comp-quick-btn" title="Capturar quadro atual do vídeo em alta resolução PNG">
+                      📸 Snapshot HD
+                    </button>
+                    <button type="button" id="btn-comp-extract-audio" class="btn-tool-xs comp-quick-btn" title="Extrair trilha de áudio em WAV universal">
+                      🎵 Extrair Áudio
+                    </button>
+                  </div>
+                  <div class="comp-primary-actions-group">
+                    <button type="button" id="btn-comp-execute" class="btn-primary btn-comp-execute-pulse">
+                      Compactar e baixar
+                    </button>
+                    <button type="button" id="btn-comp-dock-close" class="btn-secondary btn-comp-dock-close" title="Fechar mídia e voltar ao menu">
+                      Fechar
+                    </button>
+                  </div>
                 </div>
 
               </div>
@@ -1046,47 +821,66 @@
           </div>
         </div>
 
-        <!-- Fase 3: Concluído com Botão de Download em Destaque -->
+        <!-- Fase 3: Concluído com Visual Elegante, Animação e Troca Rápida de Medida -->
         <div id="export-phase-success" class="export-phase" hidden>
-          <div class="modal-header">
+          <div class="modal-header export-success-header">
             <div class="modal-title-group">
-              <h3 class="modal-title">PDF Pronto para Download!</h3>
-              <span class="modal-submeta">Processamento local concluído</span>
+              <h3 class="modal-title">PDF Pronto!</h3>
             </div>
             <button type="button" id="btn-export-close-success" class="btn-modal-close" aria-label="Fechar">✕</button>
           </div>
           <div class="modal-body export-success-body">
-            <div class="export-success-icon-wrap">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-              </svg>
+            <div class="export-success-hero">
+              <div class="export-success-icon-wrap">
+                <span class="export-success-pulse-ring" aria-hidden="true"></span>
+                <svg class="export-success-svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="check-circle-path" d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline class="check-tick-path" points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <h4 id="export-success-filename" class="export-success-filename">documento_otimizado.pdf</h4>
             </div>
-            <h4 id="export-success-filename" class="export-success-filename">documento_otimizado.pdf</h4>
+
             <div class="export-comparison-box">
               <div class="comp-col">
                 <span class="comp-label">Original</span>
-                <span id="export-comp-original" class="comp-val">511.55 KB</span>
+                <span id="export-comp-original" class="comp-val">0 KB</span>
               </div>
-              <div class="comp-arrow">➔</div>
+              <div class="comp-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </div>
               <div class="comp-col">
-                <span class="comp-label">Otimizado</span>
-                <span id="export-comp-final" class="comp-val comp-highlight">318.40 KB</span>
+                <span class="comp-label">Novo Tamanho</span>
+                <span id="export-comp-final" class="comp-val comp-highlight">0 KB</span>
               </div>
-              <div class="comp-badge" id="export-comp-badge">-37.8%</div>
+              <div class="comp-badge" id="export-comp-badge">-0%</div>
             </div>
+
             <button type="button" id="btn-export-download-file" class="btn-primary btn-block btn-lg-download">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Baixar Novo PDF</span>
+              <span>Baixar PDF</span>
             </button>
+
+            <div id="export-quick-switch-box" class="export-quick-switch-box">
+              <span class="export-quick-switch-label">Testar outra medida agora:</span>
+              <div class="export-quick-pills" role="group" aria-label="Recompactar com outra medida">
+                <button type="button" class="export-quick-pill" data-quick-recompress="medium">
+                  <span class="quick-pill-name">Sem perda</span>
+                </button>
+                <button type="button" class="export-quick-pill" data-quick-recompress="high">
+                  <span class="quick-pill-name">Fotos equilibradas</span>
+                </button>
+                <button type="button" class="export-quick-pill" data-quick-recompress="max">
+                  <span class="quick-pill-name">Fotos menores</span>
+                </button>
+              </div>
+            </div>
+
             <p id="export-success-guard-msg" class="export-guard-notice" hidden></p>
-          </div>
-          <div class="modal-footer footer-center">
-            <button type="button" id="btn-export-finish" class="btn-secondary btn-sm">Concluir</button>
           </div>
         </div>
 
@@ -1228,8 +1022,9 @@
     </div>
   </div>
 
-  <!-- Dependência Local Fixada: pdf-lib v1.17.1 (MIT) -->
+  <!-- Dependências Locais Fixadas: pdf-lib v1.17.1 (MIT) e lamejs v1.2.1 (LGPL) -->
   <script src="../vendor/pdflib/pdf-lib.min.js"></script>
+  <script src="../vendor/lamejs/lame.min.js"></script>
   <!-- Orquestrador Modular ES6 -->
   <script type="module" src="main.js"></script>
 </body>

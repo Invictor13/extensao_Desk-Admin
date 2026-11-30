@@ -38,3 +38,17 @@
 | `src/vendor/pdflib/pdf-lib.min.js` | `525.099` | `0F9A5CAD07941F0826586C94E089D89B918C46E5C17CF2D5A3C6F666E3BC694F` |
 | `src/vendor/pdflib/pdf-lib.esm.min.js` | `523.417` | `72C052D97B4D5D9FA6CDBDCB7AD709F03D4DDB1122390CB3AFEBA4D88651D969` |
 
+
+---
+
+## 3. lamejs (`lamejs`)
+
+- **Pacote Oficial:** `lamejs` (porta JS do projeto LAME — https://lame.sourceforge.net)
+- **Versão Fixada:** `1.2.1`
+- **Licença:** LGPL (Arquivo integral em `src/vendor/lamejs/LICENSE`)
+- **Origem Oficial:** `https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz`
+- **Conformidade LGPL:** Carregado como arquivo separado (`<script src="../vendor/lamejs/lame.min.js">`) sem modificações no código da biblioteca.
+
+| Arquivo Local | Tamanho (Bytes) | Hash SHA-256 |
+| :--- | :---: | :--- |
+| `src/vendor/lamejs/lame.min.js` | `156.043` | `15D285E2587B3BDBFD18A68DE6CE07CC074F7480A82C3815DA2DC1C348EC6DF4` |

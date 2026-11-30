@@ -11,11 +11,10 @@
 
 import { PdfWorkbenchController } from './modules/pdf-workbench/pdf-controller.js';
 import { ConverterController } from './modules/converter/converter-controller.js';
-import { LgpdWorkbenchController } from './modules/lgpd-workbench/lgpd-controller.js';
 import { MediaCompressorController } from './modules/media-compressor/media-compressor-controller.js';
 import { soundFx } from '../utils/sound-fx.js';
 
-const MODES = ['desk', 'pdf', 'converter', 'compressor', 'text'];
+const MODES = ['desk', 'pdf', 'converter', 'compressor'];
 
 /**
  * Cena aquática contínua com bolhas ambientes e bolhas emitidas pelos cartões.
@@ -246,10 +245,6 @@ class DeskAdminOrchestrator {
     });
 
     this.converterController = new ConverterController({
-      showToast: showToastBound
-    });
-
-    this.lgpdController = new LgpdWorkbenchController({
       showToast: showToastBound
     });
 

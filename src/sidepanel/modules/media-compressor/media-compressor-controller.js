@@ -54,10 +54,14 @@ export class MediaCompressorController {
       videoPreview: document.getElementById('comp-video-preview'),
       stageAudioWrap: document.getElementById('comp-stage-audio-wrap'),
       audioPreview: document.getElementById('comp-audio-preview'),
+      audioTitle: document.getElementById('comp-audio-title'),
+      audioSubtitle: document.getElementById('comp-audio-subtitle'),
 
       stageFileName: document.getElementById('comp-file-name'),
       stageFileStats: document.getElementById('comp-file-stats'),
+      headerDocBar: document.getElementById('comp-header-doc-bar'),
       btnCloseFile: document.getElementById('btn-comp-close-file'),
+      btnDockClose: document.getElementById('btn-comp-dock-close'),
 
       tagRes: document.getElementById('comp-media-tag-res'),
       tagFmt: document.getElementById('comp-media-tag-fmt'),
@@ -151,6 +155,11 @@ export class MediaCompressorController {
       this.closeFile();
     });
 
+    this.el.btnDockClose?.addEventListener('click', () => {
+      soundFx.playTrash();
+      this.closeFile();
+    });
+
     // Ferramentas Rápidas de Palco (Snapshot e Extração de Áudio)
     this.el.btnSnapshot?.addEventListener('click', () => {
       this._takeSnapshot();
@@ -184,6 +193,25 @@ export class MediaCompressorController {
           this.el.tagRes.textContent = `${w}x${h}`;
         }
       }
+    });
+
+    // Detecta duração real do áudio e anima equalizador durante reprodução
+    this.el.audioPreview?.addEventListener('loadedmetadata', () => {
+      if (!this.el.audioPreview || !this.el.audioSubtitle || !this.currentFile) return;
+      const secs = Math.round(this.el.audioPreview.duration || 0);
+      const mins = Math.floor(secs / 60);
+      const rem = String(secs % 60).padStart(2, '0');
+      const ext = this.currentFile.name.split('.').pop().toUpperCase();
+      this.el.audioSubtitle.textContent = `${mins}:${rem} • ${ext}`;
+    });
+    this.el.audioPreview?.addEventListener('play', () => {
+      this.el.stageAudioWrap?.classList.add('is-playing');
+    });
+    this.el.audioPreview?.addEventListener('pause', () => {
+      this.el.stageAudioWrap?.classList.remove('is-playing');
+    });
+    this.el.audioPreview?.addEventListener('ended', () => {
+      this.el.stageAudioWrap?.classList.remove('is-playing');
     });
 
     // Seleção de Presets Táteis
@@ -234,11 +262,10 @@ export class MediaCompressorController {
 
     this.currentFile = file;
 
-    // Atualiza metadados no palco
+    // Atualiza metadados no cabeçalho superior
     if (this.el.stageFileName) this.el.stageFileName.textContent = file.name;
     if (this.el.stageFileStats) {
-      const typeLabel = this.mediaType === 'image' ? 'Foto/Imagem' : this.mediaType === 'video' ? 'Vídeo Corporativo' : 'Áudio/Gravação';
-      this.el.stageFileStats.textContent = `${typeLabel} • ${formatBytes(file.size)}`;
+      this.el.stageFileStats.textContent = formatBytes(file.size);
     }
 
     // Prepara palco de acordo com a mídia
@@ -250,6 +277,7 @@ export class MediaCompressorController {
     // Alterna visualização para a Bancada de Alta Densidade
     if (this.el.emptyState) this.el.emptyState.hidden = true;
     if (this.el.activeContainer) this.el.activeContainer.hidden = false;
+    if (this.el.headerDocBar) this.el.headerDocBar.hidden = false;
     if (this.el.resultCard) this.el.resultCard.hidden = true;
     if (this.el.progressBox) this.el.progressBox.hidden = true;
   }
@@ -279,6 +307,13 @@ export class MediaCompressorController {
       this.el.stageVideoWrap.hidden = false;
       if (this.el.quickTools) this.el.quickTools.hidden = false;
     } else if (this.mediaType === 'audio' && this.el.stageAudioWrap && this.el.audioPreview) {
+      this.el.stageAudioWrap.classList.remove('is-playing');
+      if (this.el.audioTitle) {
+        this.el.audioTitle.textContent = file.name.replace(/\.[^.]+$/, '');
+      }
+      if (this.el.audioSubtitle) {
+        this.el.audioSubtitle.textContent = `${ext} • Carregando duração...`;
+      }
       this.el.audioPreview.src = this.activeBlobUrl;
       this.el.stageAudioWrap.hidden = false;
       if (this.el.quickTools) this.el.quickTools.hidden = true;
@@ -434,13 +469,16 @@ export class MediaCompressorController {
       const originalName = file.name;
       const dotIdx = originalName.lastIndexOf('.');
       const baseName = dotIdx > 0 ? originalName.slice(0, dotIdx) : originalName;
+      const outMime = result.mimeType || result.blob.type || '';
       const extension = result.wasFallback ? (dotIdx > 0 ? originalName.slice(dotIdx) : '')
-        : mediaType === 'image' && result.blob.type === 'image/webp'
+        : mediaType === 'image' && outMime.includes('webp')
         ? '.webp'
+        : mediaType === 'image' && outMime.includes('jpeg')
+        ? '.jpg'
         : this.mediaType === 'video'
-        ? '.webm'
+        ? (outMime.includes('mp4') ? '.mp4' : '.webm')
         : this.mediaType === 'audio'
-        ? '.wav'
+        ? (outMime.includes('mpeg') || outMime.includes('mp3') ? '.mp3' : outMime.includes('ogg') ? '.ogg' : '.wav')
         : (dotIdx > 0 ? originalName.slice(dotIdx) : '.bin');
 
       const downloadName = `${baseName}_compactado${extension}`;
@@ -456,12 +494,27 @@ export class MediaCompressorController {
             : 'Compactação Concluída com Sucesso!';
         }
         if (this.el.resultStats) {
+          this.el.resultStats.textContent = '';
           if (result.wasFallback) {
             this.el.resultStats.textContent =
               `O arquivo original (${formatBytes(result.originalSize)}) foi mantido porque a versão gerada não ficou menor.`;
           } else {
-            this.el.resultStats.textContent =
-              `${formatBytes(result.originalSize)} ➔ ${formatBytes(result.compressedSize)} (Redução real de ${result.ratio}%).`;
+            const origSpan = document.createElement('span');
+            origSpan.textContent = formatBytes(result.originalSize);
+
+            const arrowSpan = document.createElement('span');
+            arrowSpan.className = 'comp-result-arrow';
+            arrowSpan.textContent = '➔';
+
+            const finalStrong = document.createElement('strong');
+            finalStrong.className = 'comp-result-final-val';
+            finalStrong.textContent = formatBytes(result.compressedSize);
+
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'comp-result-ratio-badge';
+            badgeSpan.textContent = `−${result.ratio}%`;
+
+            this.el.resultStats.append(origSpan, arrowSpan, finalStrong, badgeSpan);
           }
         }
       }
@@ -487,7 +540,7 @@ export class MediaCompressorController {
   _setButtonState(disabled) {
     if (this.el.btnExecute) {
       this.el.btnExecute.disabled = disabled;
-      this.el.btnExecute.textContent = disabled ? '⏳ Compactando Mídia...' : '⚡ Compactar Mídia e Baixar';
+      this.el.btnExecute.textContent = disabled ? 'Compactando mídia...' : 'Compactar e baixar';
     }
   }
 
@@ -510,6 +563,7 @@ export class MediaCompressorController {
 
     if (this.el.quickTools) this.el.quickTools.hidden = true;
     if (this.el.activeContainer) this.el.activeContainer.hidden = true;
+    if (this.el.headerDocBar) this.el.headerDocBar.hidden = true;
     if (this.el.emptyState) this.el.emptyState.hidden = false;
     if (this.el.resultCard) this.el.resultCard.hidden = true;
     if (this.el.progressBox) this.el.progressBox.hidden = true;

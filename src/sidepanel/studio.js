@@ -178,7 +178,6 @@ export function initStudio(app) {
       app.showToast('Importe um arquivo por vez na mesa.'); return;
     }
     if (extension === 'pdf') { app.switchMode('pdf'); await app.pdfController.loadPdfFile(file); }
-    else if (['txt','csv','json','md','xml','log'].includes(extension)) { app.switchMode('text'); await app.lgpdController.loadFile(file); }
     else if (/^(image|video|audio)\//.test(file.type)) { app.switchMode('compressor'); await app.compressorController.loadFile(file); }
     else app.showToast('Formato não reconhecido. Escolha uma ferramenta para ver os formatos aceitos.');
   });

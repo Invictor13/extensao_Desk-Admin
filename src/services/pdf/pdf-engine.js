@@ -86,6 +86,7 @@ export function buildHardenedPdfJsParams(bytes, extraOptions = {}) {
     disableStream: true,          // Opera estritamente sobre o buffer local fornecido
     disableFontFace: false,
     useSystemFonts: false,
+    wasmUrl: new URL('../../vendor/pdfjs/wasm/', import.meta.url).href,
     ...extraOptions
   };
 }
@@ -391,7 +392,7 @@ export async function inspectPdfFidelity(bytes, existingPdfLibDoc = null) {
     warnings.push({
       id: 'ACROFORM_PRESENT',
       severity: 'info',
-      message: `Formulário interativo detectado (${formFieldsCount} campo(s)). Na Alta Compactação (rasterização) ou em reconstruções de página, os campos deixam de ser editáveis.`
+      message: `Formulário interativo detectado (${formFieldsCount} campo(s)). Alterações na composição do documento podem afetar campos vinculados às páginas.`
     });
     if (hasInteractiveScripts) {
       limitations.push({
@@ -470,33 +471,15 @@ export function evaluateExportFidelityGate(fidelity, compressionMode, pagePlan) 
     }
   }
 
-    // 2. Modos de Rasterização / Compactação Agressiva: degrada texto selecionável, formulários e anotações interativas
-    const isRasterMode = ['max', 'high', 'medium'].includes(compressionMode);
-    if (isRasterMode) {
-      reasons.push(
-      'O perfil selecionado reconstrói páginas como imagens JPEG otimizadas para atingir o limite de peso: textos deixarão de ser selecionáveis/pesquisáveis.'
-      );
-      if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0) {
-        reasons.push(
-          `Os ${fidelity.formFieldsCount} campo(s) de formulário interativo serão achatados em imagem estática e não poderão mais ser preenchidos.`
-        );
-      }
-      if (fidelity.nonWidgetAnnotationsCount > 0) {
-        reasons.push(
-          `As ${fidelity.nonWidgetAnnotationsCount} anotação(ões) deixarão de ser objetos editáveis independentes.`
-        );
-      }
-    } else {
-      // 3. Modo Estrutural: se houver AcroForm e páginas forem excluídas ou reordenadas,
-      // alertar sobre possível impacto em referências cruzadas de campos
-      const isOrderChanged = pagePlan.some((item, idx) => item.originalIndex !== idx);
-      const isPageDeleted = pagePlan.length !== fidelity.pageCount;
+    // 3. Modo Estrutural: se houver AcroForm e páginas forem excluídas ou reordenadas,
+    // alertar sobre possível impacto em referências cruzadas de campos
+    const isOrderChanged = pagePlan.some((item, idx) => item.originalIndex !== idx);
+    const isPageDeleted = pagePlan.length !== fidelity.pageCount;
 
-      if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0 && (isOrderChanged || isPageDeleted)) {
-        reasons.push(
-          'O documento possui campos de formulário (AcroForm) e sofreu exclusão ou reordenação de páginas. Campos vinculados às páginas alteradas serão removidos ou reindexados.'
-        );
-      }
+    if (fidelity.hasAcroForm && fidelity.formFieldsCount > 0 && (isOrderChanged || isPageDeleted)) {
+      reasons.push(
+        'O documento possui campos de formulário (AcroForm) e sofreu exclusão ou reordenação de páginas. Campos vinculados às páginas alteradas serão removidos ou reindexados.'
+      );
     }
 
     return {
@@ -521,7 +504,8 @@ export function evaluateExportFidelityGate(fidelity, compressionMode, pagePlan) 
     const {
       useObjectStreams = true,
       allowFidelityLimitations = false,
-      fidelityReport = null
+      fidelityReport = null,
+      prepareDocument = null
     } = options;
 
     if (!originalBytes || originalBytes.byteLength === 0) {
@@ -559,6 +543,8 @@ export function evaluateExportFidelityGate(fidelity, compressionMode, pagePlan) 
         throw new Error(`Índice de página inválido no plano de exportação: ${step.originalIndex}`);
       }
     }
+
+    await prepareDocument?.(workingDoc);
 
     // Verifica se houve apenas rotações/exclusões em ordem monotônica ou se houve reordenação
     const isStrictlyIncreasing = pagePlan.every(

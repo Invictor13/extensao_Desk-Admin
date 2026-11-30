@@ -1,4 +1,4 @@
-import { getPdfLib } from '../src/services/pdf/pdf-engine.js';
+import { getPdfLib, openPdfJsDocument } from '../src/services/pdf/pdf-engine.js';
 import { processAndExportPdf } from '../src/services/pdf/pdf-compressor.js';
 import { compressImageFile, compressAudioFile, compressVideoFile } from '../src/services/media/media-compressor.js';
 import { convertAudioToWav, convertAudioToMedia, encodeAudioBufferToWav } from '../src/services/audio/audio-converter.js';
@@ -40,6 +40,7 @@ for (let y = 0; y < canvas.height; y += 8) {
   }
 }
 const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .98));
 const photo = new File([png], 'sintetica.png', { type: png.type });
 async function imageOpens(blob) {
   const bitmap = await createImageBitmap(blob);
@@ -47,23 +48,72 @@ async function imageOpens(blob) {
   bitmap.close();
 }
 
-for (const kind of ['texto', 'digitalizado']) {
+async function pdfText(bytes) {
+  const { pdfDoc, loadingTask } = await openPdfJsDocument(bytes);
+  try {
+    const pages = [];
+    for (let index = 1; index <= pdfDoc.numPages; index++) {
+      const page = await pdfDoc.getPage(index);
+      pages.push((await page.getTextContent()).items.map(item => item.str).join(' '));
+    }
+    return pages;
+  } finally {
+    await loadingTask?.destroy();
+  }
+}
+
+for (const kind of ['texto', 'misto']) {
   const doc = await PDFDocument.create();
-  const image = kind === 'digitalizado' ? await doc.embedPng(await png.arrayBuffer()) : null;
+  const image = kind === 'misto' ? await doc.embedJpg(await jpeg.arrayBuffer()) : null;
   const count = image ? 12 : 100;
   for (let i = 0; i < count; i++) {
     const page = doc.addPage([595, 842]);
     if (image) page.drawImage(image, { x: 0, y: 100, width: 595, height: 432 });
-    else page.drawText('Documento sintetico ' + (i + 1), { x: 40, y: 780 });
+    page.drawText('Documento sintetico ' + (i + 1), { x: 40, y: 780 });
   }
   const source = await doc.save();
+  const expectedText = JSON.stringify(await pdfText(source));
   const plan = Array.from({ length: count }, (_, originalIndex) => ({ originalIndex }));
   for (const mode of ['low', 'medium', 'high', 'max']) {
     await measure(`PDF ${kind} ${count}p / ${mode}`, source.length,
       async () => (await processAndExportPdf(source, plan, { mode, allowFidelityLimitations: true })).bytes,
-      async output => check((await PDFDocument.load(output)).getPageCount() === count, 'Contagem de páginas incorreta'));
+      async output => check(JSON.stringify(await pdfText(output)) === expectedText, 'Páginas ou texto alterados'));
   }
 }
+
+const rasterInputDoc = await PDFDocument.create();
+rasterInputDoc.addPage([250, 400]).drawText('Texto da primeira página', { x: 15, y: 80, size: 18 });
+rasterInputDoc.addPage([300, 500]).drawText('Texto da segunda página', { x: 15, y: 80, size: 18 });
+const rasterInput = await rasterInputDoc.save();
+const rasterPlan = [{ originalIndex: 1, rotationDelta: 90 }, { originalIndex: 0 }];
+await measure('PDF / páginas como imagens', rasterInput.length, async () => {
+  await processAndExportPdf(rasterInput, rasterPlan, { mode: 'raster' }).then(
+    () => { throw new Error('Rasterização sem confirmação'); },
+    error => check(error.name === 'PdfFidelityError', String(error))
+  );
+  return (await processAndExportPdf(rasterInput, rasterPlan, {
+    mode: 'raster', allowFidelityLimitations: true
+  })).bytes;
+}, async output => {
+  check(JSON.stringify(await pdfText(output)) === '["",""]', 'O PDF de imagens contém texto extraível');
+  const doc = await PDFDocument.load(output);
+  const [first, second] = doc.getPages();
+  check(first.getWidth() === 500 && first.getHeight() === 300 && second.getWidth() === 250,
+    'A ordem ou a rotação das páginas foi alterada');
+  const { pdfDoc, loadingTask } = await openPdfJsDocument(output.slice());
+  try {
+    const page = await pdfDoc.getPage(1);
+    const viewport = page.getViewport({ scale: 1 });
+    const imageCanvas = new OffscreenCanvas(viewport.width, viewport.height);
+    const context = imageCanvas.getContext('2d');
+    await page.render({ canvas: imageCanvas, canvasContext: context, viewport }).promise;
+    check(context.getImageData(0, 0, viewport.width, viewport.height).data.some(
+      (value, index) => index % 4 === 0 && value < 180
+    ), 'O conteúdo visível desapareceu na rasterização');
+  } finally {
+    await loadingTask.destroy();
+  }
+});
 
 await measure('Imagem 3,52 MP / compactar WebP', photo.size,
   async () => (await compressImageFile(photo, { format: 'webp', quality: .65 })).blob, imageOpens);

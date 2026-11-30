@@ -1,3 +1,6 @@
 # Pacotes gerados pelo script de release
 /Desk-Admin-*.zip
 /.desk-release-*.zip
+/docs/validacao/evidencias-locais/
+/.desk-release-*/
+/Desk-Admin-*.release.json

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { getPdfLib, inspectPdfFidelity } from '../src/services/pdf/pdf-engine.js';
 import { processAndExportPdf } from '../src/services/pdf/pdf-compressor.js';
 
-const { PDFDocument } = await getPdfLib();
+const { PDFDocument, PDFName } = await getPdfLib();
 const results = [];
 for (const count of [100, 500, 1000]) {
   const document = await PDFDocument.create();
@@ -37,3 +37,16 @@ for (const count of [100, 500, 1000]) {
   });
 }
 console.table(results);
+
+const document = await PDFDocument.create();
+const page = document.addPage();
+const resource = document.context.register(document.context.flateStream(new Uint8Array(1024).fill(1)));
+const orphan = document.context.register(document.context.stream(new Uint8Array(8192).fill(2)));
+page.node.set(PDFName.of('DeskTestResource'), resource);
+const input = await document.save();
+const result = await processAndExportPdf(input, [{ originalIndex: 0 }], { mode: 'medium' });
+const exported = await PDFDocument.load(result.bytes);
+const retainedRef = exported.getPage(0).node.get(PDFName.of('DeskTestResource'));
+assert.ok(exported.context.lookup(retainedRef), 'O recurso referenciado continua acessível');
+assert.equal(exported.context.lookup(orphan), undefined, 'O objeto sem referência foi removido');
+assert.ok(result.outputSize < result.originalSize);

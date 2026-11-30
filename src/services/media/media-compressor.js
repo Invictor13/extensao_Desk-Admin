@@ -12,6 +12,8 @@
  */
 
 import { encodeAudioBufferToWav } from '../audio/audio-converter.js';
+import { isOpusWebCodecsSupported, encodeAudioBufferToOggOpus } from '../audio/opus-ogg-encoder.js';
+import { isMp3EncoderAvailable, encodeAudioBufferToMp3 } from '../audio/mp3-encoder.js';
 import { releaseCanvasMemory } from '../../utils/file-handlers.js';
 
 export const MEDIA_PRESETS = {
@@ -42,7 +44,7 @@ export const MEDIA_PRESETS = {
       maxWidth: 1024,
       maxHeight: 1024,
       quality: 0.60,
-      format: 'webp'
+      format: 'jpeg'
     },
     balanced: {
       id: 'balanced',
@@ -95,34 +97,38 @@ export const MEDIA_PRESETS = {
     }
   },
 
-  // Presets para Áudios
+  // Presets para Áudios (Ogg Opus via WebCodecs com fallback WAV)
   audio: {
     email: {
       id: 'email',
-      name: 'Limite para E-mail',
-      desc: 'Downsampling para 22 kHz e conversão Mono para reuniões e chamados.',
-      sampleRate: 22050,
-      channels: 1
+      name: 'Moderada',
+      desc: 'Opus 96 kbps estéreo — redução equilibrada para músicas e reuniões.',
+      bitrate: 96000,
+      sampleRate: 48000,
+      channels: 2
     },
     portal: {
       id: 'portal',
-      name: 'Portais Públicos (e-CAC / PJe)',
-      desc: 'Downsampling para 16 kHz Mono (corta mais de 70% do peso para audiências).',
-      sampleRate: 16000,
+      name: 'Alta',
+      desc: 'Opus 64 kbps mono — alta redução mantendo nitidez vocal.',
+      bitrate: 64000,
+      sampleRate: 48000,
       channels: 1
     },
     whatsapp: {
       id: 'whatsapp',
-      name: 'WhatsApp Web (Ultra-Leve)',
-      desc: '16 kHz Mono com otimização acústica para voz.',
-      sampleRate: 16000,
+      name: 'Máxima',
+      desc: 'Opus 32 kbps mono — arquivo ultra-leve.',
+      bitrate: 32000,
+      sampleRate: 48000,
       channels: 1
     },
     balanced: {
       id: 'balanced',
-      name: 'Equilibrado (Fidelidade Sonora)',
-      desc: '32 kHz com canais preservados.',
-      sampleRate: 32000,
+      name: 'Leve',
+      desc: 'Opus 128 kbps estéreo preservando fidelidade sonora.',
+      bitrate: 128000,
+      sampleRate: 48000,
       channels: 2
     }
   }
@@ -259,13 +265,23 @@ export async function compressAudioFile(audioFile, options = {}, onProgress = ()
     } catch (_) {}
   }
 
-  onProgress(55);
+  onProgress(50);
 
-  const targetSampleRate = options.sampleRate || 22050;
-  const targetChannels = Math.min(options.channels || 1, decodedBuffer.numberOfChannels);
+  const isMp3Input = audioFile.name.toLowerCase().endsWith('.mp3') ||
+    audioFile.type === 'audio/mpeg' ||
+    audioFile.type === 'audio/mp3';
+  const targetChannels = Math.min(options.channels || 2, decodedBuffer.numberOfChannels);
+  const targetBitrate = options.bitrate || 96000;
+  const useMp3 = isMp3Input && isMp3EncoderAvailable();
+  const useOpus = !useMp3 && await isOpusWebCodecsSupported(targetChannels, targetBitrate);
+  const targetSampleRate = useMp3
+    ? (decodedBuffer.sampleRate || 44100)
+    : useOpus
+      ? 48000
+      : (options.sampleRate || 22050);
   const targetLength = Math.ceil(decodedBuffer.duration * targetSampleRate);
 
-  // Utiliza OfflineAudioContext para resampling com interpolação de alta qualidade
+  // Utiliza OfflineAudioContext para resampling / downmix quando necessário
   const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   let resampledBuffer = decodedBuffer;
 
@@ -284,10 +300,21 @@ export async function compressAudioFile(audioFile, options = {}, onProgress = ()
     }
   }
 
-  onProgress(80);
+  onProgress(55);
 
-  // Codifica o buffer reamostrado para WAV 16-bit PCM Linear
-  const encodedBlob = encodeAudioBufferToWav(resampledBuffer);
+  const encodedBlob = useMp3
+    ? await encodeAudioBufferToMp3(resampledBuffer, {
+        bitrate: targetBitrate,
+        channels: targetChannels,
+        onProgress
+      })
+    : useOpus
+      ? await encodeAudioBufferToOggOpus(resampledBuffer, {
+          bitrate: targetBitrate,
+          channels: targetChannels,
+          onProgress
+        })
+      : encodeAudioBufferToWav(resampledBuffer);
 
   // Guarda de Não-Inflação
   const isFallback = encodedBlob.size >= audioFile.size;
@@ -372,14 +399,23 @@ export function compressVideoFile(videoFile, options = {}, onProgress = () => {}
         canvas.height = targetHeight;
         const ctx = canvas.getContext('2d', { alpha: false });
 
-        // Identifica MIME suportado pelo Chromium
-        let mimeType = 'video/webm;codecs=vp9,opus';
-        if (!MediaRecorder.isTypeSupported(mimeType)) {
-          mimeType = 'video/webm;codecs=vp8,opus';
-        }
-        if (!MediaRecorder.isTypeSupported(mimeType)) {
-          mimeType = 'video/webm';
-        }
+        // Identifica MIME suportado pelo Chromium preservando MP4 quando a entrada for MP4/MOV
+        const isMp4Input = /\.(mp4|m4v|mov)$/i.test(videoFile.name) || videoFile.type === 'video/mp4';
+        const mimeCandidates = isMp4Input
+          ? [
+              'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+              'video/mp4;codecs=avc1,mp4a.40.2',
+              'video/mp4',
+              'video/webm;codecs=vp9,opus',
+              'video/webm;codecs=vp8,opus',
+              'video/webm'
+            ]
+          : [
+              'video/webm;codecs=vp9,opus',
+              'video/webm;codecs=vp8,opus',
+              'video/webm'
+            ];
+        const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
 
         const canvasStream = canvas.captureStream(targetFps);
 

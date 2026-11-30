@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Desk-Admin",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Bancada de trabalho para processamento e manipulação local de documentos de escritório.",
   "icons": {
     "16": "src/assets/icons/icon16.png",
@@ -9,7 +9,6 @@
     "128": "src/assets/icons/icon128.png"
   },
   "permissions": [
-    "sidePanel",
     "storage"
   ],
   "action": {
@@ -24,11 +23,8 @@
     "service_worker": "src/background/background.js",
     "type": "module"
   },
-  "side_panel": {
-    "default_path": "src/sidepanel/sidepanel.html"
-  },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   }
 }
 

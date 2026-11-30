@@ -14,6 +14,10 @@
 
 import { getPdfLib } from '../../../services/pdf/pdf-engine.js';
 import { convertAudioToWav, convertAudioToMedia, formatAudioDuration } from '../../../services/audio/audio-converter.js';
+import { isMp3EncoderAvailable, encodeAudioBufferToMp3 } from '../../../services/audio/mp3-encoder.js';
+import { isOpusWebCodecsSupported, encodeAudioBufferToOggOpus } from '../../../services/audio/opus-ogg-encoder.js';
+import { encodeAudioBufferToWebmOpus } from '../../../services/audio/webm-opus-encoder.js';
+import { parseOdsOrOdtFile, parseXlsxFile, buildOdsBlob } from '../../../services/data/spreadsheet-parser.js';
 import {
   extractAudioFromVideo,
   captureVideoFrame,
@@ -34,7 +38,7 @@ import { soundFx } from '../../../utils/sound-fx.js';
 const VIDEO_EXTS = ['mp4', 'webm', 'mov', 'avi', 'mkv', 'm4v', 'ogv'];
 const AUDIO_EXTS = ['ogg', 'opus', 'm4a', 'aac', 'mp3', 'wav'];
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'bmp', 'gif', 'svg'];
-const DATA_EXTS = ['csv', 'tsv', 'json'];
+const DATA_EXTS = ['csv', 'tsv', 'json', 'ods', 'odt', 'xlsx'];
 
 const recorderSupports = (mimeType) =>
   typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(mimeType);
@@ -75,7 +79,11 @@ export class ConverterController {
       quickCards: document.querySelectorAll('[data-conv-quick]'),
 
       // Cabeçalho e Ações
+      headerDocBar: document.getElementById('conv-header-doc-bar'),
+      headerName: document.getElementById('conv-header-name'),
+      headerMeta: document.getElementById('conv-header-meta'),
       btnClearAll: document.getElementById('btn-conv-clear-all'),
+      btnDockClose: document.getElementById('btn-conv-dock-close'),
       btnAddMore: document.getElementById('btn-conv-add-more'),
 
       // Coluna Esquerda: Palco de Arquivos
@@ -118,7 +126,7 @@ export class ConverterController {
           this.el.fileInput.accept = filterMime;
         } else {
           this.el.fileInput.accept =
-            '.mp4,.webm,.mov,.avi,.mkv,.m4v,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.csv,.tsv,.json';
+            '.mp4,.webm,.mov,.avi,.mkv,.m4v,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif,.svg,.ogg,.opus,.m4a,.aac,.mp3,.wav,.csv,.tsv,.json,.ods,.odt,.xlsx';
         }
         this.el.fileInput.click();
       }
@@ -134,7 +142,7 @@ export class ConverterController {
         if (type === 'video') openFileInput('video/*,.mp4,.webm,.mov,.avi,.mkv');
         else if (type === 'audio') openFileInput('audio/*,.ogg,.opus,.m4a,.aac,.mp3,.wav');
         else if (type === 'images') openFileInput('image/*,.png,.jpg,.jpeg,.webp,.avif,.bmp,.gif');
-        else if (type === 'data') openFileInput('.csv,.tsv,.json,text/csv,application/json');
+        else if (type === 'data') openFileInput('.csv,.tsv,.json,.ods,.odt,.xlsx,text/csv,application/json');
       };
 
       card.addEventListener('click', handleQuickAction);
@@ -187,6 +195,10 @@ export class ConverterController {
     });
 
     this.el.btnClearAll?.addEventListener('click', () => {
+      soundFx.playTrash();
+      this.clearFiles();
+    });
+    this.el.btnDockClose?.addEventListener('click', () => {
       soundFx.playTrash();
       this.clearFiles();
     });
@@ -296,21 +308,27 @@ export class ConverterController {
       presets = [
         {
           id: 'video_audio_wav',
-          title: 'Extrair Áudio (WAV Universal)',
-          desc: 'Gera arquivo de áudio sem perda 16-bit PCM compatível com qualquer player.',
+          title: 'Extrair Áudio (WAV)',
+          desc: 'Áudio sem perda 16-bit PCM universal.',
           icon: '🎵',
           isDefault: true
         },
+        ...(isMp3EncoderAvailable() ? [{
+          id: 'video_audio_mp3',
+          title: 'Extrair Áudio (MP3)',
+          desc: 'Trilha de som em MP3 leve.',
+          icon: '🎧'
+        }] : []),
         {
           id: 'video_snap_png',
-          title: 'Foto do Quadro Atual (PNG HD)',
-          desc: 'Captura o momento exato em imagem nítida com resolução máxima do vídeo.',
+          title: 'Quadro Atual (PNG)',
+          desc: 'Foto nítida em resolução máxima.',
           icon: '📸'
         },
         {
           id: 'video_snap_jpg',
-          title: 'Foto do Quadro Atual (JPG)',
-          desc: 'Foto compacta do momento pausado do vídeo para anexos rápidos.',
+          title: 'Quadro Atual (JPG)',
+          desc: 'Foto compacta do momento pausado.',
           icon: '🖼️'
         },
         {
@@ -346,40 +364,43 @@ export class ConverterController {
           isDefault: true
         }
       ];
-      if (recorderSupports('audio/webm;codecs=opus')) {
-        presets.push({ id: 'audio_webm_opus', title: 'Áudio WebM · Opus', desc: 'Arquivo leve para uso na web.', icon: '🌐', mimeType: 'audio/webm;codecs=opus', extension: 'webm' });
+      if (isMp3EncoderAvailable()) {
+        presets.push({ id: 'audio_mp3', title: 'Áudio MP3 (192 kbps)', desc: 'Formato universal leve e compatível com qualquer aparelho.', icon: '🎧' });
       }
-      if (recorderSupports('audio/ogg;codecs=opus')) {
-        presets.push({ id: 'audio_ogg_opus', title: 'Áudio OGG · Opus', desc: 'Formato aberto com boa compressão.', icon: '🎧', mimeType: 'audio/ogg;codecs=opus', extension: 'ogg' });
+      if (typeof AudioEncoder === 'function' || recorderSupports('audio/webm;codecs=opus')) {
+        presets.push({ id: 'audio_webm_opus', title: 'Áudio WebM · Opus', desc: 'Arquivo leve e rápido para uso na web.', icon: '🌐', mimeType: 'audio/webm;codecs=opus', extension: 'webm' });
+      }
+      if (typeof AudioEncoder === 'function' || recorderSupports('audio/ogg;codecs=opus')) {
+        presets.push({ id: 'audio_ogg_opus', title: 'Áudio OGG · Opus', desc: 'Formato aberto com alta compressão e conversão rápida.', icon: '💿', mimeType: 'audio/ogg;codecs=opus', extension: 'ogg' });
       }
       if (recorderSupports('audio/mp4;codecs=mp4a.40.2')) {
-        presets.push({ id: 'audio_mp4_aac', title: 'Áudio M4A · AAC', desc: 'Compatível com celulares e players.', icon: '📱', mimeType: 'audio/mp4;codecs=mp4a.40.2', extension: 'm4a' });
+        presets.push({ id: 'audio_mp4_aac', title: 'Áudio M4A · AAC', desc: 'Compatível com celulares e players (processado em tempo real).', icon: '📱', mimeType: 'audio/mp4;codecs=mp4a.40.2', extension: 'm4a' });
       }
     } else if (this.detectedCategory === 'images') {
       presets = [
         {
           id: 'pdf',
-          title: 'Documento PDF Consolidado',
-          desc: 'Junta todas as imagens em páginas limpas proporcionais em 1 único arquivo PDF.',
+          title: 'PDF Consolidado',
+          desc: 'Junta as imagens em um único PDF.',
           icon: '📄',
           isDefault: true
         },
         {
           id: 'png',
-          title: 'Imagem PNG (Sem Perda)',
-          desc: 'Preserva nitidez máxima e transparências originais.',
+          title: 'PNG (Sem perda)',
+          desc: 'Preserva nitidez e transparência.',
           icon: '🖼️'
         },
         {
           id: 'jpeg',
-          title: 'Imagem JPG (Fundo Branco)',
-          desc: 'Aplica fundo branco sólido onde havia transparência, ideal para cadastros.',
+          title: 'JPG (Fundo branco)',
+          desc: 'Fundo branco limpo para cadastros.',
           icon: '🖼️'
         },
         {
           id: 'bmp',
           title: 'Imagem BMP',
-          desc: 'Bitmap sem compressão para editores e sistemas antigos.',
+          desc: 'Bitmap sem compressão.',
           icon: '🧩'
         }
       ];
@@ -395,32 +416,72 @@ export class ConverterController {
         presets = [
           {
             id: 'csv_br',
-            title: 'Planilha CSV Brasil (Separador ";")',
-            desc: 'Abre no Excel sem quebrar acentuação ou colunas com números decimais.',
+            title: 'CSV Brasil (Separador ";")',
+            desc: 'Abre no Excel e Calc sem quebrar acentuação.',
             icon: '📊',
             isDefault: true
           },
           {
             id: 'csv_intl',
-            title: 'Planilha CSV Internacional (Vírgula ",")',
-            desc: 'Padrão com separador vírgula para bancos de dados e sistemas globais.',
+            title: 'CSV Internacional (",")',
+            desc: 'Padrão vírgula para bancos de dados.',
             icon: '🌐'
+          },
+          {
+            id: 'ods',
+            title: 'Planilha ODS (LibreOffice)',
+            desc: 'Exporta em formato aberto OpenDocument.',
+            icon: '📑'
           }
+        ];
+      } else if (firstExt === 'ods' || firstExt === 'odt' || firstExt === 'xlsx') {
+        presets = [
+          {
+            id: 'csv_br',
+            title: 'CSV Brasil (Separador ";")',
+            desc: 'Compatível com Excel e LibreOffice em português.',
+            icon: '📊',
+            isDefault: true
+          },
+          {
+            id: 'csv_intl',
+            title: 'CSV Internacional (",")',
+            desc: 'Padrão vírgula para sistemas e bancos de dados.',
+            icon: '🌐'
+          },
+          {
+            id: 'json',
+            title: 'JSON Formatado',
+            desc: 'Converte as linhas em array de objetos JSON.',
+            icon: '💻'
+          },
+          ...(firstExt !== 'ods' ? [{
+            id: 'ods',
+            title: 'Planilha ODS (LibreOffice)',
+            desc: 'Converte para planilha OpenDocument (.ods).',
+            icon: '📑'
+          }] : [])
         ];
       } else {
         presets = [
           {
             id: 'json',
-            title: 'Dados JSON Formatados',
-            desc: 'Converte a tabela em array de objetos com recuo de 2 espaços.',
+            title: 'JSON Formatado',
+            desc: 'Converte a tabela em array de objetos.',
             icon: '💻',
             isDefault: true
           },
           {
             id: 'csv_br',
-            title: 'Padronizar CSV (Padrão Brasil ";")',
-            desc: 'Garante compatibilidade total com Excel e LibreOffice em português.',
+            title: 'CSV Brasil (Separador ";")',
+            desc: 'Garante compatibilidade com Excel em português.',
             icon: '📊'
+          },
+          {
+            id: 'ods',
+            title: 'Planilha ODS (LibreOffice)',
+            desc: 'Exporta em formato aberto OpenDocument.',
+            icon: '📑'
           }
         ];
       }
@@ -541,11 +602,27 @@ export class ConverterController {
 
     if (this.el.emptyState) this.el.emptyState.hidden = hasFiles;
     if (this.el.activeState) this.el.activeState.hidden = !hasFiles;
+    if (this.el.headerDocBar) this.el.headerDocBar.hidden = !hasFiles;
     if (this.el.btnClearAll) this.el.btnClearAll.hidden = !hasFiles;
 
     if (!hasFiles) {
       if (this.el.dataPreviewBox) this.el.dataPreviewBox.hidden = true;
       return;
+    }
+
+    const totalBytes = this.files.reduce((sum, f) => sum + (f.size || 0), 0);
+    if (this.el.headerName) {
+      this.el.headerName.textContent = this.files.length === 1
+        ? this.files[0].name
+        : `${this.files.length} arquivos selecionados`;
+    }
+    if (this.el.headerMeta) {
+      if (this.files.length === 1) {
+        const ext = (this.files[0].name.split('.').pop() || '').toUpperCase();
+        this.el.headerMeta.textContent = `${formatBytes(totalBytes)} • ${ext}`;
+      } else {
+        this.el.headerMeta.textContent = formatBytes(totalBytes);
+      }
     }
 
     if (this.el.filesCountHeader) {
@@ -560,9 +637,15 @@ export class ConverterController {
 
     this._renderFilesList();
 
-    // A tela de conversão mantém foco no arquivo e no formato de saída.
-    // A tabela de dados não faz parte do fluxo visual desta bancada.
-    if (this.el.dataPreviewBox) this.el.dataPreviewBox.hidden = true;
+    if (this.detectedCategory === 'data') {
+      await this._renderDataPreview();
+      if (this.el.filesList) {
+        this.el.filesList.hidden = this.files.length === 1 && !this.el.dataPreviewBox?.hidden;
+      }
+    } else {
+      if (this.el.filesList) this.el.filesList.hidden = false;
+      if (this.el.dataPreviewBox) this.el.dataPreviewBox.hidden = true;
+    }
   }
 
   /**
@@ -585,7 +668,10 @@ export class ConverterController {
       }
 
       const li = document.createElement('li');
-      li.className = `conv-rich-card ${isVideo ? 'card-video' : isAudio ? 'card-audio' : ''}`;
+      li.className = `conv-rich-card ${isVideo ? 'card-video' : isAudio ? 'card-audio' : isImage ? 'card-image' : ''}`;
+      if (this.files.length === 1 && (isVideo || isAudio || isImage)) {
+        li.classList.add('is-single-preview');
+      }
 
       // Card Header
       const cardHeader = document.createElement('div');
@@ -627,6 +713,9 @@ export class ConverterController {
 
       cardHeader.appendChild(fileInfoGroup);
       cardHeader.appendChild(btnRemove);
+      if (this.files.length === 1 && (isVideo || isAudio || isImage)) {
+        cardHeader.hidden = true;
+      }
       li.appendChild(cardHeader);
 
       // Corpo Rico de Mídia
@@ -696,28 +785,42 @@ export class ConverterController {
         videoWrapper.appendChild(videoToolbar);
         li.appendChild(videoWrapper);
       } else if (isAudio && mediaUrl) {
+        // Hide redundant plain top-row when single audio studio card is used
+        if (this.files.length === 1) {
+          cardHeader.hidden = true;
+        }
         const audioWrapper = document.createElement('div');
-        audioWrapper.className = 'conv-audio-wrapper';
+        audioWrapper.className = 'conv-audio-studio-card';
 
-        const audioEl = document.createElement('audio');
-        audioEl.src = mediaUrl;
-        audioEl.controls = true;
-        audioEl.preload = 'metadata';
-        audioEl.className = 'conv-audio-player';
+        const visualRow = document.createElement('div');
+        visualRow.className = 'comp-audio-visual-row';
 
-        const audioHeader = document.createElement('div');
-        audioHeader.className = 'conv-audio-header';
+        const glowIcon = document.createElement('div');
+        glowIcon.className = 'comp-audio-glow-icon';
+        glowIcon.setAttribute('aria-hidden', 'true');
+        glowIcon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
+
+        const trackMeta = document.createElement('div');
+        trackMeta.className = 'comp-audio-track-meta';
+
+        const trackTitle = document.createElement('span');
+        trackTitle.className = 'comp-audio-title';
+        trackTitle.textContent = file.name.replace(/\.[^.]+$/, '');
 
         const audioBadge = document.createElement('span');
-        audioBadge.className = 'conv-audio-meta-badge';
-        audioBadge.textContent = 'Áudio WhatsApp • Pronto para reprodução';
+        audioBadge.className = 'comp-audio-subtitle';
+        audioBadge.textContent = `${ext.toUpperCase()} • Pronto para reprodução`;
 
-        audioEl.onloadedmetadata = () => {
-          audioBadge.textContent = `Duração: ${formatAudioDuration(audioEl.duration)} • Áudio Original`;
-        };
+        trackMeta.appendChild(trackTitle);
+        trackMeta.appendChild(audioBadge);
+
+        const eqBars = document.createElement('div');
+        eqBars.className = 'comp-audio-eq';
+        eqBars.setAttribute('aria-hidden', 'true');
+        eqBars.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
 
         const audioSpeedGroup = document.createElement('div');
-        audioSpeedGroup.className = 'conv-speed-group';
+        audioSpeedGroup.className = 'conv-speed-group conv-audio-speed-pills';
         [1, 1.25, 1.5, 2].forEach((spd) => {
           const spdBtn = document.createElement('button');
           spdBtn.type = 'button';
@@ -732,10 +835,25 @@ export class ConverterController {
           audioSpeedGroup.appendChild(spdBtn);
         });
 
-        audioHeader.appendChild(audioBadge);
-        audioHeader.appendChild(audioSpeedGroup);
+        visualRow.appendChild(glowIcon);
+        visualRow.appendChild(trackMeta);
+        visualRow.appendChild(eqBars);
+        visualRow.appendChild(audioSpeedGroup);
 
-        audioWrapper.appendChild(audioHeader);
+        const audioEl = document.createElement('audio');
+        audioEl.src = mediaUrl;
+        audioEl.controls = true;
+        audioEl.preload = 'metadata';
+        audioEl.className = 'conv-audio-player';
+
+        audioEl.onloadedmetadata = () => {
+          audioBadge.textContent = `${formatAudioDuration(audioEl.duration)} • ${ext.toUpperCase()}`;
+        };
+        audioEl.addEventListener('play', () => audioWrapper.classList.add('is-playing'));
+        audioEl.addEventListener('pause', () => audioWrapper.classList.remove('is-playing'));
+        audioEl.addEventListener('ended', () => audioWrapper.classList.remove('is-playing'));
+
+        audioWrapper.appendChild(visualRow);
         audioWrapper.appendChild(audioEl);
         li.appendChild(audioWrapper);
       } else if (isImage) {
@@ -769,7 +887,7 @@ export class ConverterController {
   }
 
   /**
-   * Prévia tabular para CSV/JSON
+   * Prévia tabular para ODS, ODT, XLSX, CSV e JSON
    */
   async _renderDataPreview() {
     if (!this.el.dataPreviewBox || !this.el.dataPreviewTable || this.files.length === 0) return;
@@ -777,24 +895,8 @@ export class ConverterController {
     try {
       const file = this.files[0];
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const text = await readFileAsText(file);
-
-      let rows = [];
-      let detectedDelim = ';';
-
-      if (ext === 'json') {
-        const parsed = JSON.parse(text);
-        const arr = Array.isArray(parsed) ? parsed : [parsed];
-        if (arr.length && typeof arr[0] === 'object' && arr[0] !== null) {
-          const headers = Object.keys(arr[0]);
-          rows = [headers, ...arr.slice(0, 6).map((obj) => headers.map((h) => obj[h]))];
-        }
-        detectedDelim = 'JSON';
-      } else {
-        const firstLine = text.split('\n')[0] || '';
-        detectedDelim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
-        rows = parseCSV(text).slice(0, 7);
-      }
+      const allRows = await this._readTabularRows(file);
+      const rows = allRows.slice(0, 31);
 
       if (rows.length < 1) {
         this.el.dataPreviewBox.hidden = true;
@@ -802,12 +904,8 @@ export class ConverterController {
       }
 
       if (this.el.dataDelimiterBadge) {
-        this.el.dataDelimiterBadge.textContent =
-          detectedDelim === ';'
-            ? 'Separador Detectado: Ponto e Vírgula (;) — Padrão Brasil / Excel'
-            : detectedDelim === ','
-            ? 'Separador Detectado: Vírgula (,)'
-            : 'Estrutura JSON Tabular';
+        const colCount = rows[0]?.length || 0;
+        this.el.dataDelimiterBadge.textContent = `${allRows.length} linha(s) × ${colCount} coluna(s) • ${ext.toUpperCase()}`;
       }
 
       this.el.dataPreviewTable.innerHTML = '';
@@ -826,8 +924,9 @@ export class ConverterController {
       const tbody = document.createElement('tbody');
       bodyRows.forEach((row) => {
         const tr = document.createElement('tr');
-        row.forEach((cell) => {
+        headerRow.forEach((_, idx) => {
           const td = document.createElement('td');
+          const cell = row[idx];
           td.textContent = cell !== undefined && cell !== null ? String(cell) : '';
           tr.appendChild(td);
         });
@@ -844,24 +943,8 @@ export class ConverterController {
   async _copyDataToClipboard() {
     if (this.files.length === 0) return;
     try {
-      const file = this.files[0];
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const text = await readFileAsText(file);
-
-      let tabSeparated = '';
-      if (ext === 'json') {
-        const parsed = JSON.parse(text);
-        const arr = Array.isArray(parsed) ? parsed : [parsed];
-        if (!arr.length) throw new Error('JSON vazio.');
-        const headers = Object.keys(arr[0]);
-        tabSeparated = [
-          headers.join('\t'),
-          ...arr.map((item) => headers.map((h) => String(item[h] ?? '')).join('\t'))
-        ].join('\r\n');
-      } else {
-        const rows = parseCSV(text);
-        tabSeparated = rows.map((r) => r.join('\t')).join('\r\n');
-      }
+      const rows = await this._readTabularRows(this.files[0]);
+      const tabSeparated = rows.map((r) => r.join('\t')).join('\r\n');
 
       const success = await copyToClipboard(tabSeparated);
       if (success) {
@@ -890,6 +973,8 @@ export class ConverterController {
       // 1. VÍDEO
       if (targetFormat === 'video_audio_wav') {
         await this._processVideoToAudio();
+      } else if (targetFormat === 'video_audio_mp3') {
+        await this._processVideoToAudioMp3();
       } else if (targetFormat === 'video_snap_png' || targetFormat === 'video_snap_jpg') {
         const fmt = targetFormat === 'video_snap_png' ? 'png' : 'jpeg';
         await this._processVideoSnapshot(fmt);
@@ -903,6 +988,8 @@ export class ConverterController {
       // 2. ÁUDIO
       else if (targetFormat === 'wav') {
         await this._processAudioConversion();
+      } else if (targetFormat === 'audio_mp3') {
+        await this._processAudioToMp3();
       } else if (targetFormat.startsWith('audio_')) {
         await this._processAudioToMedia(targetFormat);
       }
@@ -914,10 +1001,12 @@ export class ConverterController {
       }
       // 4. DADOS
       else if (targetFormat === 'json') {
-        await this._processCsvToJson();
+        await this._processTabularToJson();
       } else if (targetFormat === 'csv_br' || targetFormat === 'csv_intl') {
         const delim = targetFormat === 'csv_br' ? ';' : ',';
-        await this._processJsonToCsv(delim);
+        await this._processTabularToCsv(delim);
+      } else if (targetFormat === 'ods') {
+        await this._processTabularToOds();
       }
     } catch (err) {
       this._hideProgress();
@@ -952,6 +1041,37 @@ export class ConverterController {
       false
     );
     this.showToast('Áudio do vídeo extraído com sucesso.');
+  }
+
+  /**
+   * Extrai áudio de vídeo diretamente para MP3 (192 kbps)
+   */
+  async _processVideoToAudioMp3() {
+    for (let i = 0; i < this.files.length; i++) {
+      const file = this.files[i];
+      this._showProgress(`Extraindo áudio de "${file.name}"...`, 20);
+      const wavResult = await extractAudioFromVideo(file, (subPct) => {
+        this._showProgress(`Decodificando áudio de "${file.name}"...`, Math.min(55, Math.round(subPct * 0.55)));
+      });
+      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtxClass();
+      let audioBuffer;
+      try {
+        audioBuffer = await ctx.decodeAudioData(await wavResult.blob.arrayBuffer());
+      } finally {
+        try { await ctx.close(); } catch (_) {}
+      }
+      const mp3Blob = await encodeAudioBufferToMp3(audioBuffer, {
+        bitrate: 192000,
+        channels: Math.min(2, audioBuffer.numberOfChannels),
+        onProgress: (p) => this._showProgress(`Codificando MP3 (${p}%)...`, p)
+      });
+      const outName = `${file.name.replace(/\.[^.]+$/, '')}.mp3`;
+      triggerFileDownload(mp3Blob, outName, 'audio/mpeg');
+    }
+    this._hideProgress();
+    this._showResultCard('Áudio Extraído em MP3!', `${this.files.length} arquivo(s) exportado(s) em MP3 (192 kbps).`, false);
+    this.showToast('Áudio do vídeo exportado em MP3.');
   }
 
   /**
@@ -1027,6 +1147,39 @@ export class ConverterController {
     this.showToast('Áudio exportado em formato WAV universal.');
   }
 
+  /**
+   * Converte áudio para MP3 (192 kbps) usando lamejs local
+   */
+  async _processAudioToMp3() {
+    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtxClass) throw new Error('Web Audio API não suportada neste ambiente.');
+
+    for (let i = 0; i < this.files.length; i++) {
+      const file = this.files[i];
+      this._showProgress(`Decodificando "${file.name}"...`, 20);
+      const audioCtx = new AudioCtxClass();
+      let audioBuffer;
+      try {
+        audioBuffer = await audioCtx.decodeAudioData(await file.arrayBuffer());
+      } finally {
+        try { await audioCtx.close(); } catch (_) {}
+      }
+
+      const mp3Blob = await encodeAudioBufferToMp3(audioBuffer, {
+        bitrate: 192000,
+        channels: Math.min(2, audioBuffer.numberOfChannels),
+        onProgress: (p) => this._showProgress(`Codificando MP3 (${p}%)...`, p)
+      });
+
+      const outName = `${file.name.replace(/\.[^.]+$/, '')}.mp3`;
+      triggerFileDownload(mp3Blob, outName, 'audio/mpeg');
+    }
+
+    this._hideProgress();
+    this._showResultCard('Áudio Convertido para MP3!', `${this.files.length} arquivo(s) exportado(s) em MP3 (192 kbps).`, false);
+    this.showToast('Áudio exportado em MP3.');
+  }
+
   async _processAudioToMedia(formatId) {
     const formats = {
       audio_webm_opus: { mimeType: 'audio/webm;codecs=opus', extension: 'webm', label: 'WebM Opus' },
@@ -1034,20 +1187,64 @@ export class ConverterController {
       audio_mp4_aac: { mimeType: 'audio/mp4;codecs=mp4a.40.2', extension: 'm4a', label: 'M4A AAC' }
     };
     const format = formats[formatId];
-    if (!format || !recorderSupports(format.mimeType)) {
+    const isOpusTarget = formatId === 'audio_webm_opus' || formatId === 'audio_ogg_opus';
+    const canFastOpus = isOpusTarget && await isOpusWebCodecsSupported(2, 128000);
+
+    if (!format || (!canFastOpus && !recorderSupports(format.mimeType))) {
       throw new Error('Este formato de áudio não está disponível neste navegador.');
     }
 
     for (let i = 0; i < this.files.length; i++) {
       const file = this.files[i];
       const basePercent = Math.round((i / this.files.length) * 80);
-      this._showProgress(`Convertendo áudio ${i + 1} de ${this.files.length}...`, basePercent);
-      const result = await convertAudioToMedia(file, format.mimeType, (subPercent) => {
-        const progress = basePercent + Math.round((subPercent / this.files.length) * 0.8);
-        this._showProgress(`Codificando ${file.name}...`, progress);
-      });
-      const outName = `${file.name.replace(/\.[^.]+$/, '')}.${format.extension}`;
-      triggerFileDownload(result.blob, outName, format.mimeType);
+
+      if (canFastOpus) {
+        this._showProgress(`Decodificando "${file.name}"...`, 20);
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtxClass();
+        let decodedBuffer;
+        try {
+          decodedBuffer = await audioCtx.decodeAudioData(await file.arrayBuffer());
+        } finally {
+          try { await audioCtx.close(); } catch (_) {}
+        }
+
+        const channels = Math.min(2, decodedBuffer.numberOfChannels);
+        const targetLength = Math.ceil(decodedBuffer.duration * 48000);
+        const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        let buffer48k = decodedBuffer;
+        if (OfflineCtxClass && decodedBuffer.sampleRate !== 48000) {
+          const offlineCtx = new OfflineCtxClass(channels, targetLength, 48000);
+          const src = offlineCtx.createBufferSource();
+          src.buffer = decodedBuffer;
+          src.connect(offlineCtx.destination);
+          src.start(0);
+          buffer48k = await offlineCtx.startRendering();
+        }
+
+        const outBlob = formatId === 'audio_webm_opus'
+          ? await encodeAudioBufferToWebmOpus(buffer48k, {
+              bitrate: 128000,
+              channels,
+              onProgress: (p) => this._showProgress(`Codificando WebM Opus (${p}%)...`, p)
+            })
+          : await encodeAudioBufferToOggOpus(buffer48k, {
+              bitrate: 128000,
+              channels,
+              onProgress: (p) => this._showProgress(`Codificando OGG Opus (${p}%)...`, p)
+            });
+
+        const outName = `${file.name.replace(/\.[^.]+$/, '')}.${format.extension}`;
+        triggerFileDownload(outBlob, outName, format.mimeType);
+      } else {
+        this._showProgress(`Convertendo áudio ${i + 1} de ${this.files.length}...`, basePercent);
+        const result = await convertAudioToMedia(file, format.mimeType, (subPercent) => {
+          const progress = basePercent + Math.round((subPercent / this.files.length) * 0.8);
+          this._showProgress(`Codificando ${file.name}...`, progress);
+        });
+        const outName = `${file.name.replace(/\.[^.]+$/, '')}.${format.extension}`;
+        triggerFileDownload(result.blob, outName, format.mimeType);
+      }
     }
 
     this._hideProgress();
@@ -1233,11 +1430,42 @@ export class ConverterController {
     return new Blob([buffer], { type: 'image/bmp' });
   }
 
-  async _processCsvToJson() {
-    for (const file of this.files) {
+  async _readTabularRows(file) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'ods' || ext === 'odt') {
+      return parseOdsOrOdtFile(file);
+    }
+    if (ext === 'xlsx') {
+      return parseXlsxFile(file);
+    }
+    if (ext === 'json') {
       const text = await readFileAsText(file);
-      const rows = parseCSV(text);
-      if (rows.length < 1) throw new Error(`O arquivo CSV "${file.name}" está vazio.`);
+      const parsed = JSON.parse(text);
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      if (!arr.length || typeof arr[0] !== 'object' || arr[0] === null) {
+        throw new Error(`Estrutura JSON em "${file.name}" não é tabular.`);
+      }
+      const headers = Array.from(
+        arr.reduce((set, item) => {
+          Object.keys(item || {}).forEach((k) => set.add(k));
+          return set;
+        }, new Set())
+      );
+      return [
+        headers,
+        ...arr.map((row) => headers.map((h) => (row[h] === null || row[h] === undefined ? '' : String(row[h]))))
+      ];
+    }
+    const text = await readFileAsText(file);
+    const rows = parseCSV(text);
+    if (rows.length < 1) throw new Error(`O arquivo "${file.name}" está vazio.`);
+    return rows;
+  }
+
+  async _processTabularToJson() {
+    for (const file of this.files) {
+      const rows = await this._readTabularRows(file);
+      if (rows.length < 1) throw new Error(`O arquivo "${file.name}" está vazio.`);
 
       const headers = rows[0].map((h, i) => h || `coluna_${i + 1}`);
       const records = rows.slice(1).map((row) => {
@@ -1254,26 +1482,13 @@ export class ConverterController {
     }
 
     this._hideProgress();
-    this._showResultCard('CSV Convertido para JSON!', `${this.files.length} arquivo(s) exportado(s).`, false);
-    this.showToast('CSV convertido para JSON.');
+    this._showResultCard('Arquivo Convertido para JSON!', `${this.files.length} arquivo(s) exportado(s).`, false);
+    this.showToast('Convertido para JSON com sucesso.');
   }
 
-  async _processJsonToCsv(delimiter = ';') {
+  async _processTabularToCsv(delimiter = ';') {
     for (const file of this.files) {
-      const text = await readFileAsText(file);
-      const parsed = JSON.parse(text);
-      const arr = Array.isArray(parsed) ? parsed : [parsed];
-      if (!arr.length || typeof arr[0] !== 'object' || arr[0] === null) {
-        throw new Error(`Estrutura JSON em "${file.name}" não é tabular.`);
-      }
-
-      const headers = Array.from(
-        arr.reduce((set, item) => {
-          Object.keys(item || {}).forEach((k) => set.add(k));
-          return set;
-        }, new Set())
-      );
-
+      const rows = await this._readTabularRows(file);
       const escapeCsv = (val) => {
         const str = val === null || val === undefined ? '' : String(val);
         if (str.includes(delimiter) || str.includes('"') || str.includes('\n')) {
@@ -1282,22 +1497,31 @@ export class ConverterController {
         return str;
       };
 
-      const csvLines = [
-        headers.map(escapeCsv).join(delimiter),
-        ...arr.map((row) => headers.map((h) => escapeCsv(row[h])).join(delimiter))
-      ];
-
+      const csvLines = rows.map((row) => row.map(escapeCsv).join(delimiter));
       const outName = `${file.name.replace(/\.[^.]+$/, '')}.csv`;
-      triggerFileDownload(csvLines.join('\r\n'), outName, 'text/csv;charset=utf-8');
+      triggerFileDownload('\ufeff' + csvLines.join('\r\n'), outName, 'text/csv;charset=utf-8');
     }
 
     this._hideProgress();
     this._showResultCard(
-      'JSON Convertido para CSV!',
-      `Separador utilizado: "${delimiter}". Pronto para o Excel.`,
+      'Planilha Convertida para CSV!',
+      `Separador utilizado: "${delimiter}". Pronto para Excel e LibreOffice.`,
       false
     );
-    this.showToast('JSON convertido para CSV.');
+    this.showToast('Convertido para CSV com sucesso.');
+  }
+
+  async _processTabularToOds() {
+    for (const file of this.files) {
+      const rows = await this._readTabularRows(file);
+      const odsBlob = buildOdsBlob(rows);
+      const outName = `${file.name.replace(/\.[^.]+$/, '')}.ods`;
+      triggerFileDownload(odsBlob, outName, 'application/vnd.oasis.opendocument.spreadsheet');
+    }
+
+    this._hideProgress();
+    this._showResultCard('Planilha ODS Gerada!', `${this.files.length} arquivo(s) exportado(s) em OpenDocument (.ods).`, false);
+    this.showToast('Convertido para planilha ODS.');
   }
 
   // ==========================================================================

@@ -9,6 +9,7 @@ import {
   inspectPdfFidelity,
   evaluateExportFidelityGate,
   getPdfLib,
+  exportStructuralPdf,
   PdfSecurityError,
   PdfFidelityError
 } from '../../../services/pdf/pdf-engine.js';
@@ -16,6 +17,8 @@ import {
   processAndExportPdf,
   COMPRESSION_PRESETS
 } from '../../../services/pdf/pdf-compressor.js';
+import { optimizePdfResources } from '../../../services/pdf/pdf-resource-optimizer.js';
+import { exportRasterizedPdf } from '../../../services/pdf/pdf-raster-export.js';
 import {
   applyStampAndNumberingToPdf,
   PRESET_STAMPS
@@ -115,6 +118,9 @@ export class PdfWorkbenchController {
       // Rodapé de Compactação e Exportação
       compressionModeSelect: document.getElementById('pdf-compression-mode'),
       compressionEnabledToggle: document.getElementById('pdf-compress-enabled'),
+      modePillButtons: Array.from(document.querySelectorAll('.pdf-mode-pill[data-pdf-mode]')),
+      quickRecompressButtons: Array.from(document.querySelectorAll('.export-quick-pill[data-quick-recompress]')),
+      quickSwitchBox: document.getElementById('export-quick-switch-box'),
       sizeEstimatePill: document.getElementById('pdf-size-estimate-pill'),
       estimateOrigSize: document.getElementById('pdf-estimate-orig-size'),
       estimateText: document.getElementById('pdf-estimate-text'),
@@ -336,34 +342,43 @@ export class PdfWorkbenchController {
       this._applyStampAndDownload();
     });
 
-    // Seletor de Modo de Compactação / Presets
-    this.el.compressionModeSelect?.addEventListener('change', () => {
-      soundFx.playToggle();
-      const mode = this.el.compressionModeSelect.value;
-      if (mode !== 'none') this.lastCompressionMode = mode;
-      if (this.el.compressionEnabledToggle) {
-        this.el.compressionEnabledToggle.checked = mode !== 'none';
-        this.el.compressionModeSelect.disabled = mode === 'none';
-      }
-      this._updateCompressionAndFidelityUi();
-    });
-    this.lastCompressionMode = this.el.compressionModeSelect?.value || 'medium';
-    this.el.compressionEnabledToggle?.addEventListener('change', () => {
-      const select = this.el.compressionModeSelect;
-      if (!select) return;
+    for (const control of [this.el.compressionEnabledToggle, this.el.compressionModeSelect]) {
+      control?.addEventListener('change', () => {
+        soundFx.playToggle();
+        this._updateCompressionAndFidelityUi();
+      });
+    }
 
-      if (this.el.compressionEnabledToggle.checked) {
-        select.value = this.lastCompressionMode || 'medium';
-        select.disabled = false;
-      } else {
-        if (select.value !== 'none') this.lastCompressionMode = select.value;
-        select.value = 'none';
-        select.disabled = true;
-      }
+    for (const pill of this.el.modePillButtons || []) {
+      pill.addEventListener('click', () => {
+        const targetMode = pill.dataset.pdfMode;
+        if (!targetMode) return;
+        if (this.el.compressionEnabledToggle && !this.el.compressionEnabledToggle.checked) {
+          this.el.compressionEnabledToggle.checked = true;
+        }
+        if (this.el.compressionModeSelect) {
+          this.el.compressionModeSelect.value = targetMode;
+        }
+        soundFx.playToggle();
+        this._updateCompressionAndFidelityUi();
+      });
+    }
 
-      soundFx.playToggle();
-      this._updateCompressionAndFidelityUi();
-    });
+    for (const quickBtn of this.el.quickRecompressButtons || []) {
+      quickBtn.addEventListener('click', () => {
+        const targetMode = quickBtn.dataset.quickRecompress;
+        if (!targetMode || quickBtn.classList.contains('active') || this.activeAbortController) return;
+        if (this.el.compressionEnabledToggle && !this.el.compressionEnabledToggle.checked) {
+          this.el.compressionEnabledToggle.checked = true;
+        }
+        if (this.el.compressionModeSelect) {
+          this.el.compressionModeSelect.value = targetMode;
+        }
+        soundFx.playScan();
+        this._updateCompressionAndFidelityUi();
+        this._startCompressionExecution(targetMode);
+      });
+    }
 
     // Controles do Modal de Quick Preview / Lupa de Página (PR09)
     this.el.previewClose?.addEventListener('click', () => this._closePagePreview());
@@ -378,7 +393,8 @@ export class PdfWorkbenchController {
     this.el.btnExportCancelConfirm?.addEventListener('click', () => this._closeExportModal());
     this.el.btnExportProceed?.addEventListener('click', () => {
       soundFx.playScan();
-      this._startCompressionExecution();
+      const confirmedMode = this.pendingExportMode;
+      if (confirmedMode) this._startCompressionExecution(confirmedMode);
     });
     this.el.btnExportCancelWork?.addEventListener('click', () => this.cancelActiveOperation());
     this.el.btnExportCloseSuccess?.addEventListener('click', () => this._closeExportModal());
@@ -426,6 +442,11 @@ export class PdfWorkbenchController {
     if (this.el.processingState) this.el.processingState.hidden = viewState !== 'processing';
     if (this.el.readyState) this.el.readyState.hidden = viewState !== 'ready';
     if (this.el.errorState) this.el.errorState.hidden = viewState !== 'error';
+
+    const headerDocBar = document.getElementById('pdf-header-doc-bar');
+    if (headerDocBar) {
+      headerDocBar.hidden = viewState !== 'ready';
+    }
 
     // Oculta a barra de retorno redundante no estado pronto (substituída pelo cabeçalho unificado PR 9.4)
     const standaloneReturnBar = document.querySelector('[data-mode-panel="pdf"] > .mode-return-bar');
@@ -502,6 +523,7 @@ export class PdfWorkbenchController {
 
       this.documents.clear();
       this.documents.set(docId, this.activeDoc);
+      if (this.el.rasterizePages) this.el.rasterizePages.checked = false;
 
       const mappedMeta = (fidelityReport.pagesMeta || []).map((m) => ({
         ...m,
@@ -932,30 +954,36 @@ export class PdfWorkbenchController {
   /**
    * Atualiza o aviso de Alta Compactação, estimativas reais de tamanho e Gate de Fidelidade (PR 9.1)
    */
+  _getCompressionMode() {
+    if (this.el.compressionEnabledToggle && !this.el.compressionEnabledToggle.checked) return 'none';
+    return this.el.compressionModeSelect?.value || 'high';
+  }
+
   _updateCompressionAndFidelityUi() {
     if (!this.activeDoc) return;
 
-    const mode = this.el.compressionModeSelect?.value || 'medium';
+    const mode = this._getCompressionMode();
     const preset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.medium;
+    const isCompressionDisabled = mode === 'none';
+    const selectedSelectMode = this.el.compressionModeSelect?.value || 'high';
+
+    if (this.el.compressionModeSelect) {
+      this.el.compressionModeSelect.disabled = isCompressionDisabled;
+    }
+
+    for (const pill of this.el.modePillButtons || []) {
+      const pillMode = pill.dataset.pdfMode;
+      const isActive = !isCompressionDisabled && pillMode === selectedSelectMode;
+      pill.classList.toggle('active', isActive);
+      pill.classList.toggle('is-muted', isCompressionDisabled);
+      pill.setAttribute('aria-pressed', String(isActive));
+    }
 
     if (this.el.presetHint) {
       this.el.presetHint.textContent = preset.hint;
     }
 
     this._updateOutputSize();
-
-    // Mantém o dropdown limpo apenas com o nome do tipo, sem poluir com estimativas redundantes (PR 9.4 - Sugestão Victor)
-    if (this.el.compressionModeSelect) {
-      const select = this.el.compressionModeSelect;
-      for (let i = 0; i < select.options.length; i++) {
-        const opt = select.options[i];
-        const optMode = opt.value;
-        const optPreset = COMPRESSION_PRESETS[optMode];
-        if (optPreset) {
-          opt.textContent = optPreset.name;
-        }
-      }
-    }
 
     const exportPlan = this.pagePlanState.getExportPlan();
     const gate = evaluateExportFidelityGate(
@@ -1067,14 +1095,14 @@ export class PdfWorkbenchController {
 
   /**
    * Abre o Modal de Exportação (PR 9.2) gerenciando as 3 fases do ciclo de vida:
-   *  1. Confirmação (apenas se rasterização ou fidelidade documental)
+   *  1. Confirmação quando houver limitações de fidelidade documental
    *  2. Progresso com animação
    *  3. Concluído com botão de download destacado
    */
   handleExportPdf() {
-    if (!this.activeDoc) return;
+    if (!this.activeDoc || this.activeAbortController) return;
 
-    const mode = this.el.compressionModeSelect?.value || 'medium';
+    const mode = this._getCompressionMode();
     const preset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.medium;
     const exportPlan = this.pagePlanState.getExportPlan();
     const gate = evaluateExportFidelityGate(
@@ -1083,8 +1111,11 @@ export class PdfWorkbenchController {
       exportPlan
     );
 
-    // Se houver limitações ou o modo rasterizar, abre fase de confirmação limpa
-    if (gate.requiresConfirmation || preset.rasterize) {
+    if (mode === 'raster') {
+      this._openExportModal('confirm', {
+        mode, preset, gate: { reasons: [preset.hint, 'O tamanho final pode aumentar em PDFs já compactos.'] }
+      });
+    } else if (gate.requiresConfirmation) {
       this._openExportModal('confirm', { gate, mode, preset });
     } else {
       // Modo puramente estrutural: dispara diretamente no modal de progresso
@@ -1097,6 +1128,7 @@ export class PdfWorkbenchController {
     this.el.exportModal.hidden = false;
 
     if (phase === 'confirm') {
+      this.pendingExportMode = data.mode;
       if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = false;
       if (this.el.exportPhaseProgress) this.el.exportPhaseProgress.hidden = true;
       if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = true;
@@ -1107,17 +1139,8 @@ export class PdfWorkbenchController {
       }
 
       if (this.el.exportConfirmNote) {
-        if (preset?.rasterize) {
-          let note = 'A compactação pode transformar as páginas em imagens. A redução depende do documento.';
-          if (gate?.reasons?.some((r) => /formulário|anotação/i.test(r))) {
-            note += ' Formulários e anotações serão fixados no documento.';
-          }
-          this.el.exportConfirmNote.textContent = note;
-          this.el.exportConfirmNote.hidden = false;
-        } else {
-          this.el.exportConfirmNote.hidden = true;
-          this.el.exportConfirmNote.textContent = '';
-        }
+        this.el.exportConfirmNote.textContent = (gate?.reasons || []).join(' ');
+        this.el.exportConfirmNote.hidden = !this.el.exportConfirmNote.textContent;
       }
     } else if (phase === 'progress') {
       if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = true;
@@ -1131,6 +1154,7 @@ export class PdfWorkbenchController {
   }
 
   _closeExportModal() {
+    this.pendingExportMode = null;
     if (!this.el.exportModal) return;
     this.el.exportModal.hidden = true;
     if (this.el.exportPhaseConfirm) this.el.exportPhaseConfirm.hidden = true;
@@ -1138,14 +1162,18 @@ export class PdfWorkbenchController {
     if (this.el.exportPhaseSuccess) this.el.exportPhaseSuccess.hidden = true;
   }
 
-  async _startCompressionExecution() {
-    if (!this.activeDoc) return;
+  async _startCompressionExecution(confirmedMode) {
+    if (!this.activeDoc || this.activeAbortController) return;
 
-    const mode = this.el.compressionModeSelect?.value || 'medium';
+    const mode = this._getCompressionMode();
+    if (confirmedMode && confirmedMode !== mode) return this.handleExportPdf();
+    if (mode === 'raster' && confirmedMode !== mode) return this.handleExportPdf();
+    this.pendingExportMode = null;
     const exportPlan = this.pagePlanState.getExportPlan();
 
-    this.activeAbortController = new AbortController();
-    const { signal } = this.activeAbortController;
+    const abortController = new AbortController();
+    this.activeAbortController = abortController;
+    const { signal } = abortController;
 
     this._openExportModal('progress');
     if (this.el.exportProgressDocname) {
@@ -1157,7 +1185,13 @@ export class PdfWorkbenchController {
       let result;
       const hasMulti = this.pagePlanState.hasMultipleSourceDocs();
 
-      if (hasMulti) {
+      if (mode === 'raster') {
+        result = await exportRasterizedPdf(this.documents, exportPlan, {
+          allowFidelityLimitations: true,
+          signal,
+          onProgress: ({ percent, message }) => this._updateModalProgress(message, percent)
+        });
+      } else if (hasMulti) {
         result = await this._exportMultiDocumentPdf({
           mode,
           exportPlan,
@@ -1181,7 +1215,7 @@ export class PdfWorkbenchController {
 
       this._updateOutputSize(result.bytes.byteLength, result.originalSize);
       const baseName = this.activeDoc.name.replace(/\.pdf$/i, '');
-      const suffix = mode === 'none' ? '_organizado' : `_${mode}`;
+      const suffix = mode === 'none' ? '_organizado' : mode === 'raster' ? '_imagens' : `_${mode}`;
       const outputFilename = `${baseName}${suffix}.pdf`;
 
       this.lastExportResult = {
@@ -1200,7 +1234,8 @@ export class PdfWorkbenchController {
       }
       if (this.el.exportCompBadge) {
         if (result.wasReduced) {
-          this.el.exportCompBadge.textContent = `-${result.reductionPercent}%`;
+          const reduction = 100 * (1 - result.outputSize / result.originalSize);
+          this.el.exportCompBadge.textContent = `−${reduction.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
           this.el.exportCompBadge.style.backgroundColor = '#dcfce7';
           this.el.exportCompBadge.style.color = '#15803d';
           this.el.exportCompBadge.hidden = false;
@@ -1215,19 +1250,24 @@ export class PdfWorkbenchController {
       }
 
       if (this.el.exportSuccessGuardMsg) {
-        if (result.noBloatGuarded) {
-          this.el.exportSuccessGuardMsg.hidden = false;
-          this.el.exportSuccessGuardMsg.textContent =
-            'Foi usada a versão menor entre as geradas para preservar a qualidade do texto sempre que possível.';
-        } else {
-          this.el.exportSuccessGuardMsg.hidden = true;
-          this.el.exportSuccessGuardMsg.textContent = '';
-        }
+        const message = result.signaturePreserved
+          ? 'O PDF assinado digitalmente foi mantido intacto.'
+          : '';
+        this.el.exportSuccessGuardMsg.textContent = message;
+        this.el.exportSuccessGuardMsg.hidden = !message;
+      }
+
+      for (const quickBtn of this.el.quickRecompressButtons || []) {
+        const btnMode = quickBtn.dataset.quickRecompress;
+        const isCurrent = btnMode === mode;
+        quickBtn.classList.toggle('active', isCurrent);
+        quickBtn.setAttribute('aria-pressed', String(isCurrent));
       }
 
       this._openExportModal('success');
       this.showToast(`Documento pronto: ${outputFilename}`);
     } catch (err) {
+      if (this.activeAbortController && this.activeAbortController !== abortController) return;
       this._closeExportModal();
 
       if (err?.name === 'AbortError' || signal.aborted) {
@@ -1237,7 +1277,7 @@ export class PdfWorkbenchController {
 
       this.showToast(`Erro ao exportar PDF: ${err?.message || 'Falha inesperada'}`);
     } finally {
-      this.activeAbortController = null;
+      if (this.activeAbortController === abortController) this.activeAbortController = null;
     }
   }
 
@@ -1616,8 +1656,6 @@ export class PdfWorkbenchController {
     const { PDFDocument, degrees } = PDFLib;
     const outPdfDoc = await PDFDocument.create();
 
-    const currentPreset = COMPRESSION_PRESETS[mode] || COMPRESSION_PRESETS.standard;
-    const isRaster = currentPreset.rasterize;
     const totalPages = exportPlan.length;
 
     let totalOriginalBytes = 0;
@@ -1625,168 +1663,57 @@ export class PdfWorkbenchController {
       totalOriginalBytes += doc.originalBytes?.byteLength || 0;
     }
 
-    if (isRaster) {
-      const effectiveDpi = currentPreset.targetDpi || 144;
-      const effectiveQuality = currentPreset.jpegQuality || 0.72;
-      const baseScale = Math.max(1.0, Math.min(3.0, effectiveDpi / 72));
-      const MAX_CANVAS_DIMENSION = 2200;
+    const loadedPdfDocs = new Map();
+    for (const [docId, doc] of this.documents.entries()) {
+      const loaded = await PDFDocument.load(doc.originalBytes, { ignoreEncryption: true });
+      loadedPdfDocs.set(docId, loaded);
+    }
 
-      for (let i = 0; i < totalPages; i++) {
-        if (signal?.aborted) throw new Error('Operação cancelada pelo usuário.');
+    for (let i = 0; i < totalPages; i++) {
+      if (signal?.aborted) throw new Error('Operação cancelada pelo usuário.');
 
-        const item = exportPlan[i];
-        const doc = this.documents.get(item.docId) || this.activeDoc;
-        const pageNum = item.originalIndex + 1;
-        const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
+      const item = exportPlan[i];
+      const srcDoc = loadedPdfDocs.get(item.docId) || loadedPdfDocs.get('main') || loadedPdfDocs.values().next().value;
+      const [copiedPage] = await outPdfDoc.copyPages(srcDoc, [item.originalIndex]);
 
-        if (typeof onProgress === 'function') {
-          onProgress({
-            percent: Math.round(((i + 0.5) / totalPages) * 100),
-            message: `Otimizando página ${i + 1} de ${totalPages} (${doc.name})...`
-          });
-        }
+      const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
+      if (rotationDelta % 360 !== 0) {
+        const curAngle = copiedPage.getRotation().angle || 0;
+        copiedPage.setRotation(degrees((curAngle + rotationDelta) % 360));
+      }
 
-        const pdfJsPage = await doc.pdfJsDoc.getPage(pageNum);
-        const intrinsicRotation = pdfJsPage.rotate || 0;
-        const totalRotation = (((intrinsicRotation + rotationDelta) % 360) + 360) % 360;
+      outPdfDoc.addPage(copiedPage);
 
-        const ptViewport = pdfJsPage.getViewport({ scale: 1.0, rotation: totalRotation });
-        const pageWidthPt = Number(ptViewport.width.toFixed(2));
-        const pageHeightPt = Number(ptViewport.height.toFixed(2));
-
-        const maxSide = Math.max(pageWidthPt * baseScale, pageHeightPt * baseScale);
-        const scale =
-          maxSide > MAX_CANVAS_DIMENSION
-            ? MAX_CANVAS_DIMENSION / Math.max(pageWidthPt, pageHeightPt)
-            : baseScale;
-        const renderViewport = pdfJsPage.getViewport({ scale, rotation: totalRotation });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.ceil(renderViewport.width));
-        canvas.height = Math.max(1, Math.ceil(renderViewport.height));
-        const ctx = canvas.getContext('2d', { alpha: false });
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const renderTask = pdfJsPage.render({ canvasContext: ctx, viewport: renderViewport });
-        await renderTask.promise;
-
-        const jpegBytes = await new Promise((res, rej) => {
-          canvas.toBlob(
-            (blob) => {
-              if (!blob) return rej(new Error('Falha ao codificar JPEG'));
-              blob
-                .arrayBuffer()
-                .then((buf) => res(new Uint8Array(buf)))
-                .catch(rej);
-            },
-            'image/jpeg',
-            effectiveQuality
-          );
+      if (typeof onProgress === 'function') {
+        onProgress({
+          percent: Math.round(((i + 1) / totalPages) * 100),
+          message: `Mesclando página ${i + 1} de ${totalPages}...`
         });
-
-        releaseCanvasMemory(canvas);
-        try {
-          pdfJsPage.cleanup();
-        } catch (_) { }
-
-        const embeddedJpeg = await outPdfDoc.embedJpg(jpegBytes);
-        const newPage = outPdfDoc.addPage([pageWidthPt, pageHeightPt]);
-        newPage.drawImage(embeddedJpeg, { x: 0, y: 0, width: pageWidthPt, height: pageHeightPt });
-      }
-    } else {
-      const loadedPdfDocs = new Map();
-      for (const [docId, doc] of this.documents.entries()) {
-        const loaded = await PDFDocument.load(doc.originalBytes, { ignoreEncryption: true });
-        loadedPdfDocs.set(docId, loaded);
-      }
-
-      for (let i = 0; i < totalPages; i++) {
-        if (signal?.aborted) throw new Error('Operação cancelada pelo usuário.');
-
-        const item = exportPlan[i];
-        const srcDoc = loadedPdfDocs.get(item.docId) || loadedPdfDocs.get('main') || loadedPdfDocs.values().next().value;
-        const [copiedPage] = await outPdfDoc.copyPages(srcDoc, [item.originalIndex]);
-
-        const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
-        if (rotationDelta % 360 !== 0) {
-          const curAngle = copiedPage.getRotation().angle || 0;
-          copiedPage.setRotation(degrees((curAngle + rotationDelta) % 360));
-        }
-
-        outPdfDoc.addPage(copiedPage);
-
-        if (typeof onProgress === 'function') {
-          onProgress({
-            percent: Math.round(((i + 1) / totalPages) * 100),
-            message: `Mesclando página ${i + 1} de ${totalPages}...`
-          });
-        }
       }
     }
 
+    const photos = await optimizePdfResources(outPdfDoc, mode, signal);
+    signal?.throwIfAborted();
     const savedBytes = await outPdfDoc.save({
-      useObjectStreams: mode === 'standard' || isRaster,
+      useObjectStreams: mode !== 'none',
       addDefaultPage: false
     });
 
-    const outUint8 = new Uint8Array(savedBytes);
-    let outputSize = outUint8.byteLength;
-    let finalBytes = outUint8;
-    let noBloatGuarded = false;
-
-    // Guarda de Não-Inflação para múltiplos documentos
-    if (isRaster && outputSize >= totalOriginalBytes) {
-      try {
-        const fallbackDoc = await PDFDocument.create();
-        const loadedPdfDocs = new Map();
-        for (const [docId, doc] of this.documents.entries()) {
-          const loaded = await PDFDocument.load(doc.originalBytes, { ignoreEncryption: true });
-          loadedPdfDocs.set(docId, loaded);
-        }
-
-        for (let i = 0; i < totalPages; i++) {
-          const item = exportPlan[i];
-          const srcDoc =
-            loadedPdfDocs.get(item.docId) ||
-            loadedPdfDocs.get('main') ||
-            loadedPdfDocs.values().next().value;
-          const [copiedPage] = await fallbackDoc.copyPages(srcDoc, [item.originalIndex]);
-
-          const rotationDelta = (((item.rotationDelta || 0) % 360) + 360) % 360;
-          if (rotationDelta % 360 !== 0) {
-            const curAngle = copiedPage.getRotation().angle || 0;
-            copiedPage.setRotation(degrees((curAngle + rotationDelta) % 360));
-          }
-          fallbackDoc.addPage(copiedPage);
-        }
-
-        const fallbackSaved = await fallbackDoc.save({
-          useObjectStreams: true,
-          addDefaultPage: false
-        });
-
-        if (fallbackSaved.byteLength < outputSize) {
-          finalBytes = new Uint8Array(fallbackSaved);
-          outputSize = finalBytes.byteLength;
-          noBloatGuarded = true;
-        }
-      } catch (_) { }
-    }
-
+    const finalBytes = new Uint8Array(savedBytes);
+    const outputSize = finalBytes.byteLength;
     const diffBytes = totalOriginalBytes - outputSize;
 
     return {
       bytes: finalBytes,
       originalSize: totalOriginalBytes,
       outputSize,
+      photos,
       savedBytes: Math.max(0, diffBytes),
       reductionPercent:
         totalOriginalBytes > 0
           ? Number(((diffBytes / totalOriginalBytes) * 100).toFixed(1))
           : 0,
       wasReduced: outputSize < totalOriginalBytes,
-      noBloatGuarded,
       mode,
       pageCount: outPdfDoc.getPageCount()
     };

@@ -4,14 +4,16 @@
  * Diretrizes: Codium (Engenharia) & Lex (Compliance)
  */
 
-chrome.runtime.onInstalled.addListener(() => {
-  // Configura abertura direta do Side Panel ao clicar no ícone de ação da extensão
-  if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
-    chrome.sidePanel
-      .setPanelBehavior({ openPanelOnActionClick: true })
-      .catch((err) => console.error('[Desk-Admin] Erro ao configurar painel lateral:', err));
-  }
+function openWorkbenchTab() {
+  const url = chrome.runtime.getURL('src/sidepanel/sidepanel.html?mode=tab');
+  chrome.tabs.create({ url });
+}
 
+chrome.action.onClicked.addListener(() => {
+  openWorkbenchTab();
+});
+
+chrome.runtime.onInstalled.addListener(() => {
   // Inicializa estrutura de storage local caso não exista
   if (chrome.storage && chrome.storage.local) {
     chrome.storage.local.get(['deskadmin_session'], (result) => {
@@ -19,7 +21,7 @@ chrome.runtime.onInstalled.addListener(() => {
         chrome.storage.local.set({
           deskadmin_session: {
             initializedAt: Date.now(),
-            version: '0.1.0'
+            version: '1.0.0'
           }
         });
       }
