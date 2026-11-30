@@ -8,7 +8,7 @@ Push-Location -LiteralPath $root
 try {
     $commit = git rev-parse --verify --end-of-options "$Revision^{commit}"
     if ($LASTEXITCODE -ne 0) { throw "Revisão inválida: $Revision" }
-    git archive --format=zip "--output=$snapshotZip" $commit -- manifest.json src tests
+    git archive --format=zip "--output=$snapshotZip" $commit -- manifest.json _locales src tests
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao exportar o commit.' }
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -26,7 +26,7 @@ try {
         'src/sidepanel/index.html', 'src/sidepanel/app.js', 'src/sidepanel/style.css',
         'src/assets/icons/generate-icons.js'
     )
-    $allowed = @(git ls-tree -r --name-only $commit -- manifest.json src)
+    $allowed = @(git ls-tree -r --name-only $commit -- manifest.json _locales src)
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao listar arquivos do Git.' }
     $entries = @($allowed | Where-Object { $_ -notin $excluded } | Sort-Object)
     $required = @(

@@ -1,3 +1,5 @@
+import { getSavedLang, saveLang, applyTranslations } from '../utils/i18n.js';
+
 /** Presentation enhancements. File processing remains in the module controllers. */
 export function initStudio(app) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,6 +88,18 @@ export function initStudio(app) {
     try { localStorage.setItem('deskadmin-theme', selectedTheme); } catch { /* Theme works without persistence. */ }
   });
   document.querySelector('.header-actions-right')?.prepend(theme);
+
+  const langSelect = document.getElementById('lang-selector');
+  const initialLang = getSavedLang();
+  if (langSelect) {
+    langSelect.value = initialLang;
+    langSelect.addEventListener('change', (e) => {
+      const nextLang = e.target.value;
+      saveLang(nextLang);
+      applyTranslations(nextLang);
+    });
+  }
+  applyTranslations(initialLang);
 
   // Pointer and keyboard focus both trigger the same buoyancy bubble trail.
   for (const card of document.querySelectorAll('[data-desk-card]')) {

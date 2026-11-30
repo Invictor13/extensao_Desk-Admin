@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Desk-Admin",
+    "description": "Nombre de la extensión"
+  },
+  "appDesc": {
+    "message": "Mesa de trabajo local para procesar, comprimir, editar y convertir documentos de oficina y archivos multimedia directamente en el navegador.",
+    "description": "Descripción de la extensión"
+  }
+}

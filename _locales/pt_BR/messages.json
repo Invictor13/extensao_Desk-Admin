@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Desk-Admin",
+    "description": "Nome da extensão"
+  },
+  "appDesc": {
+    "message": "Bancada de trabalho para processamento e manipulação local de documentos de escritório.",
+    "description": "Descrição da extensão"
+  }
+}

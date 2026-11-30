@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "Desk-Admin",
   "version": "1.0.0",
-  "description": "Bancada de trabalho para processamento e manipulação local de documentos de escritório.",
+  "default_locale": "pt_BR",
+  "description": "__MSG_appDesc__",
   "icons": {
     "16": "src/assets/icons/icon16.png",
     "48": "src/assets/icons/icon48.png",

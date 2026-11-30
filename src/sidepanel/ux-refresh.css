@@ -4414,3 +4414,50 @@ body[data-studio-theme="dark"] .conv-preview-table tbody td {
 body[data-studio-theme="dark"] .conv-preview-table tbody tr:nth-child(even) td {
   background: rgba(255, 255, 255, 0.03) !important;
 }
+
+
+/* ==========================================================================
+   PR-22: COMPACT HEADER LANGUAGE SELECTOR (PT / EN / ES)
+   ========================================================================== */
+.header-lang-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-sizing: border-box !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  flex: 0 0 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(214, 226, 242, 0.23) !important;
+  background: rgba(255, 255, 255, 0.075) !important;
+  color: #e8eef7 !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 36px !important;
+  text-align: center !important;
+  text-align-last: center !important;
+  cursor: pointer !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+}
+
+.header-lang-select:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(214, 226, 242, 0.42) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+  transform: translateY(-1px) !important;
+}
+
+.header-lang-select:focus-visible {
+  outline: 2px solid #9dc5ef !important;
+  outline-offset: 2px !important;
+}
+
+.header-lang-select option {
+  background: #101b2d !important;
+  color: #f8fafc !important;
+}

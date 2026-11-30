@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Desk-Admin",
+    "description": "Extension name"
+  },
+  "appDesc": {
+    "message": "Local workbench for processing, compressing, editing, and converting office documents and media directly in the browser.",
+    "description": "Extension description"
+  }
+}
